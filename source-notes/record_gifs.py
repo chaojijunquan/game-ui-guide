@@ -97,9 +97,9 @@ def capture_lab_screenshot(browser) -> None:
       for (let i = 0; i < 16; i++) { lab.sceneOff.step(1/60); lab.sceneOn.step(1/60); }
       lab.sceneOff.triggerAttack('heavy');
       lab.sceneOn.triggerAttack('heavy');
-      for (let i = 0; i < 11; i++) { lab.sceneOff.step(1/60); lab.sceneOn.step(1/60); }
+      for (let i = 0; i < 3; i++) { lab.sceneOff.step(1/60); lab.sceneOn.step(1/60); }
       lab.sceneOn.triggerLoot(240, '重击破甲 · 星陨斩!', '+240 星币 · 6f 顿帧实时解耦');
-      for (let i = 0; i < 2; i++) { lab.sceneOff.step(1/60); lab.sceneOn.step(1/60); }
+      for (let i = 0; i < 9; i++) { lab.sceneOff.step(1/60); lab.sceneOn.step(1/60); }
     }""")
     page.wait_for_timeout(120)
     out = OUT / "lab-screenshot.png"

@@ -1034,14 +1034,9 @@
         fb.text(t.text, Math.round(kx - FB.textWidth(t.text, 1) / 2), Math.round(this.floorY - 34 - t.age * 0.35), t.ci, 1, K, al);
       }
 
-      // Unshaken cinematic letterbox & brief finisher flash
+      // Brief finisher white flash (no hard black letterbox bars that cut behind HUD plates)
       fb.ox = 0; fb.oy = 0;
-      if (finK > 0) {
-        const bar = Math.round(7 * finK);
-        fb.rect(0, 0, W, bar, K);
-        fb.rect(0, H - bar, W, bar, K);
-      }
-      if (this.screenFlash > 0) fb.rect(0, 0, W, H, WHITE, this.screenFlash === 2 ? 0.45 : 0.22);
+      if (this.screenFlash > 0) fb.rect(0, 0, W, H, WHITE, this.screenFlash === 2 ? 0.36 : 0.18);
 
       this.offCtx.putImageData(this.fb.img, 0, 0);
       return this.offCanvas;
@@ -1321,11 +1316,12 @@
 
       this.icons = buildIconCache();
       this.sprites = {};
+      this.panelSurfaceCache = new Map();
       this._ensureSprites();
 
       this.realTime = 0;
       const sz = this.getCanvasSize();
-      this.arena = new CombatArena(Math.round(sz.w / 3), Math.round(sz.h / 3), {
+      this.arena = new CombatArena(Math.ceil(sz.w / 3), Math.ceil(sz.h / 3), {
         deadMode: this.deadMode,
         bgMode: this.getTheme().bgMode,
         seed: opts.seed || 17,
@@ -1397,20 +1393,21 @@
     getTheme() { return THEMES[this.themeId] || THEMES.astral; }
 
     getCanvasSize() {
+      // Exact multiples of 6 (divisible by both 3x world pixels & 2x 9-slice) -> zero pixel-column tearing!
       if (this.aspect === '21:9') return { w: 756, h: 324 };
       if (this.aspect === '9:16') return { w: 324, h: 576 };
-      return { w: 640, h: 360 };
+      return { w: 672, h: 378 };
     }
 
     setTheme(themeId) {
       this.themeId = themeId;
       const sz = this.getCanvasSize();
-      this.arena.resize(Math.round(sz.w / 3), Math.round(sz.h / 3), this.getTheme().bgMode);
+      this.arena.resize(Math.ceil(sz.w / 3), Math.ceil(sz.h / 3), this.getTheme().bgMode);
     }
 
     syncSize() {
       const sz = this.getCanvasSize();
-      this.arena.resize(Math.round(sz.w / 3), Math.round(sz.h / 3), this.getTheme().bgMode);
+      this.arena.resize(Math.ceil(sz.w / 3), Math.ceil(sz.h / 3), this.getTheme().bgMode);
     }
 
     _syncArenaFx() {
@@ -1618,51 +1615,91 @@
       const sm = this.deadMode ? 0 : Math.round(Math.min(w, h) * (this.config.safeMarginPct / 100));
       const safe = { x: sm, y: sm, w: w - sm * 2, h: h - sm * 2 };
       const portrait = this.aspect === '9:16';
+      const compact = !portrait && h < 300;
 
-      const hud = portrait
-        ? { x: safe.x, y: safe.y, w: safe.w, h: 58 }
-        : { x: safe.x, y: safe.y, w: Math.min(234, Math.round(safe.w * 0.39)), h: 62 };
+      const hudH = portrait ? 60 : (compact ? 58 : 64);
+      const centerGap = 160; // Guarantees >=10px margin around 140px hitstop pill on BOTH sides even at 8% safe margin!
+      const sideW = portrait ? safe.w : Math.min(212, Math.floor((safe.w - centerGap) / 2));
 
-      const bossW = portrait ? safe.w : Math.min(234, Math.round(safe.w * 0.39));
+      const hud = { x: safe.x, y: safe.y, w: sideW, h: hudH };
       const bossHud = portrait
-        ? { x: safe.x, y: safe.y + 64, w: safe.w, h: 56 }
-        : { x: safe.x + safe.w - bossW, y: safe.y, w: bossW, h: 62 };
+        ? { x: safe.x, y: hud.y + hudH + 6, w: safe.w, h: hudH }
+        : { x: safe.x + safe.w - sideW, y: safe.y, w: sideW, h: hudH };
 
-      const actionBar = {
-        x: safe.x,
-        y: safe.y + safe.h - (portrait ? 44 : 36),
-        w: safe.w,
-        h: portrait ? 44 : 36,
-      };
+      // Dedicated non-overlapping Hitstop Pill & Combo Badge zones
+      const pillW = portrait ? 138 : 140;
+      const pillH = 22;
+      const hitstopPill = portrait
+        ? { x: safe.x, y: bossHud.y + bossHud.h + 6, w: pillW, h: pillH }
+        : { x: Math.round((w - pillW) / 2), y: safe.y + 4, w: pillW, h: pillH };
 
-      const bagW = portrait ? safe.w : Math.min(256, Math.round(safe.w * 0.43));
-      const bagH = portrait ? 164 : 152;
-      const bagX = portrait ? safe.x : Math.round(safe.x + (safe.w - bagW - 216) * 0.5);
-      const bagY = portrait ? safe.y + 150 : Math.round(safe.y + safe.h - bagH - 44);
+      const comboW = portrait ? 110 : 124;
+      const comboH = 22;
+      const comboBadge = portrait
+        ? { x: safe.x + safe.w - comboW, y: bossHud.y + bossHud.h + 6, w: comboW, h: comboH }
+        : { x: Math.round((w - comboW) / 2), y: safe.y + 34, w: comboW, h: comboH };
+
+      const actionH = portrait ? 40 : (compact ? 30 : 34);
+      const actionBar = { x: safe.x, y: safe.y + safe.h - actionH, w: safe.w, h: actionH };
+
+      // Ribbon sits cleanly in its own band below top HUD / portrait status row (with 16px margin for swallowtails)
+      const ribbonH = compact ? 36 : 40;
+      const ribbonW = Math.min(portrait ? safe.w - 32 : 280, safe.w - 36);
+      const ribbonY = portrait ? (hitstopPill.y + hitstopPill.h + 6) : (hud.y + hud.h + 8);
+      const ribbon = { x: Math.round((w - ribbonW) / 2), y: ribbonY, w: ribbonW, h: ribbonH };
+
+      // Bag & Origin Tooltip fit cleanly below ribbon and above actionBar
+      const bagW = portrait ? safe.w : Math.min(248, Math.round(safe.w * 0.42));
+      const tooltipW = portrait ? safe.w : Math.min(204, safe.w - bagW - 12);
+      const availForBag = actionBar.y - 6 - (ribbon.y + ribbon.h + 6);
+      let bagH = portrait ? 144 : (compact ? 128 : Math.min(148, Math.max(128, availForBag)));
+      const bagY = portrait
+        ? (ribbon.y + ribbon.h + 8)
+        : Math.max(hud.y + hud.h + 8, actionBar.y - 8 - bagH);
+      const bagX = portrait ? safe.x : Math.round(safe.x + (safe.w - bagW - tooltipW - 12) * 0.5);
       const bag = { x: bagX, y: bagY, w: bagW, h: bagH };
 
-      const cols = 4, slotSize = 46, gap = 8;
+      const cols = 4;
+      const slotSize = bagH <= 136 ? 40 : 44;
+      const gap = bagH <= 136 ? 6 : 8;
       const gridW = cols * slotSize + (cols - 1) * gap;
       const gx0 = bag.x + Math.round((bag.w - gridW) / 2);
-      const gy0 = bag.y + 34;
+      const gy0 = bag.y + (bagH <= 136 ? 30 : 34);
       const slots = ITEMS.map((_, idx) => {
         const r = Math.floor(idx / cols), c = idx % cols;
         return { x: gx0 + c * (slotSize + gap), y: gy0 + r * (slotSize + gap), w: slotSize, h: slotSize, r, c };
       });
 
       const tooltip = portrait
-        ? { x: safe.x, y: bag.y + bag.h + 10, w: safe.w, h: 110 }
-        : { x: bag.x + bag.w + 12, y: bag.y, w: 204, h: bag.h };
+        ? { x: safe.x, y: bag.y + bag.h + 8, w: safe.w, h: Math.min(104, actionBar.y - (bag.y + bag.h + 14)) }
+        : { x: bag.x + bag.w + 12, y: bag.y, w: tooltipW, h: bag.h };
 
-      const ribbonW = Math.min(portrait ? safe.w - 8 : 292, safe.w - 16);
-      const ribbon = {
-        x: Math.round((w - ribbonW) / 2),
-        y: portrait ? safe.y + 126 : safe.y + 68,
-        w: ribbonW,
-        h: 42,
-      };
+      // On ultra-short GIF lanes (h < 300), suppress non-modal ribbon while modal bag is open to guarantee zero overlap
+      const canShowRibbonWithBag = (ribbon.y + ribbon.h + 4) <= bag.y;
 
-      return { w, h, safe, hud, bossHud, actionBar, bag, slots, tooltip, ribbon, portrait };
+      return { w, h, safe, hud, bossHud, hitstopPill, comboBadge, actionBar, bag, slots, tooltip, ribbon, portrait, compact, canShowRibbonWithBag };
+    }
+
+    // Export active visible UI boxes for automated zero-overlap playtest verification
+    getActiveLayoutBoxes() {
+      const L = this._computeLayout();
+      const boxes = [
+        { id: 'hud', ...L.hud },
+        { id: 'bossHud', ...L.bossHud },
+        { id: 'actionBar', ...L.actionBar },
+      ];
+      if (!this.deadMode && this.arena.hitstop > 0) boxes.push({ id: 'hitstopPill', ...L.hitstopPill });
+      if (!this.deadMode && this.combo >= 2) boxes.push({ id: 'comboBadge', ...L.comboBadge });
+      const bagVisible = this.bagSpring.value > 0.02;
+      if (bagVisible) {
+        boxes.push({ id: 'bag', ...L.bag });
+        boxes.push({ id: 'tooltip', ...L.tooltip });
+      }
+      if (this.ribbon.active && this.ribbon.width.value > 0.02 && (!bagVisible || L.canShowRibbonWithBag)) {
+        // Include swallowtail tips (14px each side) in collision check!
+        boxes.push({ id: 'ribbon', x: L.ribbon.x - 14, y: L.ribbon.y, w: L.ribbon.w + 28, h: L.ribbon.h });
+      }
+      return boxes;
     }
 
     step(dt = 1 / 60) {
@@ -1789,13 +1826,34 @@
       ctx.save();
       ctx.imageSmoothingEnabled = false;
 
-      // 1) Blit software-pixel CombatArena (3x nearest-neighbor, world camera shake isolated inside!)
+      // 1) Blit software-pixel CombatArena at EXACT 3x integer scale (zero fractional column tearing!)
       const worldCanvas = this.arena.renderToCanvas();
-      ctx.drawImage(worldCanvas, 0, 0, worldCanvas.width, worldCanvas.height, 0, 0, w, h);
+      ctx.drawImage(worldCanvas, 0, 0, worldCanvas.width, worldCanvas.height, 0, 0, worldCanvas.width * 3, worldCanvas.height * 3);
+
+      // 2) World-space pooled damage numbers (clamped inside arena band, drawn BELOW HUD & modal scrim!)
+      const dmgMinY = layout.hud.y + layout.hud.h + 20;
+      const dmgMaxY = layout.actionBar.y - 10;
+      for (const d of this.damagePool) {
+        if (!d.active) continue;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, d.life / 0.28);
+        ctx.translate(this._snap(d.x), this._snap(clamp(d.y, dmgMinY, dmgMaxY)));
+        const sc = d.scale.value;
+        ctx.scale(sc, sc);
+        ctx.font = `900 ${d.isCrit ? 20 : 15}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#090b14';
+        ctx.strokeText(d.text, 0, 0);
+        ctx.fillStyle = d.color;
+        ctx.fillText(d.text, 0, 0);
+        ctx.restore();
+      }
 
       // Subtle dark scrim only while inventory modal is open
+      const bagVisible = this.bagSpring.value > 0.02;
       if (this.bagSpring.value > 0.05) {
-        ctx.fillStyle = `rgba(10,12,24,${(this.bagSpring.value * 0.42).toFixed(3)})`;
+        ctx.fillStyle = `rgba(10,12,24,${(this.bagSpring.value * 0.44).toFixed(3)})`;
         ctx.fillRect(0, 0, w, h);
       }
 
@@ -1814,33 +1872,33 @@
         ctx.fillRect(w - 58, 0, 58, h);
       }
 
-      // Hitstop real-time indicator badge (top-center, clean, non-occluding)
-      if (!this.deadMode && this.arena.hitstop > 0) {
-        const bw = 176, bx = Math.round((w - bw) / 2), by = layout.safe.y + 4;
-        ctx.fillStyle = 'rgba(12,16,34,0.88)';
-        ctx.fillRect(bx, by, bw, 22);
-        ctx.strokeStyle = '#ffd166';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(bx, by, bw, 22);
-        ctx.fillStyle = '#ffd166';
-        ctx.font = '900 11px "Noto Sans SC", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`世界顿帧 ${this.arena.hitstop}f · UI 实时运转`, w / 2, by + 15);
-      }
-
-      // 2) Dual HUD Plates (Top-Left Player + Top-Right Boss & Gold) + Bottom Action Bar
+      // 3) Dual HUD Plates + Action Bar
       this._renderPlayerHud(ctx, th, layout);
       this._renderBossHud(ctx, th, layout);
       this._renderActionBar(ctx, th, layout);
 
-      // Spring-popping Combo Badge (below Boss plate)
-      if (!this.deadMode && this.combo >= 2 && this.bagSpring.value < 0.3) {
+      // 4) Center Status Row: Hitstop Pill & Spring Combo Badge (strictly disjoint from Player & Boss HUD!)
+      if (!this.deadMode && this.arena.hitstop > 0) {
+        const hp = layout.hitstopPill;
+        ctx.fillStyle = 'rgba(12,16,34,0.92)';
+        ctx.fillRect(hp.x, hp.y, hp.w, hp.h);
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(hp.x + 1, hp.y + 1, hp.w - 2, hp.h - 2);
+        ctx.fillStyle = '#ffd166';
+        ctx.font = '900 11px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`顿帧 ${this.arena.hitstop}f · UI 实时`, hp.x + hp.w / 2, hp.y + 15);
+      }
+
+      if (!this.deadMode && this.combo >= 2) {
+        const cb = layout.comboBadge;
         ctx.save();
-        ctx.translate(layout.bossHud.x + layout.bossHud.w - 14, layout.bossHud.y + layout.bossHud.h + 22);
-        const cs = this.comboScale.value;
+        ctx.translate(cb.x + cb.w / 2, cb.y + cb.h / 2 + 5);
+        const cs = Math.min(1.22, this.comboScale.value);
         ctx.scale(cs, cs);
-        ctx.font = '900 18px "Noto Sans SC", "Microsoft YaHei", sans-serif';
-        ctx.textAlign = 'right';
+        ctx.font = '900 16px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
         ctx.lineWidth = 4;
         ctx.strokeStyle = '#090b14';
         ctx.strokeText(`${this.combo} HIT`, 0, 0);
@@ -1849,35 +1907,17 @@
         ctx.restore();
       }
 
-      // 3) Pooled Damage Numbers
-      for (const d of this.damagePool) {
-        if (!d.active) continue;
-        ctx.save();
-        ctx.globalAlpha = Math.min(1, d.life / 0.28);
-        ctx.translate(this._snap(d.x), this._snap(d.y));
-        const sc = d.scale.value;
-        ctx.scale(sc, sc);
-        ctx.font = `900 ${d.isCrit ? 20 : 15}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = '#090b14';
-        ctx.strokeText(d.text, 0, 0);
-        ctx.fillStyle = d.color;
-        ctx.fillText(d.text, 0, 0);
-        ctx.restore();
-      }
-
-      // 4) Ethereal Ribbon Banner
-      if (this.ribbon.active && this.ribbon.width.value > 0.02) {
+      // 5) Ethereal Ribbon Banner (strictly in its own horizontal band above bag)
+      if (this.ribbon.active && this.ribbon.width.value > 0.02 && (!bagVisible || layout.canShowRibbonWithBag)) {
         this._renderRibbon(ctx, th, layout);
       }
 
-      // 5) Staggered Cascade Bag + Origin Tooltip
-      if (this.bagSpring.value > 0.02) {
+      // 6) Staggered Cascade Bag + Origin Tooltip
+      if (bagVisible) {
         this._renderBagAndTooltip(ctx, th, layout);
       }
 
-      // 6) Debug Guides
+      // 7) Debug Guides
       if (this.config.showGuides) {
         this._renderDebugGuides(ctx, layout);
       }
@@ -1886,26 +1926,54 @@
       ctx.restore();
     }
 
+    // Bake each 9-slice panel size ONCE onto an integer offscreen canvas -> zero tile seams during spring scale!
+    _getPanelSurface(th, variant, w, h) {
+      const iw = Math.max(28, Math.round(w));
+      const ih = Math.max(28, Math.round(h));
+      const key = `${th.id}:${variant}:${iw}x${ih}`;
+      let surf = this.panelSurfaceCache.get(key);
+      if (!surf) {
+        surf = makeOffscreen(iw, ih);
+        drawNineSlice(surf.getContext('2d'), this.sprites[th.id][variant], 0, 0, iw, ih, 2, 7);
+        this.panelSurfaceCache.set(key, surf);
+      }
+      return surf;
+    }
+
     _drawPanelBox(ctx, th, x, y, w, h, variant = 'panel') {
+      const ix = Math.round(x), iy = Math.round(y), iw = Math.round(w), ih = Math.round(h);
       if (this.deadMode) {
         ctx.fillStyle = '#3c404d';
-        ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+        ctx.fillRect(ix, iy, iw, ih);
         ctx.strokeStyle = '#686e7d';
         ctx.lineWidth = 2;
-        ctx.strokeRect(Math.round(x) + 1, Math.round(y) + 1, Math.round(w) - 2, Math.round(h) - 2);
+        ctx.strokeRect(ix + 1, iy + 1, iw - 2, ih - 2);
       } else {
-        drawNineSlice(ctx, this.sprites[th.id][variant], x, y, w, h, 2, 7);
+        const surf = this._getPanelSurface(th, variant, iw, ih);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(surf, ix, iy);
       }
     }
 
     _renderPlayerHud(ctx, th, layout) {
       const { hud } = layout;
       this._drawPanelBox(ctx, th, hud.x, hud.y, hud.w, hud.h, 'panel');
-      ctx.drawImage(this.icons.heart, hud.x + 11, hud.y + 15, 26, 26);
+      ctx.drawImage(this.icons.heart, hud.x + 10, hud.y + Math.round((hud.h - 24) / 2), 24, 24);
 
-      const bx = hud.x + 44, bw = hud.w - 56, by = hud.y + 14, bh = 15;
+      const bx = hud.x + 40, bw = hud.w - 52;
+      // Row 1: Title + HP value cleanly ABOVE bar (never covers Ghost Bar!)
+      ctx.font = '900 11px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = this.deadMode ? '#9ea5b3' : th.muted;
+      ctx.fillText('星辉骑士', bx, hud.y + 19);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = this.deadMode ? '#8e94a3' : th.text;
+      ctx.fillText(`${Math.round(this.hp)}/${this.hpMax}`, bx + bw, hud.y + 19);
+
+      // Row 2: Unobstructed HP + Ghost Bar (isolated micro-trauma ONLY on bar!)
+      const by = hud.y + 25, bh = 12;
       const barShake = (!this.deadMode && this.config.hitfeelLink)
-        ? Math.max(-5, Math.min(5, this._snap(this.hpBarShake.value * 0.08))) : 0;
+        ? Math.max(-4, Math.min(4, this._snap(this.hpBarShake.value * 0.07))) : 0;
 
       ctx.save();
       ctx.translate(barShake, 0);
@@ -1922,40 +1990,41 @@
       ctx.fillRect(bx, by, hpW, bh);
       if (!this.deadMode && hpW > 2) {
         ctx.fillStyle = this.hpFlashFrames > 0 ? '#ffffff' : th.hpHi;
-        ctx.fillRect(bx, by + 1, hpW, 3);
+        ctx.fillRect(bx, by + 1, hpW, 2);
       }
       if (!this.deadMode && this.hpFlashFrames > 0) {
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.strokeRect(bx - 2, by - 2, bw + 4, bh + 4);
       }
       ctx.restore();
 
-      // Rock-steady text with dark outline for >10:1 readability over HP/Ghost bars (NEVER shakes!)
-      ctx.font = '900 11.5px "Noto Sans SC", "Microsoft YaHei", sans-serif';
-      ctx.textAlign = 'right';
-      if (!this.deadMode) {
-        ctx.lineWidth = 3; ctx.strokeStyle = th.outline;
-        ctx.strokeText(`骑士 ${Math.round(this.hp)}/${this.hpMax}`, bx + bw - 3, by + 12);
-      }
-      ctx.fillStyle = this.deadMode ? '#8e94a3' : '#ffffff';
-      ctx.fillText(`骑士 ${Math.round(this.hp)}/${this.hpMax}`, bx + bw - 3, by + 12);
-
-      // MP bar
-      const my = by + 22;
-      ctx.fillStyle = th.outline; ctx.fillRect(bx - 2, my - 2, bw + 4, 11);
-      ctx.fillStyle = th.slotBg; ctx.fillRect(bx, my, bw, 7);
+      // Row 3: MP bar
+      const my = by + 18;
+      ctx.fillStyle = th.outline; ctx.fillRect(bx - 2, my - 2, bw + 4, 10);
+      ctx.fillStyle = th.slotBg; ctx.fillRect(bx, my, bw, 6);
       const mpW = Math.round(bw * (this.mp / 100));
-      ctx.fillStyle = th.mp; ctx.fillRect(bx, my, mpW, 7);
+      ctx.fillStyle = th.mp; ctx.fillRect(bx, my, mpW, 6);
       if (!this.deadMode && mpW > 2) { ctx.fillStyle = th.mpHi; ctx.fillRect(bx, my + 1, mpW, 2); }
     }
 
     _renderBossHud(ctx, th, layout) {
       const { bossHud } = layout;
       this._drawPanelBox(ctx, th, bossHud.x, bossHud.y, bossHud.w, bossHud.h, 'panel');
-      ctx.drawImage(this.icons.skull, bossHud.x + 11, bossHud.y + 14, 26, 26);
+      ctx.drawImage(this.icons.skull, bossHud.x + 10, bossHud.y + Math.round((bossHud.h - 24) / 2), 24, 24);
 
-      const bx = bossHud.x + 44, bw = bossHud.w - 56, by = bossHud.y + 14, bh = 15;
+      const bx = bossHud.x + 40, bw = bossHud.w - 52;
+      // Row 1: Title + Boss HP cleanly ABOVE bar (never covers Ghost Bar!)
+      ctx.font = '900 11px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = this.deadMode ? '#9ea5b3' : th.muted;
+      ctx.fillText('披甲巨兽', bx, bossHud.y + 19);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = this.deadMode ? '#8e94a3' : th.text;
+      ctx.fillText(`${Math.round(this.bossHp)}/${this.bossMax}`, bx + bw, bossHud.y + 19);
+
+      // Row 2: Unobstructed Boss HP + Ghost Bar
+      const by = bossHud.y + 25, bh = 12;
       const barShake = (!this.deadMode && this.config.hitfeelLink)
-        ? Math.max(-5, Math.min(5, this._snap(this.bossBarShake.value * 0.08))) : 0;
+        ? Math.max(-4, Math.min(4, this._snap(this.bossBarShake.value * 0.07))) : 0;
 
       ctx.save();
       ctx.translate(barShake, 0);
@@ -1969,29 +2038,20 @@
       ctx.fillRect(bx, by, bW, bh);
       if (!this.deadMode && bW > 2) {
         ctx.fillStyle = this.bossFlashFrames > 0 ? '#ffffff' : th.bossHpHi;
-        ctx.fillRect(bx, by + 1, bW, 3);
+        ctx.fillRect(bx, by + 1, bW, 2);
       }
       if (!this.deadMode && this.bossFlashFrames > 0) {
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.strokeRect(bx - 2, by - 2, bw + 4, bh + 4);
       }
       ctx.restore();
 
-      ctx.font = '900 11.5px "Noto Sans SC", "Microsoft YaHei", sans-serif';
-      ctx.textAlign = 'right';
-      if (!this.deadMode) {
-        ctx.lineWidth = 3; ctx.strokeStyle = th.outline;
-        ctx.strokeText(`巨兽 ${Math.round(this.bossHp)}/${this.bossMax}`, bx + bw - 3, by + 12);
-      }
-      ctx.fillStyle = this.deadMode ? '#8e94a3' : '#ffffff';
-      ctx.fillText(`巨兽 ${Math.round(this.bossHp)}/${this.bossMax}`, bx + bw - 3, by + 12);
-
-      // Gold Rolling Counter on bottom line of Boss plate
-      ctx.drawImage(this.icons.coin, bx, by + 20, 14, 14);
+      // Row 3: Rolling Gold Counter
+      ctx.drawImage(this.icons.coin, bx, by + 16, 12, 12);
       ctx.save();
-      ctx.translate(bx + bw, by + 31);
-      const gs = this.goldScale.value;
+      ctx.translate(bx + bw, by + 26);
+      const gs = Math.min(1.18, this.goldScale.value);
       ctx.scale(gs, gs);
-      ctx.font = '900 12px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+      ctx.font = '900 11.5px "Noto Sans SC", "Microsoft YaHei", sans-serif';
       ctx.textAlign = 'right';
       ctx.fillStyle = this.deadMode ? '#9aa0ad' : th.gold;
       ctx.fillText(`${Math.round(this.goldDisplay)} G`, 0, 0);
@@ -2106,8 +2166,10 @@
         ctx.globalAlpha = Math.min(1, sp * 1.4);
         ctx.translate(-scx, -scy);
         this._drawPanelBox(ctx, th, sl.x, sl.y, sl.w, sl.h, 'slot');
-        if (!this.deadMode) { ctx.fillStyle = item.rColor; ctx.fillRect(sl.x + 8, sl.y + sl.h - 6, sl.w - 16, 2); }
-        ctx.drawImage(this.icons[item.id], Math.round(sl.x + 7), Math.round(sl.y + 6 + floatY), 32, 32);
+        if (!this.deadMode) { ctx.fillStyle = item.rColor; ctx.fillRect(sl.x + 7, sl.y + sl.h - 5, sl.w - 14, 2); }
+        const iconSz = sl.w <= 42 ? 28 : 32;
+        const io = Math.round((sl.w - iconSz) / 2);
+        ctx.drawImage(this.icons[item.id], Math.round(sl.x + io), Math.round(sl.y + io - 1 + floatY), iconSz, iconSz);
         if (!this.deadMode && this.config.shimmerFloat && item.floaty && this._effectiveMotion()) {
           const cycle = (this.realTime * 0.6 + i * 0.37) % 1.0;
           if (cycle < 0.28) {
