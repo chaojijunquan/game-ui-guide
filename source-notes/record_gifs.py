@@ -4,7 +4,7 @@ Record deterministic pixel-UI scenes (source-notes/scenes.html) into sharp pixel
 and capture images/lab-screenshot.png from demo/pixel-ui-lab.html.
 
 Usage:
-    python source-notes/record_gifs.py              # all 6 GIFs + lab screenshot
+    python source-notes/record_gifs.py              # all 9 GIFs + lab screenshot
     python source-notes/record_gifs.py hero ghost   # selected scene(s)
 """
 from __future__ import annotations
@@ -27,10 +27,13 @@ OUT = ROOT / "images"
 TARGETS = {
     "hero": "gif00-hero-showcase.gif",
     "compare": "gif01-dead-vs-alive-ui.gif",
-    "spring": "gif02-spring-and-cascade.gif",
-    "ghost": "gif03-ghost-bar-hitfeel.gif",
-    "cursor": "gif04-glide-focus-cursor.gif",
-    "responsive": "gif05-responsive-safe-area.gif",
+    "flow": "gif02-title-options-charcreate.gif",
+    "paperdoll": "gif03-paperdoll-equip-stat-delta.gif",
+    "genres": "gif04-overworld-and-combat-genres.gif",
+    "ghost": "gif05-ghost-bar-hitfeel.gif",
+    "settlement": "gif06-settlement-paced-reveal.gif",
+    "motion": "gif07-spring-cascade-cursor.gif",
+    "responsive": "gif08-responsive-safe-area.gif",
 }
 
 
@@ -86,34 +89,58 @@ def encode_gif(ffmpeg: str, frames_dir: Path, fps: int, out: Path) -> None:
 
 
 def capture_lab_screenshot(browser) -> None:
-    page = browser.new_page(viewport={"width": 1280, "height": 980}, device_scale_factor=1)
+    page = browser.new_page(viewport={"width": 1320, "height": 1060}, device_scale_factor=1)
+    page.add_init_script("window.requestAnimationFrame = function() { return 1; };")
     page.goto(LAB_HTML.as_uri())
     page.wait_for_function("window.PIXEL_UI_LAB && window.PIXEL_UI_LAB.sceneOn")
     page.evaluate("""() => {
       const lab = window.PIXEL_UI_LAB;
-      // Trigger light + heavy clash so screenshot captures active slash smear, sparks, combo & dual ghost bars!
+      lab.setScreen('combat');
+      lab.setCombatGenre('arpg');
+      const stepAll = (n) => {
+        for (let i = 0; i < n; i++) { lab.sceneOff.step(1/60); lab.sceneOn.step(1/60); }
+      };
+      stepAll(18);
       lab.sceneOff.triggerAttack('light');
       lab.sceneOn.triggerAttack('light');
-      for (let i = 0; i < 16; i++) { lab.sceneOff.step(1/60); lab.sceneOn.step(1/60); }
+      stepAll(18);
       lab.sceneOff.triggerAttack('heavy');
       lab.sceneOn.triggerAttack('heavy');
-      for (let i = 0; i < 3; i++) { lab.sceneOff.step(1/60); lab.sceneOn.step(1/60); }
+      stepAll(10);
       lab.sceneOn.triggerLoot(240, '重击破甲 · 星陨斩!', '+240 星币 · 6f 顿帧实时解耦');
-      for (let i = 0; i < 9; i++) { lab.sceneOff.step(1/60); lab.sceneOn.step(1/60); }
+      stepAll(6);
+      lab.sceneOff.render(document.getElementById('cvOff').getContext('2d'));
+      lab.sceneOn.render(document.getElementById('cvOn').getContext('2d'));
+      const a = lab.sceneOn.arena;
+      const hs1s = a.hitstopLog.reduce((s, h) => s + h.n, 0);
+      document.getElementById('mHs').textContent = a.stats.lastHitstop ? `${a.stats.lastHitstop}f (${Math.round(a.stats.lastHitstop * 16.67)}ms)` : '战斗 · ARPG';
+      document.getElementById('mTr').textContent = `${a.trauma.toFixed(2)} / ${hs1s}f`;
+      document.getElementById('mFl').textContent = `${a.flashLog.length} / 3`;
+      document.getElementById('mCb').textContent = `${lab.sceneOn.combo} HIT`;
     }""")
-    page.wait_for_timeout(120)
+    page.wait_for_timeout(180)
     out = OUT / "lab-screenshot.png"
     page.screenshot(path=str(out), full_page=True)
     print(f"  [OK] {out.name}: {out.stat().st_size / 1024:.0f} KB")
     page.close()
 
 
+def cleanup_stale_gifs() -> None:
+    valid_names = set(TARGETS.values())
+    for p in OUT.glob("gif*.gif"):
+        if p.name not in valid_names:
+            p.unlink()
+            print(f"  [CLEAN] Removed stale GIF: {p.name}")
+
+
 def record(names: list[str], with_lab: bool = True) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    if with_lab:
+        cleanup_stale_gifs()
     ffmpeg = find_ffmpeg()
     with sync_playwright() as p:
         browser = launch_browser(p)
-        page = browser.new_page(viewport={"width": 1200, "height": 900}, device_scale_factor=1)
+        page = browser.new_page(viewport={"width": 1200, "height": 960}, device_scale_factor=1)
         for name in names:
             page.goto(SCENES_HTML.as_uri() + f"?scene={name}&record=1")
             page.wait_for_function("window.SCENE && window.SCENE.ready")

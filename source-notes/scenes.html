@@ -2,14 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<title>Pixel UI Guide · GIF 场景录制舞台</title>
+<title>Pixel UI Guide v2.0 · GIF 场景录制舞台</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #0c0e1a; color: #f4f6ff; font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; }
   #stage { display: inline-block; background: #0c0e1a; padding: 10px; }
   .stack { display: flex; flex-direction: column; gap: 8px; }
   .row { display: flex; gap: 10px; align-items: flex-start; }
-  .box { display: flex; flex-direction: column; gap: 4px; }
+  .box { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
   .box canvas { display: block; image-rendering: pixelated; border-radius: 5px; box-shadow: 0 0 0 2px #2c3558; }
   .tag {
     align-self: flex-start; font-size: 11.5px; font-weight: 900;
@@ -18,12 +18,15 @@
   .tag.off { color: #ff6b7a; }
   .tag.on { color: #7ef29d; }
   .tag.info { color: #5ce1e6; }
+  .tag.gold { color: #f3c969; }
   .cap { font-size: 12px; font-weight: 800; color: #f3c969; margin: 0 0 6px 2px; }
 </style>
 </head>
 <body>
 <div id="stage"></div>
 <script src="../demo/engine/pixelui.js"></script>
+<script src="../demo/engine/screens_flow.js"></script>
+<script src="../demo/engine/screens_systems.js"></script>
 <script>
 (() => {
   const { PixelUIScene } = window.PixelUILib;
@@ -34,38 +37,47 @@
   function makeLane(w, h, label, cls) {
     const box = document.createElement('div');
     box.className = 'box';
+    let tagEl = null;
     if (label) {
-      const tag = document.createElement('div');
-      tag.className = `tag ${cls || 'info'}`;
-      tag.textContent = label;
-      box.appendChild(tag);
+      tagEl = document.createElement('div');
+      tagEl.className = `tag ${cls || 'info'}`;
+      tagEl.textContent = label;
+      box.appendChild(tagEl);
     }
     const cv = document.createElement('canvas');
     cv.width = w; cv.height = h;
     box.appendChild(cv);
-    return { box, cv, ctx: cv.getContext('2d') };
+    return { box, tagEl, cv, ctx: cv.getContext('2d') };
   }
 
   let frame = 0;
   let totalFrames = 150;
   const fps = 30;
-  let stepPerFrame = 2; // 60Hz sim -> 30fps GIF (or 1 when recording 60fps probe clip)
+  let stepPerFrame = 2; // 60Hz sim -> 30fps GIF (or 1 when ?fps=60)
   let tickFn = () => {};
 
   if (name === 'hero') {
-    // Full 4-hit combo (light -> heavy -> finisher with speedlines & ribbon) -> brute counterattack -> bag cascade & glide cursor
-    totalFrames = 170;
-    const lane = makeLane(672, 378, '星辉秘典 · 七通道打击感 × 飘逸像素动态 UI', 'on');
+    // Full-flow showcase: Title -> CharCreate -> Paperdoll equip -> ARPG hitstop clash -> Settlement S-rank
+    totalFrames = 228;
+    const lane = makeLane(672, 378, '① 开始标题 · 星夜景深 + 存档主推卡', 'gold');
     stage.appendChild(lane.box);
-    const s = new PixelUIScene({ deadMode: false, aspect: '16:9', theme: 'astral', bagOpen: false });
+    const s = new PixelUIScene({ deadMode: false, aspect: '16:9', theme: 'astral', screen: 'title', bagOpen: false });
     const events = {
-      6: () => s.triggerAttack('light'),
-      16: () => s.triggerAttack('heavy'),
-      36: () => s.triggerAttack('finisher'),
-      86: () => s.triggerEnemyAttack(),
-      118: () => s.toggleBag(true),
-      136: () => s.moveFocus(1),
-      148: () => s.moveFocus(2),
+      0: () => { s.setScreen('title'); lane.tagEl.textContent = '① 开始标题 · 星夜像素景深 + 主推存档卡 + 流金游标'; },
+      12: () => s.triggerScreenAction('navDown'),
+      24: () => s.triggerScreenAction('navUp'),
+      36: () => { s.setScreen('charcreate'); lane.tagEl.textContent = '③ 角色创建 · 三栏工作台 + 实时分层纸娃娃转台'; },
+      46: () => s.triggerScreenAction('nextJob'),
+      56: () => s.triggerScreenAction('cycleStyle'),
+      64: () => s.triggerScreenAction('slashPreview'),
+      76: () => { s.setScreen('paperdoll'); lane.tagEl.textContent = '⑤ 背包与纸娃娃 · 错峰级联 + 换装外显联动 + 绿升红降差值'; },
+      90: () => s.triggerScreenAction('nextItem'),
+      102: () => s.triggerScreenAction('equip'),
+      118: () => { s.setScreen('combat'); s.setCombatGenre('arpg'); lane.tagEl.textContent = '⑥ 多品类战斗 · 七通道像素打击感 × 顿帧解耦残影血条'; },
+      124: () => s.triggerAttack('light'),
+      134: () => s.triggerAttack('heavy'),
+      150: () => s.triggerAttack('finisher'),
+      176: () => { s.setScreen('settlement'); lane.tagEl.textContent = '⑦ 分拍结算 · 四拍节奏（横幅→滚数→S级升级→错峰翻牌）'; },
     };
     tickFn = () => {
       if (events[frame]) events[frame]();
@@ -73,24 +85,32 @@
       s.render(lane.ctx);
     };
   } else if (name === 'compare') {
-    totalFrames = 128;
+    // OFF deadMode vs ON polished UI across Paperdoll + ARPG Combat
+    totalFrames = 160;
     const wrap = document.createElement('div');
     wrap.className = 'stack';
-    const lOff = makeLane(672, 270, 'OFF · 无打击感 + 死板白盒 UI（无刀光/无顿帧/无击退/震屏晃 HUD）', 'off');
-    const lOn = makeLane(672, 270, 'ON · 七通道打击感（刀光/顿帧/击飞）× 精致九宫飘逸 UI', 'on');
+    const lOff = makeLane(672, 336, 'OFF · 死板灰盒清单 + 无打击感（无纸娃娃/无差值/无刀光顿帧/震屏晃 HUD）', 'off');
+    const lOn = makeLane(672, 336, 'ON · 纸娃娃实时换装 + 绿升红降差值 × 七通道打击感与精致九宫飘逸 UI', 'on');
     wrap.appendChild(lOff.box);
     wrap.appendChild(lOn.box);
     stage.appendChild(wrap);
-    const sOff = new PixelUIScene({ deadMode: true, aspect: '16:9', theme: 'astral', bagOpen: false });
-    const sOn = new PixelUIScene({ deadMode: false, aspect: '16:9', theme: 'astral', bagOpen: false });
-    sOff.getCanvasSize = () => ({ w: 672, h: 270 });
-    sOn.getCanvasSize = () => ({ w: 672, h: 270 });
+    const sOff = new PixelUIScene({ deadMode: true, aspect: '16:9', theme: 'astral', screen: 'paperdoll', bagOpen: false });
+    const sOn = new PixelUIScene({ deadMode: false, aspect: '16:9', theme: 'astral', screen: 'paperdoll', bagOpen: false });
+    sOff.getCanvasSize = () => ({ w: 672, h: 336 });
+    sOn.getCanvasSize = () => ({ w: 672, h: 336 });
     sOff.syncSize(); sOn.syncSize();
     const events = {
-      6: () => { sOff.triggerAttack('light'); sOn.triggerAttack('light'); },
-      18: () => { sOff.triggerAttack('heavy'); sOn.triggerAttack('heavy'); },
-      42: () => { sOff.triggerAttack('finisher'); sOn.triggerAttack('finisher'); },
-      92: () => { sOff.triggerEnemyAttack(); sOn.triggerEnemyAttack(); },
+      14: () => { sOff.triggerScreenAction('nextItem'); sOn.triggerScreenAction('nextItem'); },
+      30: () => { sOff.triggerScreenAction('nextItem'); sOn.triggerScreenAction('nextItem'); },
+      46: () => { sOff.triggerScreenAction('equip'); sOn.triggerScreenAction('equip'); },
+      70: () => {
+        sOff.setScreen('combat'); sOn.setScreen('combat');
+        sOff.setCombatGenre('arpg'); sOn.setCombatGenre('arpg');
+      },
+      78: () => { sOff.triggerAttack('light'); sOn.triggerAttack('light'); },
+      90: () => { sOff.triggerAttack('heavy'); sOn.triggerAttack('heavy'); },
+      110: () => { sOff.triggerAttack('finisher'); sOn.triggerAttack('finisher'); },
+      138: () => { sOff.triggerEnemyAttack(); sOn.triggerEnemyAttack(); },
     };
     tickFn = () => {
       if (events[frame]) events[frame]();
@@ -98,78 +118,161 @@
       sOff.render(lOff.ctx);
       sOn.render(lOn.ctx);
     };
-  } else if (name === 'spring') {
-    totalFrames = 108;
-    const wrap = document.createElement('div');
-    wrap.className = 'stack';
-    const lA = makeLane(672, 270, '无弹簧 · 1 帧硬切弹出（呆板机械）', 'off');
-    const lB = makeLane(672, 270, '二阶弹簧 ω=26 ζ=0.58 + 22ms 对角错峰级联', 'on');
-    wrap.appendChild(lA.box);
-    wrap.appendChild(lB.box);
-    stage.appendChild(wrap);
-    const sA = new PixelUIScene({ deadMode: false, theme: 'astral', bagOpen: false, config: { spring: false, cascade: false, shimmerFloat: false } });
-    const sB = new PixelUIScene({ deadMode: false, theme: 'astral', bagOpen: false, config: { spring: true, cascade: true, omega: 26, zeta: 0.58, staggerMs: 22 } });
-    sA.getCanvasSize = () => ({ w: 672, h: 270 });
-    sB.getCanvasSize = () => ({ w: 672, h: 270 });
-    sA.syncSize(); sB.syncSize();
+  } else if (name === 'flow') {
+    // Title -> Options (conflict & preview) -> CharCreate (live paperdoll turntable)
+    totalFrames = 192;
+    const lane = makeLane(672, 378, '① 开始标题 · Press Any Key → 主菜单与流金追赶游标', 'on');
+    stage.appendChild(lane.box);
+    const s = new PixelUIScene({ deadMode: false, aspect: '16:9', theme: 'astral', screen: 'title' });
     const events = {
-      10: () => { sA.toggleBag(true); sB.toggleBag(true); },
-      46: () => { sA.triggerLoot(240, '星辉共鸣 · 丝带舒展', '欠阻尼 ζ=0.58 轻盈展开'); sB.triggerLoot(240, '星辉共鸣 · 丝带舒展', '欠阻尼 ζ=0.58 轻盈展开'); },
-      86: () => { sA.toggleBag(false); sB.toggleBag(false); },
+      0: () => { s.setScreen('title'); s.triggerScreenAction('togglePrompt'); lane.tagEl.textContent = '① 开始标题 · Press Any Key 呼吸提示 → 存档主推卡'; },
+      20: () => s.triggerScreenAction('togglePrompt'),
+      36: () => s.triggerScreenAction('navDown'),
+      48: () => s.triggerScreenAction('navDown'),
+      62: () => { s.setScreen('options'); lane.tagEl.textContent = '② 选项中心 · 4分页 + 对数 dB 音频 + 键位冲突高亮 + 脏状态守卫'; },
+      76: () => s.triggerScreenAction('nextTab'),
+      90: () => s.triggerScreenAction('nextTab'),
+      102: () => s.triggerScreenAction('conflictDemo'),
+      116: () => s.triggerScreenAction('adjust'),
+      128: () => { s.setScreen('charcreate'); lane.tagEl.textContent = '③ 角色创建 · 起源职业 + 实时分层纸娃娃转台 + 六维加点'; },
+      140: () => s.triggerScreenAction('nextJob'),
+      152: () => s.triggerScreenAction('cycleStyle'),
+      162: () => s.triggerScreenAction('rotate'),
+      170: () => s.triggerScreenAction('slashPreview'),
+      180: () => s.triggerScreenAction('addStat'),
     };
     tickFn = () => {
       if (events[frame]) events[frame]();
-      for (let k = 0; k < stepPerFrame; k++) { sA.step(1 / 60); sB.step(1 / 60); }
-      sA.render(lA.ctx); sB.render(lB.ctx);
+      for (let k = 0; k < stepPerFrame; k++) s.step(1 / 60);
+      s.render(lane.ctx);
+    };
+  } else if (name === 'paperdoll') {
+    // Bag stagger cascade -> pulsing matching slot -> live equipment swap + stat delta card
+    totalFrames = 166;
+    const lane = makeLane(672, 378, '⑤ 背包与纸娃娃 · 8 装备槽联动脉冲 + 绿升红降差值 + 实时换装', 'on');
+    stage.appendChild(lane.box);
+    const s = new PixelUIScene({ deadMode: false, aspect: '16:9', theme: 'astral', screen: 'paperdoll' });
+    const events = {
+      20: () => s.triggerScreenAction('nextItem'),
+      38: () => s.triggerScreenAction('nextItem'),
+      56: () => s.triggerScreenAction('equip'),
+      78: () => s.triggerScreenAction('nextItem'),
+      96: () => s.triggerScreenAction('nextItem'),
+      114: () => s.triggerScreenAction('equip'),
+      134: () => s.triggerScreenAction('sort'),
+    };
+    tickFn = () => {
+      if (events[frame]) events[frame]();
+      for (let k = 0; k < stepPerFrame; k++) s.step(1 / 60);
+      s.render(lane.ctx);
+    };
+  } else if (name === 'genres') {
+    // Overworld <=12% HUD + glossary -> ARPG combat -> Turn-based/Deckbuilder card hand combat
+    totalFrames = 200;
+    const lane = makeLane(672, 378, '④ 探索主界面 · ≤12% 四角低遮挡 HUD + 非战渐隐 + [E] 嵌套词条卡', 'info');
+    stage.appendChild(lane.box);
+    const s = new PixelUIScene({ deadMode: false, aspect: '16:9', theme: 'astral', screen: 'overworld' });
+    const events = {
+      0: () => { s.setScreen('overworld'); lane.tagEl.textContent = '④ 探索主界面 · ≤12% 四角低遮挡 HUD + 脱战自动渐隐 + 嵌套词条'; },
+      18: () => s.triggerScreenAction('toggleAutoFade'),
+      34: () => { s.triggerScreenAction('toggleAutoFade'); s.triggerScreenAction('toggleGlossary'); },
+      68: () => {
+        s.setScreen('combat'); s.setCombatGenre('arpg');
+        lane.tagEl.textContent = '⑥-A 动作 ARPG · 实时七通道打击感（刀光/顿帧/击飞/连击弹跳）';
+      },
+      74: () => s.triggerAttack('light'),
+      84: () => s.triggerAttack('heavy'),
+      100: () => s.triggerAttack('finisher'),
+      128: () => {
+        s.setCombatGenre('turncards');
+        lane.tagEl.textContent = '⑥-B 回合卡牌 · 行动轴 + 敌方意图与破盾槽 + 弹簧弧形手牌';
+      },
+      142: () => s.triggerScreenAction('nextCard'),
+      154: () => s.triggerScreenAction('playCard'),
+      168: () => s.triggerScreenAction('nextCard'),
+      178: () => s.triggerScreenAction('playCard'),
+      190: () => s.triggerScreenAction('endTurn'),
+    };
+    tickFn = () => {
+      if (events[frame]) events[frame]();
+      for (let k = 0; k < stepPerFrame; k++) s.step(1 / 60);
+      s.render(lane.ctx);
     };
   } else if (name === 'ghost') {
-    // Dedicated 60Hz/30fps hit-feel + ghost bar showcase (heavy 6f + brute counter 5f + heal)
+    // 7-channel ARPG hit-feel (2f/6f/10f hitstop, flash, smear) + decoupled dual Ghost Bars
     const is60 = params.get('fps') === '60';
     stepPerFrame = is60 ? 1 : 2;
-    totalFrames = is60 ? 220 : 124;
+    totalFrames = is60 ? 316 : 158;
     const wrap = document.createElement('div');
     wrap.className = 'stack';
     const lA = makeLane(672, 234, 'OFF · 无顿帧无闪白无击退 · 血条瞬切且全屏乱晃', 'off');
-    const lB = makeLane(672, 234, 'ON · 重击 6f + 反击 5f 顿帧解耦 · 180ms 残影血条 + 局部微震', 'on');
+    const lB = makeLane(672, 234, 'ON · 2f/6f/10f 分级顿帧解耦 · 180ms 双层残影血条 + 局部微震', 'on');
     wrap.appendChild(lA.box);
     wrap.appendChild(lB.box);
     stage.appendChild(wrap);
-    const sA = new PixelUIScene({ deadMode: true, theme: 'obsidian', bagOpen: false });
-    const sB = new PixelUIScene({ deadMode: false, theme: 'obsidian', bagOpen: false, config: { ghostHoldMs: 180 } });
+    const sA = new PixelUIScene({ deadMode: true, theme: 'obsidian', screen: 'combat', combatGenre: 'arpg', bagOpen: false });
+    const sB = new PixelUIScene({ deadMode: false, theme: 'obsidian', screen: 'combat', combatGenre: 'arpg', bagOpen: false, config: { ghostHoldMs: 180 } });
     sA.getCanvasSize = () => ({ w: 672, h: 234 });
     sB.getCanvasSize = () => ({ w: 672, h: 234 });
     sA.syncSize(); sB.syncSize();
     const mul = is60 ? 2 : 1;
     const events = {
-      [8 * mul]: () => { sA.triggerAttack('heavy'); sB.triggerAttack('heavy'); },
-      [48 * mul]: () => { sA.triggerEnemyAttack(); sB.triggerEnemyAttack(); },
-      [90 * mul]: () => { sA.triggerHeal(35); sB.triggerHeal(35); },
+      [6 * mul]: () => { sA.triggerAttack('light'); sB.triggerAttack('light'); },
+      [28 * mul]: () => { sA.triggerAttack('heavy'); sB.triggerAttack('heavy'); },
+      [64 * mul]: () => { sA.triggerAttack('finisher'); sB.triggerAttack('finisher'); },
+      [104 * mul]: () => { sA.triggerEnemyAttack(); sB.triggerEnemyAttack(); },
+      [134 * mul]: () => { sA.triggerHeal(35); sB.triggerHeal(35); },
     };
     tickFn = () => {
       if (events[frame]) events[frame]();
       for (let k = 0; k < stepPerFrame; k++) { sA.step(1 / 60); sB.step(1 / 60); }
       sA.render(lA.ctx); sB.render(lB.ctx);
     };
-  } else if (name === 'cursor') {
-    totalFrames = 108;
+  } else if (name === 'settlement') {
+    // 4-beat Victory stamp, rolling score, S-rank + Lv.12->13 XP overflow, staggered loot cards, then one-press skip demo
+    totalFrames = 166;
+    const lane = makeLane(672, 378, '⑦ 分拍结算 · ①捷报横幅 → ②战绩滚数 → ③S评级与升级 → ④错峰翻牌 → 一键快进', 'gold');
+    stage.appendChild(lane.box);
+    const s = new PixelUIScene({ deadMode: false, aspect: '16:9', theme: 'astral', screen: 'settlement' });
+    const events = {
+      88: () => s.triggerScreenAction('nextCard'),
+      102: () => s.triggerScreenAction('nextCard'),
+      116: () => {
+        s.triggerScreenAction('replay');
+        lane.tagEl.textContent = '⑦ 分拍结算 · 二段式一键跳过演示（动画中途按 [Space] 直达终态，绝不误跳）';
+      },
+      132: () => s.triggerScreenAction('skipOrNext'),
+    };
+    tickFn = () => {
+      if (events[frame]) events[frame]();
+      for (let k = 0; k < stepPerFrame; k++) s.step(1 / 60);
+      s.render(lane.ctx);
+    };
+  } else if (name === 'motion') {
+    // Spring overshoot, diagonal stagger cascade & 4-corner glide cursor showcase
+    totalFrames = 132;
     const wrap = document.createElement('div');
     wrap.className = 'stack';
-    const lA = makeLane(672, 252, '瞬移跳格 · 无惯性无呼吸', 'off');
-    const lB = makeLane(672, 252, '丝滑追赶游标 ω=34 ζ=0.72 + 源点弹跳详情卡', 'on');
+    const lA = makeLane(672, 270, '无弹簧 · 1 帧硬切弹出 + 瞬移跳格游标（呆板机械）', 'off');
+    const lB = makeLane(672, 270, '二阶弹簧 ω=26 ζ=0.58 + 22ms 对角错峰级联 + 四角追赶流金游标', 'on');
     wrap.appendChild(lA.box);
     wrap.appendChild(lB.box);
     stage.appendChild(wrap);
-    const sA = new PixelUIScene({ deadMode: false, theme: 'astral', bagOpen: true, config: { glideCursor: false, spring: false, shimmerFloat: false } });
-    const sB = new PixelUIScene({ deadMode: false, theme: 'astral', bagOpen: true, config: { glideCursor: true, spring: true } });
-    sA.getCanvasSize = () => ({ w: 672, h: 252 });
-    sB.getCanvasSize = () => ({ w: 672, h: 252 });
+    const sA = new PixelUIScene({ deadMode: false, theme: 'astral', screen: 'combat', bagOpen: false, config: { spring: false, cascade: false, glideCursor: false, shimmerFloat: false } });
+    const sB = new PixelUIScene({ deadMode: false, theme: 'astral', screen: 'combat', bagOpen: false, config: { spring: true, cascade: true, glideCursor: true, omega: 26, zeta: 0.58, staggerMs: 22 } });
+    sA.getCanvasSize = () => ({ w: 672, h: 270 });
+    sB.getCanvasSize = () => ({ w: 672, h: 270 });
     sA.syncSize(); sB.syncSize();
     const events = {
-      12: () => { sA.moveFocus(1); sB.moveFocus(1); },
-      28: () => { sA.moveFocus(2); sB.moveFocus(2); },
-      46: () => { sA.moveFocus(4); sB.moveFocus(4); },
-      64: () => { sA.moveFocus(-2); sB.moveFocus(-2); },
-      82: () => { sA.moveFocus(-1); sB.moveFocus(-1); },
+      8: () => { sA.toggleBag(true); sB.toggleBag(true); },
+      36: () => { sA.moveFocus(1); sB.moveFocus(1); },
+      50: () => { sA.moveFocus(2); sB.moveFocus(2); },
+      64: () => { sA.moveFocus(4); sB.moveFocus(4); },
+      78: () => { sA.moveFocus(-3); sB.moveFocus(-3); },
+      94: () => {
+        sA.triggerLoot(240, '星辉共鸣 · 丝带舒展', '欠阻尼 ζ=0.58 轻盈展开');
+        sB.triggerLoot(240, '星辉共鸣 · 丝带舒展', '欠阻尼 ζ=0.58 轻盈展开');
+      },
     };
     tickFn = () => {
       if (events[frame]) events[frame]();
@@ -177,10 +280,11 @@
       sA.render(lA.ctx); sB.render(lB.ctx);
     };
   } else if (name === 'responsive') {
-    totalFrames = 96;
+    // Simultaneous 16:9 + 21:9 + 9:16 responsive reflow with safe-area guides across Paperdoll & Combat
+    totalFrames = 132;
     const cap = document.createElement('div');
     cap.className = 'cap';
-    cap.textContent = '同一套锚点与战斗引擎：16:9 横屏 / 21:9 超宽带鱼屏 / 9:16 手机竖屏（青色虚线=安全区 · 金线=九宫格锁角）';
+    cap.textContent = '同一套全生命周期锚点引擎：16:9 横屏 / 21:9 超宽带鱼屏 / 9:16 手机竖屏（青色虚线=安全区 4%）';
     stage.appendChild(cap);
     const row = document.createElement('div');
     row.className = 'row';
@@ -195,20 +299,24 @@
     row.appendChild(l9.box);
     stage.appendChild(row);
 
-    const s16 = new PixelUIScene({ aspect: '16:9', theme: 'astral', bagOpen: false, config: { showGuides: true } });
-    const s21 = new PixelUIScene({ aspect: '21:9', theme: 'atelier', bagOpen: false, config: { showGuides: true } });
-    const s9 = new PixelUIScene({ aspect: '9:16', theme: 'obsidian', bagOpen: false, config: { showGuides: true } });
+    const s16 = new PixelUIScene({ aspect: '16:9', theme: 'astral', screen: 'paperdoll', bagOpen: false, config: { showGuides: true } });
+    const s21 = new PixelUIScene({ aspect: '21:9', theme: 'atelier', screen: 'paperdoll', bagOpen: false, config: { showGuides: true } });
+    const s9 = new PixelUIScene({ aspect: '9:16', theme: 'obsidian', screen: 'paperdoll', bagOpen: false, config: { showGuides: true } });
     const off16 = document.createElement('canvas'); off16.width = 672; off16.height = 378;
     const off21 = document.createElement('canvas'); off21.width = 756; off21.height = 324;
     const off9 = document.createElement('canvas'); off9.width = 324; off9.height = 576;
+    const all = [s16, s21, s9];
     const events = {
-      10: () => { s16.triggerAttack('heavy'); s21.triggerAttack('heavy'); s9.triggerAttack('heavy'); },
-      46: () => { s16.triggerEnemyAttack(); s21.triggerEnemyAttack(); s9.triggerEnemyAttack(); },
-      70: () => { s16.triggerLoot(200); s21.triggerLoot(200); s9.triggerLoot(200); },
+      16: () => all.forEach((s) => s.triggerScreenAction('nextItem')),
+      34: () => all.forEach((s) => s.triggerScreenAction('equip')),
+      58: () => all.forEach((s) => { s.setScreen('combat'); s.setCombatGenre('arpg'); }),
+      68: () => all.forEach((s) => s.triggerAttack('heavy')),
+      96: () => all.forEach((s) => s.triggerEnemyAttack()),
+      114: () => all.forEach((s) => s.triggerLoot(200)),
     };
     tickFn = () => {
       if (events[frame]) events[frame]();
-      for (const s of [s16, s21, s9]) { s.step(1 / 60); s.step(1 / 60); }
+      for (const s of all) { s.step(1 / 60); s.step(1 / 60); }
       s16.render(off16.getContext('2d'));
       s21.render(off21.getContext('2d'));
       s9.render(off9.getContext('2d'));

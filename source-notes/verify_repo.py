@@ -16,7 +16,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 TEXT_EXTS = {".ps1", ".sh", ".md", ".py", ".js", ".html", ".gd", ".cs"}
-SKILLS = ("game-ui-brief", "game-ui-add", "game-ui-eval")
+SKILLS = ("game-ui-brief", "game-ui-layout", "game-ui-add", "game-ui-eval")
 
 errors: list[str] = []
 
@@ -85,10 +85,13 @@ def check_images() -> None:
     gifs = [
         "gif00-hero-showcase.gif",
         "gif01-dead-vs-alive-ui.gif",
-        "gif02-spring-and-cascade.gif",
-        "gif03-ghost-bar-hitfeel.gif",
-        "gif04-glide-focus-cursor.gif",
-        "gif05-responsive-safe-area.gif",
+        "gif02-title-options-charcreate.gif",
+        "gif03-paperdoll-equip-stat-delta.gif",
+        "gif04-overworld-and-combat-genres.gif",
+        "gif05-ghost-bar-hitfeel.gif",
+        "gif06-settlement-paced-reveal.gif",
+        "gif07-spring-cascade-cursor.gif",
+        "gif08-responsive-safe-area.gif",
         "lab-screenshot.png",
     ]
     for g in gifs:
@@ -103,8 +106,8 @@ def check_images() -> None:
     for theme in ("light", "dark"):
         d = ROOT / "images" / "diagrams" / theme
         pngs = sorted(d.glob("fig*.png")) if d.exists() else []
-        if len(pngs) != 12:
-            errors.append(f"[DIAGRAM] Expected 12 PNGs in images/diagrams/{theme}, got {len(pngs)}")
+        if len(pngs) != 18:
+            errors.append(f"[DIAGRAM] Expected 18 PNGs in images/diagrams/{theme}, got {len(pngs)}")
 
 
 def main() -> None:
@@ -118,7 +121,7 @@ def main() -> None:
         for e in errors:
             print("  -", e)
         sys.exit(1)
-    print("[PASS] All repository gates passed (0 BOM, pure LF scripts, 3 self-contained skills <=60 lines, byte-synced code, 0 broken links, 31 visual assets valid).")
+    print("[PASS] All repository gates passed (0 BOM, pure LF scripts, 4 self-contained skills <=60 lines, byte-synced code, 0 broken links, 46 visual assets valid).")
 
 
 if __name__ == "__main__":

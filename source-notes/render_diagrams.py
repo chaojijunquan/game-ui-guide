@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Render the 12 static SVG/Canvas figures (source-notes/diagrams.html) in light and dark themes.
+Render the 18 static SVG figures (source-notes/diagrams.html) in light and dark themes.
 
-    python source-notes/render_diagrams.py             # all 12 figures, both themes
+    python source-notes/render_diagrams.py             # all 18 figures, both themes (cleans stale fig*.png)
     python source-notes/render_diagrams.py fig01 fig06 # selected figure(s)
 
 Output: images/diagrams/{light,dark}/figNN-*.png (2x device pixel ratio)
@@ -22,25 +22,45 @@ HTML = ROOT / "source-notes" / "diagrams.html"
 OUT = ROOT / "images" / "diagrams"
 
 FIGS = {
-    "fig01": "fig01-seven-pillars",
-    "fig02": "fig02-dual-layer-pixel",
-    "fig03": "fig03-nine-slice-anatomy",
-    "fig04": "fig04-spring-curves",
-    "fig05": "fig05-stagger-cascade",
-    "fig06": "fig06-ghost-bar-timeline",
-    "fig07": "fig07-button-six-states",
-    "fig08": "fig08-focus-stack-cursor",
-    "fig09": "fig09-hierarchy-contrast",
-    "fig10": "fig10-responsive-safe-area",
-    "fig11": "fig11-ui-director-arch",
-    "fig12": "fig12-eval-radar",
+    "fig01": "fig01-ui-architecture-overview",
+    "fig02": "fig02-screen-router-stack",
+    "fig03": "fig03-eye-flow-occupancy-budget",
+    "fig04": "fig04-genre-hud-matrix",
+    "fig05": "fig05-title-and-options-blueprint",
+    "fig06": "fig06-character-creation-workbench",
+    "fig07": "fig07-overworld-hud-anchors",
+    "fig08": "fig08-combat-four-archetypes",
+    "fig09": "fig09-inventory-three-paradigms",
+    "fig10": "fig10-paperdoll-layered-stack",
+    "fig11": "fig11-skilltree-dialogue-journal",
+    "fig12": "fig12-settlement-paced-timeline",
+    "fig13": "fig13-dual-layer-pixel-nine-slice",
+    "fig14": "fig14-spring-and-stagger-cascade",
+    "fig15": "fig15-ghost-bar-hitstop-decouple",
+    "fig16": "fig16-input-topology-focus-memory",
+    "fig17": "fig17-responsive-safe-area-reflow",
+    "fig18": "fig18-eval-u1-u10-rubric",
 }
 
 
-def main(selected: list[str]) -> None:
+def clean_stale_pngs() -> None:
+    expected = {f"{stem}.png" for stem in FIGS.values()}
+    for theme in ("light", "dark"):
+        d = OUT / theme
+        if not d.exists():
+            continue
+        for p in sorted(d.glob("fig*.png")):
+            if p.name not in expected:
+                p.unlink()
+                print(f"  [CLEAN] removed stale {theme}/{p.name}")
+
+
+def main(selected: list[str], clean: bool) -> None:
+    if clean:
+        clean_stale_pngs()
     with sync_playwright() as p:
         browser = launch_browser(p)
-        page = browser.new_page(viewport={"width": 1100, "height": 900}, device_scale_factor=2)
+        page = browser.new_page(viewport={"width": 1100, "height": 960}, device_scale_factor=2)
         for theme in ("light", "dark"):
             (OUT / theme).mkdir(parents=True, exist_ok=True)
             for fig in selected:
@@ -54,8 +74,9 @@ def main(selected: list[str]) -> None:
 
 
 if __name__ == "__main__":
+    full_run = len(sys.argv) <= 1
     sel = sys.argv[1:] or list(FIGS)
     bad = [f for f in sel if f not in FIGS]
     if bad:
         raise SystemExit(f"unknown figure(s): {bad}; choose from {list(FIGS)}")
-    main(sel)
+    main(sel, clean=full_run)

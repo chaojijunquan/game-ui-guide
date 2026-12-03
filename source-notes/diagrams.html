@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<title>Pixel UI Guide · 12 张浅/深双主题图解</title>
+<title>Game UI Guide v2.0 · 18 张浅/深双主题架构图解</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; padding: 16px; font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif; }
@@ -13,19 +13,19 @@
     border: 2px solid var(--line); background: var(--bg);
   }
   .light #fig {
-    --bg: #fbfcff; --card: #f1f4fb; --card2: #e7ecf7; --line: #d0d8ea;
-    --text: #151a2e; --muted: #51607d; --gold: #b87a00; --goldBg: #fff4d6;
-    --cyan: #0b7c96; --cyanBg: #e0f7fc; --red: #c93047; --redBg: #ffe5ea;
-    --green: #1e7d42; --greenBg: #e2f8ea; --purple: #6441b8; --purpleBg: #efe8ff;
+    --bg: #fbfcff; --card: #f1f4fb; --card2: #e7ecf7; --line: #cbd5e8;
+    --text: #151a2e; --muted: #50607e; --gold: #b47400; --goldBg: #fff3d1;
+    --cyan: #0b7a94; --cyanBg: #dff6fc; --red: #c72d44; --redBg: #ffe5ea;
+    --green: #1c7c41; --greenBg: #e1f8e9; --purple: #6441b8; --purpleBg: #efe8ff;
   }
   .dark #fig {
-    --bg: #111524; --card: #191f34; --card2: #222944; --line: #323c63;
-    --text: #f3f6ff; --muted: #9eb2d4; --gold: #f5cc6a; --goldBg: #2f2818;
-    --cyan: #5ce1e6; --cyanBg: #142b38; --red: #ff6b7a; --redBg: #331922;
-    --green: #7ef29d; --greenBg: #172e24; --purple: #b794ff; --purpleBg: #251d3d;
+    --bg: #111524; --card: #181f34; --card2: #222a45; --line: #344069;
+    --text: #f3f6ff; --muted: #9eb2d4; --gold: #f5cc6a; --goldBg: #2f2716;
+    --cyan: #5ce1e6; --cyanBg: #132c3a; --red: #ff6b7a; --redBg: #341922;
+    --green: #7ef29d; --greenBg: #153024; --purple: #b794ff; --purpleBg: #261d40;
   }
-  .title { font-size: 20px; font-weight: 900; margin: 0 0 4px; color: var(--text); }
-  .sub { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+  .title { font-size: 20px; font-weight: 900; margin: 0 0 4px; color: var(--text); letter-spacing: 0.2px; }
+  .sub { font-size: 13px; color: var(--muted); margin: 0 0 14px; line-height: 1.4; }
   svg { display: block; width: 100%; height: auto; }
   text { font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif; }
 </style>
@@ -41,21 +41,32 @@
   const isLight = theme === 'light';
 
   const C = isLight ? {
-    bg: '#fbfcff', card: '#f1f4fb', card2: '#e6ecf7', line: '#c9d3e8',
-    text: '#151a2e', muted: '#526180', gold: '#b87a00', goldBg: '#fff3d1',
-    cyan: '#0b7c96', cyanBg: '#dff6fc', red: '#c93047', redBg: '#ffe6eb',
-    green: '#1e7d42', greenBg: '#e1f8e9', purple: '#6441b8', purpleBg: '#efe8ff',
-    axis: '#8c9bb8', grid: '#dde4f2'
+    bg: '#fbfcff', card: '#f1f4fb', card2: '#e5ebf7', line: '#c7d2e7',
+    text: '#151a2e', muted: '#50607e', gold: '#b47400', goldBg: '#fff3d1',
+    cyan: '#0b7a94', cyanBg: '#dff6fc', red: '#c72d44', redBg: '#ffe5ea',
+    green: '#1c7c41', greenBg: '#e1f8e9', purple: '#6441b8', purpleBg: '#efe8ff',
+    axis: '#8897b5', grid: '#dce3f2', onAccent: '#ffffff', onGold: '#151a2e'
   } : {
-    bg: '#111524', card: '#191f34', card2: '#232b46', line: '#36416b',
-    text: '#f3f6ff', muted: '#9eb2d4', gold: '#f5cc6a', goldBg: '#302817',
-    cyan: '#5ce1e6', cyanBg: '#132d3b', red: '#ff6b7a', redBg: '#361922',
+    bg: '#111524', card: '#181f34', card2: '#232c48', line: '#36426d',
+    text: '#f3f6ff', muted: '#9eb2d4', gold: '#f5cc6a', goldBg: '#302716',
+    cyan: '#5ce1e6', cyanBg: '#132c3a', red: '#ff6b7a', redBg: '#361922',
     green: '#7ef29d', greenBg: '#153024', purple: '#b794ff', purpleBg: '#271e42',
-    axis: '#6d7ea3', grid: '#242c47'
+    axis: '#6d7ea3', grid: '#242c47', onAccent: '#0d111d', onGold: '#141726'
   };
 
   function header(title, sub) {
     return `<div class="title">${title}</div><div class="sub">${sub}</div>`;
+  }
+
+  function arrow(x1, y1, x2, y2, col, w = 2.2, dash = '') {
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    const len = 8;
+    const ax1 = x2 - len * Math.cos(ang - 0.45);
+    const ay1 = y2 - len * Math.sin(ang - 0.45);
+    const ax2 = x2 - len * Math.cos(ang + 0.45);
+    const ay2 = y2 - len * Math.sin(ang + 0.45);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`
+         + `<polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${ax1.toFixed(1)},${ay1.toFixed(1)} ${ax2.toFixed(1)},${ay2.toFixed(1)}" fill="${col}"/>`;
   }
 
   function springSample(omega, zeta, tMax = 0.6, steps = 120) {
@@ -72,452 +83,1275 @@
   }
 
   const builders = {
+    /* ==================== FIG 01 ==================== */
     fig01() {
+      let svg = `<svg viewBox="0 0 908 380">`;
+      // Top band: 10 Lifecycle Screens
+      svg += `<rect x="8" y="8" width="892" height="106" rx="10" fill="${C.card}" stroke="${C.cyan}" stroke-width="2"/>`;
+      svg += `<text x="24" y="32" fill="${C.cyan}" font-size="14" font-weight="900">顶层 · 全生命周期 10 大标准界面（覆盖 6 大品类范式）</text>`;
+      const screens = [
+        ['1 开始标题', C.gold], ['2 选项设置', C.cyan], ['3 角色创建', C.purple], ['4 探索 HUD', C.green], ['5 四范式战斗', C.red],
+        ['6 背包/纸娃娃', C.gold], ['7 技能与合成', C.purple], ['8 对话/商店/任务', C.cyan], ['9 四拍结算', C.green], ['10 弹窗/系统栈', C.red]
+      ];
+      screens.forEach(([lbl, col], i) => {
+        const r = Math.floor(i / 5);
+        const c = i % 5;
+        const x = 22 + c * 174;
+        const y = 44 + r * 32;
+        svg += `<rect x="${x}" y="${y}" width="164" height="26" rx="5" fill="${C.card2}" stroke="${col}" stroke-width="1.6"/>`;
+        svg += `<text x="${x + 82}" y="${y + 17}" text-anchor="middle" fill="${C.text}" font-size="11.5" font-weight="800">${lbl}</text>`;
+      });
+
+      // Arrows down to Middle Hub
+      svg += arrow(230, 114, 230, 142, C.gold, 2.2);
+      svg += arrow(454, 114, 454, 142, C.gold, 2.2);
+      svg += arrow(678, 114, 678, 142, C.gold, 2.2);
+
+      // Middle band: UIDirector + UIScreenRouter Single Entry
+      svg += `<rect x="8" y="144" width="892" height="92" rx="10" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="2.5"/>`;
+      svg += `<text x="24" y="170" fill="${C.gold}" font-size="15.5" font-weight="900">中枢 · UIDirector + UIScreenRouter 单一事件入口（真实时间 unscaledDt · 零每帧轮询）</text>`;
+      const modules = [
+        ['UIScreenRouter 5层栈', 'push / pop 锁底 + Focus Memory'],
+        ['UIThemeTokens 词元表', '主/次/辅三层色板 + 9-Slice 缓存'],
+        ['RealTimeSpring 引擎', '二阶弹簧 + 错峰级联 + 四拍结算'],
+        ['Guardrails 安全护栏', 'WCAG ≥4.5:1 · 闪光 ≤3/s · 减动'],
+      ];
+      modules.forEach(([h, s], i) => {
+        const x = 22 + i * 218;
+        svg += `<rect x="${x}" y="182" width="208" height="44" rx="6" fill="${C.card}" stroke="${C.line}" stroke-width="1.4"/>`;
+        svg += `<text x="${x + 104}" y="200" text-anchor="middle" fill="${C.text}" font-size="12" font-weight="800">${h}</text>`;
+        svg += `<text x="${x + 104}" y="218" text-anchor="middle" fill="${C.muted}" font-size="10.5">${s}</text>`;
+      });
+
+      // Arrows down to 4 Engineering Pillars
+      [118, 342, 566, 790].forEach((px) => { svg += arrow(px, 236, px, 266, C.cyan, 2); });
+
+      // Bottom band: 4 Engineering Foundations
       const pillars = [
-        ['1. 像素工艺', '九宫锁角 · 平铺底纹\n1px 受光斜切 · 六态', C.gold, C.goldBg],
-        ['2. 双层渲染', '原生整数画布 Nearest\n× 高清弹簧动态合成', C.cyan, C.cyanBg],
-        ['3. 层级对比', '主/次/辅三层降噪\nWCAG ≥ 4.5:1 硬线', C.green, C.greenBg],
-        ['4. 飘逸弹簧', '二阶弹簧 ω=26 ζ=0.58\n微过冲收敛零漂移', C.purple, C.purpleBg],
-        ['5. 错峰级联', '22ms 对角波纹 ≤180ms\n丝带舒展与相位微浮', C.cyan, C.cyanBg],
-        ['6. 打击感联动', '顿帧真实时间解耦\n残影血条 + 局部微震', C.red, C.redBg],
-        ['7. 焦点与适配', '丝滑游标 · 界面栈锁底\n16:9 / 21:9 / 9:16', C.gold, C.goldBg],
+        ['布局与视觉动线', '探索 HUD ≤12% 遮挡\nF/Z 扫视 vs 战斗中心锥\n16:9 / 21:9 / 9:16 零重叠', C.green, C.greenBg],
+        ['精致像素双层工艺', '原生 1× NEAREST 缓存\n离屏 9-Slice 整板缓存\n1px 受光斜切与六态控件', C.gold, C.goldBg],
+        ['飘逸物理与打击联动', 'ω=26 ζ=0.58 弹簧过冲\n22ms 错峰 ≤180ms 封顶\n顿帧解耦 + 180ms 残影条', C.red, C.redBg],
+        ['焦点记忆与客观验收', '键鼠/手柄/触屏全拓扑\n结算两段式一键跳过\nui_probe.py U1–U10 门禁', C.purple, C.purpleBg],
       ];
-      let svg = `<svg viewBox="0 0 908 320">`;
-      // Center hub
-      svg += `<rect x="334" y="16" width="240" height="58" rx="10" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="2.5"/>`;
-      svg += `<text x="454" y="42" text-anchor="middle" fill="${C.text}" font-size="16" font-weight="900">UIDirector 单一入口</text>`;
-      svg += `<text x="454" y="62" text-anchor="middle" fill="${C.gold}" font-size="11.5" font-weight="700">事件驱动 · 真实时间 · 零每帧轮询</text>`;
-
-      pillars.forEach((p, idx) => {
-        const row = idx < 4 ? 0 : 1;
-        const col = idx < 4 ? idx : idx - 4;
-        const cardW = row === 0 ? 210 : 284;
-        const gap = 18;
-        const startX = row === 0 ? 7 : 10;
-        const x = startX + col * (cardW + gap);
-        const y = row === 0 ? 114 : 218;
-        svg += `<line x1="454" y1="74" x2="${x + cardW / 2}" y2="${y}" stroke="${C.line}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
-        svg += `<rect x="${x}" y="${y}" width="${cardW}" height="82" rx="9" fill="${p[3]}" stroke="${p[2]}" stroke-width="2"/>`;
-        svg += `<text x="${x + 14}" y="${y + 27}" fill="${p[2]}" font-size="14" font-weight="900">${p[0]}</text>`;
-        const lines = p[1].split('\n');
-        lines.forEach((ln, li) => {
-          svg += `<text x="${x + 14}" y="${y + 50 + li * 19}" fill="${C.text}" font-size="12">${ln}</text>`;
+      pillars.forEach(([h, desc, col, bg], i) => {
+        const x = 8 + i * 226;
+        svg += `<rect x="${x}" y="268" width="214" height="104" rx="9" fill="${bg}" stroke="${col}" stroke-width="2"/>`;
+        svg += `<text x="${x + 14}" y="294" fill="${col}" font-size="13.5" font-weight="900">${h}</text>`;
+        desc.split('\n').forEach((ln, li) => {
+          svg += `<text x="${x + 14}" y="${317 + li * 20}" fill="${C.text}" font-size="11.5">${ln}</text>`;
         });
       });
+
       svg += `</svg>`;
-      return header('图 1 · 精美像素动态 UI 的七大支柱全景', '把「刀锋级像素质感」「丝绸般飘逸动态」与「战斗打击感联动」收束在单一 UIDirector 架构中') + svg;
+      return header('图 1 · 游戏全生命周期 UI 架构全景图（v2.0）', '将「10 大标准界面」「6 大品类范式」「精致像素工艺」「飘逸弹簧与打击感联动」收束在单一 UIDirector 架构中') + svg;
     },
 
+    /* ==================== FIG 02 ==================== */
     fig02() {
-      let svg = `<svg viewBox="0 0 908 290">`;
-      // Bad path
-      svg += `<rect x="8" y="14" width="424" height="260" rx="10" fill="${C.redBg}" stroke="${C.red}" stroke-width="2"/>`;
-      svg += `<text x="24" y="42" fill="${C.red}" font-size="15" font-weight="900">✗ 传统误区：非整数直接拉伸 / 低分硬跳</text>`;
-      svg += `<rect x="28" y="64" width="175" height="90" rx="6" fill="${C.card}" stroke="${C.red}" stroke-width="1.5"/>`;
-      svg += `<text x="115" y="96" text-anchor="middle" fill="${C.text}" font-size="13" font-weight="800">线性缩放 1.37x</text>`;
-      svg += `<text x="115" y="118" text-anchor="middle" fill="${C.muted}" font-size="11.5">边框像素粗细不均</text>`;
-      svg += `<text x="115" y="136" text-anchor="middle" fill="${C.red}" font-size="11.5">半像素毛刺 &amp; 糊边闪烁</text>`;
+      let svg = `<svg viewBox="0 0 908 345">`;
+      // Left: 5-Layer Z-Order Stack
+      svg += `<rect x="8" y="10" width="468" height="325" rx="10" fill="${C.card}" stroke="${C.line}" stroke-width="2"/>`;
+      svg += `<text x="26" y="36" fill="${C.gold}" font-size="14.5" font-weight="900">UIScreenRouter 五层界面栈（由高到低渲染与输入拦截）</text>`;
+      const layers = [
+        ['L4 System Overlay / Toast', 'z:400', '成就横幅、网络重连、黑屏转场；绝不抢夺交互焦点', C.purple, C.purpleBg],
+        ['L3 Modal Dialog（阻断弹窗）', 'z:300', '二次确认、设置未保存守卫；递归锁底 + 强制归还焦点', C.red, C.redBg],
+        ['L2 Full-Screen / Drawer', 'z:200', '背包、纸娃娃、技能树、任务手帐；互斥切换，暂停世界输入', C.gold, C.goldBg],
+        ['L1 Persistent HUD（常驻）', 'z:100', '探索四角 HUD (≤12%) / 战斗血蓝技能；纯视觉接收事件', C.cyan, C.cyanBg],
+        ['L0 World / Diegetic（场景层）', 'z:000', '头顶血条、伤害飘字、[E] 交互气泡；随世界坐标投影', C.green, C.greenBg],
+      ];
+      layers.forEach(([name, z, desc, col, bg], i) => {
+        const y = 52 + i * 54;
+        svg += `<rect x="24" y="${y}" width="436" height="46" rx="7" fill="${bg}" stroke="${col}" stroke-width="2"/>`;
+        svg += `<rect x="34" y="${y + 9}" width="54" height="22" rx="4" fill="${col}"/>`;
+        svg += `<text x="61" y="${y + 24}" text-anchor="middle" fill="${col === C.gold ? C.onGold : C.onAccent}" font-size="11" font-weight="900">${z}</text>`;
+        svg += `<text x="98" y="${y + 21}" fill="${C.text}" font-size="12.5" font-weight="900">${name}</text>`;
+        svg += `<text x="98" y="${y + 38}" fill="${C.muted}" font-size="11">${desc}</text>`;
+      });
 
-      svg += `<rect x="225" y="64" width="185" height="90" rx="6" fill="${C.card}" stroke="${C.red}" stroke-width="1.5"/>`;
-      svg += `<text x="317" y="96" text-anchor="middle" fill="${C.text}" font-size="13" font-weight="800">低分网格逐格硬跳</text>`;
-      svg += `<text x="317" y="118" text-anchor="middle" fill="${C.muted}" font-size="11.5">弹簧微小回弹被截断</text>`;
-      svg += `<text x="317" y="136" text-anchor="middle" fill="${C.red}" font-size="11.5">画面生硬卡顿不飘逸</text>`;
+      // Right top: Game Lifecycle State Machine
+      svg += `<rect x="492" y="10" width="408" height="196" rx="10" fill="${C.card}" stroke="${C.cyan}" stroke-width="2"/>`;
+      svg += `<text x="510" y="36" fill="${C.cyan}" font-size="14" font-weight="900">全游主流程状态流转（消灭散乱布尔开关）</text>`;
 
-      svg += `<text x="28" y="192" fill="${C.text}" font-size="12.5" font-weight="700">根因：把「像素纹理采样」和「容器空间运动」混在同一个分辨率层里。</text>`;
-      svg += `<text x="28" y="216" fill="${C.muted}" font-size="12">结果要么为了锐利牺牲一切丝滑微动，要么为了动效把像素框糊成泥。</text>`;
+      const nodes = [
+        { id: 'Title', x: 516, y: 58, w: 96, h: 34, txt: '开始标题', col: C.gold },
+        { id: 'Char', x: 648, y: 58, w: 102, h: 34, txt: '创角/读档', col: C.purple },
+        { id: 'Opts', x: 782, y: 58, w: 98, h: 34, txt: '选项设置', col: C.cyan },
+        { id: 'World', x: 516, y: 126, w: 112, h: 36, txt: '探索主界面', col: C.green },
+        { id: 'Combat', x: 660, y: 126, w: 98, h: 36, txt: '多范式战斗', col: C.red },
+        { id: 'Settle', x: 788, y: 126, w: 92, h: 36, txt: '四拍结算', col: C.gold },
+      ];
+      nodes.forEach((n) => {
+        svg += `<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="6" fill="${C.card2}" stroke="${n.col}" stroke-width="2"/>`;
+        svg += `<text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + 4}" text-anchor="middle" fill="${C.text}" font-size="12" font-weight="800">${n.txt}</text>`;
+      });
+      svg += arrow(612, 75, 646, 75, C.gold, 2);
+      svg += arrow(564, 92, 564, 124, C.green, 2);
+      svg += arrow(699, 92, 608, 124, C.purple, 1.8, '4 3');
+      svg += arrow(628, 144, 658, 144, C.red, 2);
+      svg += arrow(758, 144, 786, 144, C.gold, 2);
+      // Loop back from Settle to World
+      svg += `<path d="M834,162 L834,186 L572,186 L572,166" fill="none" stroke="${C.green}" stroke-width="1.8" stroke-dasharray="5 3"/>`;
+      svg += `<polygon points="567,170 572,162 577,170" fill="${C.green}"/>`;
+      svg += `<text x="703" y="181" text-anchor="middle" fill="${C.green}" font-size="10.5" font-weight="800">战利品入袋 · 返回探索</text>`;
+      // Options accessible via push
+      svg += arrow(750, 75, 780, 75, C.cyan, 1.8, '3 3');
 
-      // Good path
-      svg += `<rect x="460" y="14" width="440" height="260" rx="10" fill="${C.greenBg}" stroke="${C.green}" stroke-width="2"/>`;
-      svg += `<text x="478" y="42" fill="${C.green}" font-size="15" font-weight="900">✓ 双层渲染法则：原生像素层 × 高清弹簧合成层</text>`;
+      // Right bottom: Stack Push/Pop Contract
+      svg += `<rect x="492" y="218" width="408" height="117" rx="10" fill="${C.card}" stroke="${C.gold}" stroke-width="2"/>`;
+      svg += `<text x="510" y="242" fill="${C.gold}" font-size="13.5" font-weight="900">栈契约三铁律（防焦点逃逸与按键穿透）</text>`;
+      const rules = [
+        '1. push(panel, firstFocus)：压栈前保存下层焦点 ID，递归禁用下层交互',
+        '2. pop()：关闭栈顶、解冻次层，精确恢复记忆焦点（绝不重置左上角）',
+        '3. 统一 Esc / B 返回键只消费栈顶一层，底层 HUD 永不误触发暂停',
+      ];
+      rules.forEach((r, i) => {
+        svg += `<text x="510" y="${268 + i * 22}" fill="${C.text}" font-size="11.5">${r}</text>`;
+      });
 
-      svg += `<rect x="480" y="62" width="400" height="72" rx="8" fill="${C.card}" stroke="${C.cyan}" stroke-width="2"/>`;
-      svg += `<text x="496" y="87" fill="${C.cyan}" font-size="13.5" font-weight="900">Layer 1 · 原生 1× 像素缓存层（NEAREST 采样）</text>`;
-      svg += `<text x="496" y="110" fill="${C.text}" font-size="12">24×24 九宫格锁角 + 平铺底纹 + 16×16 像素图标，像素边 100% 锐利</text>`;
-
-      svg += `<path d="M680 134 L680 162" stroke="${C.gold}" stroke-width="3" marker-end="url(#arr)"/>`;
-      svg += `<polygon points="674,158 686,158 680,168" fill="${C.gold}"/>`;
-
-      svg += `<rect x="480" y="170" width="400" height="84" rx="8" fill="${C.card}" stroke="${C.gold}" stroke-width="2"/>`;
-      svg += `<text x="496" y="195" fill="${C.gold}" font-size="13.5" font-weight="900">Layer 2 · 高清显示合成层（60Hz 二阶弹簧变换）</text>`;
-      svg += `<text x="496" y="218" fill="${C.text}" font-size="12">整块容器做丝滑平移、微小弹性缩放 (0.92↔1.08x)、流光遮罩与游标飞跃</text>`;
-      svg += `<text x="496" y="238" fill="${C.muted}" font-size="11.5">另配「严格整像素吸附」无障碍/纯复古开关，一套管线双美学兼得</text>`;
       svg += `</svg>`;
-      return header('图 2 · 双层渲染法则：让像素 UI 既刀锋锐利，又丝绸般飘逸', '参考 Celeste / Sea of Stars / Balatro 思路：纹理锁定原生像素锐度，容器位移与弹性交给高清合成层') + svg;
+      return header('图 2 · UIScreenRouter 五层界面栈与状态流转', '用严格的五层压栈/出栈机制取代散落布尔开关（is_paused / in_bag），彻底杜绝弹窗穿透与手柄丢焦点') + svg;
     },
 
+    /* ==================== FIG 03 ==================== */
     fig03() {
-      let svg = `<svg viewBox="0 0 908 280">`;
-      // Left: 9-slice grid diagram
-      const ox = 46, oy = 32, c = 60, m = 110;
-      const boxes = [
-        [ox, oy, c, c, '左上角\n锁死 7px', C.goldBg, C.gold],
-        [ox + c, oy, m, c, '上边\n水平平铺', C.cyanBg, C.cyan],
-        [ox + c + m, oy, c, c, '右上角\n锁死 7px', C.goldBg, C.gold],
-        [ox, oy + c, c, m, '左边\n垂直平铺', C.cyanBg, C.cyan],
-        [ox + c, oy + c, m, m, '中心底纹\nTILE 平铺\n绝不拉伸!', C.purpleBg, C.purple],
-        [ox + c + m, oy + c, c, m, '右边\n垂直平铺', C.cyanBg, C.cyan],
-        [ox, oy + c + m, c, c, '左下角\n锁死 7px', C.goldBg, C.gold],
-        [ox + c, oy + c + m, m, c, '下边\n水平平铺', C.cyanBg, C.cyan],
-        [ox + c + m, oy + c + m, c, c, '右下角\n锁死 7px', C.goldBg, C.gold],
+      let svg = `<svg viewBox="0 0 908 320">`;
+      // Left: 16:9 Viewport Eye-flow & Occupancy Budget
+      svg += `<rect x="8" y="10" width="496" height="300" rx="10" fill="${C.card}" stroke="${C.line}" stroke-width="2"/>`;
+      svg += `<text x="24" y="34" fill="${C.cyan}" font-size="14" font-weight="900">16:9 视口：探索遮挡预算 ≤ 12% × 核心视野保护区</text>`;
+
+      // Inner 16:9 frame
+      const vx = 24, vy = 48, vw = 464, vh = 224;
+      svg += `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" rx="6" fill="${C.card2}" stroke="${C.axis}" stroke-width="1.8"/>`;
+      // Safe margin dashed
+      svg += `<rect x="${vx + 12}" y="${vy + 10}" width="${vw - 24}" height="${vh - 20}" fill="none" stroke="${C.cyan}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+
+      // Center combat cone (65% safe)
+      svg += `<ellipse cx="${vx + vw / 2}" cy="${vy + vh / 2}" rx="128" ry="74" fill="${C.greenBg}" fill-opacity="0.72" stroke="${C.green}" stroke-width="2" stroke-dasharray="6 4"/>`;
+      svg += `<text x="${vx + vw / 2}" y="${vy + vh / 2 - 8}" text-anchor="middle" fill="${C.green}" font-size="13.5" font-weight="900">中心 65% 核心视野锥</text>`;
+      svg += `<text x="${vx + vw / 2}" y="${vy + vh / 2 + 12}" text-anchor="middle" fill="${C.text}" font-size="11.5">严禁放置常驻不透明 HUD</text>`;
+      svg += `<text x="${vx + vw / 2}" y="${vy + vh / 2 + 30}" text-anchor="middle" fill="${C.muted}" font-size="10.5">仅允许瞬态 [E] 提示与避让飘字</text>`;
+
+      // 4 corner HUD blocks
+      // Top-left 3.2%
+      svg += `<rect x="${vx + 16}" y="${vy + 14}" width="112" height="34" rx="4" fill="${C.redBg}" stroke="${C.red}" stroke-width="1.8"/>`;
+      svg += `<text x="${vx + 72}" y="${vy + 30}" text-anchor="middle" fill="${C.red}" font-size="10.5" font-weight="900">左上 血/蓝</text>`;
+      svg += `<text x="${vx + 72}" y="${vy + 43}" text-anchor="middle" fill="${C.text}" font-size="9.5">占屏 3.2%</text>`;
+
+      // Top-right 3.4%
+      svg += `<rect x="${vx + vw - 118}" y="${vy + 14}" width="102" height="44" rx="4" fill="${C.cyanBg}" stroke="${C.cyan}" stroke-width="1.8"/>`;
+      svg += `<text x="${vx + vw - 67}" y="${vy + 33}" text-anchor="middle" fill="${C.cyan}" font-size="10.5" font-weight="900">右上 小地图</text>`;
+      svg += `<text x="${vx + vw - 67}" y="${vy + 49}" text-anchor="middle" fill="${C.text}" font-size="9.5">占屏 3.4%</text>`;
+
+      // Right-mid 2.4%
+      svg += `<rect x="${vx + vw - 118}" y="${vy + 68}" width="102" height="46" rx="4" fill="${C.purpleBg}" stroke="${C.purple}" stroke-width="1.8"/>`;
+      svg += `<text x="${vx + vw - 67}" y="${vy + 88}" text-anchor="middle" fill="${C.purple}" font-size="10.5" font-weight="900">任务 ≤3 条</text>`;
+      svg += `<text x="${vx + vw - 67}" y="${vy + 104}" text-anchor="middle" fill="${C.text}" font-size="9.5">占屏 2.4%</text>`;
+
+      // Bottom-center 2.4%
+      svg += `<rect x="${vx + 150}" y="${vy + vh - 38}" width="164" height="24" rx="4" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="1.8"/>`;
+      svg += `<text x="${vx + 232}" y="${vy + vh - 22}" text-anchor="middle" fill="${C.gold}" font-size="10.5" font-weight="900">底部纤细快捷栏 · 2.4%</text>`;
+
+      // Sum line
+      svg += `<text x="24" y="296" fill="${C.green}" font-size="12" font-weight="900">总遮挡 = 3.2% + 3.4% + 2.4% + 2.4% = 11.4% ≤ 12% 预算红线</text>`;
+
+      // Right top: 3-tier visual hierarchy
+      svg += `<rect x="520" y="10" width="380" height="172" rx="10" fill="${C.card}" stroke="${C.line}" stroke-width="2"/>`;
+      svg += `<text x="536" y="34" fill="${C.gold}" font-size="14" font-weight="900">三层信息降噪 + 菜单 F/Z 扫视序</text>`;
+      const tiers = [
+        ['L1 主战斗层', '血量/残影/致命预警 · 对比 ≥10:1', C.red, C.redBg],
+        ['L2 次信息层', '装备词条/金币/任务 · WCAG ≥4.5:1', C.cyan, C.cyanBg],
+        ['L3 辅装饰层', '暗纹/边框/分割线 · 亮度差 ≤±12%', C.muted, C.card2],
       ];
-      boxes.forEach(([x, y, w, h, lbl, bg, st]) => {
-        svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${bg}" stroke="${st}" stroke-width="2"/>`;
-        const lns = lbl.split('\n');
-        lns.forEach((ln, i) => {
-          svg += `<text x="${x + w / 2}" y="${y + h / 2 - (lns.length - 1) * 8 + i * 16 + 4}" text-anchor="middle" fill="${C.text}" font-size="11.5" font-weight="800">${ln}</text>`;
+      tiers.forEach(([t, d, col, bg], i) => {
+        const y = 46 + i * 42;
+        svg += `<rect x="536" y="${y}" width="348" height="34" rx="6" fill="${bg}" stroke="${col}" stroke-width="1.6"/>`;
+        svg += `<text x="548" y="${y + 21}" fill="${col}" font-size="12" font-weight="900">${t}</text>`;
+        svg += `<text x="646" y="${y + 21}" fill="${C.text}" font-size="11">${d}</text>`;
+      });
+
+      // Right bottom: WCAG Contrast Ladder
+      svg += `<rect x="520" y="194" width="380" height="116" rx="10" fill="${C.card}" stroke="${C.line}" stroke-width="2"/>`;
+      svg += `<text x="536" y="218" fill="${C.text}" font-size="13" font-weight="900">WCAG 对比度实测与色盲双编码</text>`;
+      const sw = [
+        ['#f5f7ff', '#161b30', '14.8:1 · L1/L2 主文优秀 ✓', C.green],
+        ['#9fb4d6', '#161b30', '7.1:1 · 次级说明达标 ✓（+形状角标）', C.cyan],
+        ['#7a859e', '#3c404d', '2.3:1 · 灰底灰字 ✗ P0 否决', C.red],
+      ];
+      sw.forEach(([fg, bg, txt, b], i) => {
+        const y = 228 + i * 25;
+        svg += `<rect x="536" y="${y}" width="348" height="21" rx="4" fill="${bg}" stroke="${b}" stroke-width="1.4"/>`;
+        svg += `<text x="548" y="${y + 15}" fill="${fg}" font-size="11" font-weight="800">${txt}</text>`;
+      });
+
+      svg += `</svg>`;
+      return header('图 3 · 视觉动线、≤12% 探索遮挡预算与三层降噪模型', '探索与战斗保护中心 65% 视线锥；菜单与背包沿 F/Z 扫视排布，严守 WCAG ≥ 4.5:1 对比度硬线') + svg;
+    },
+
+    /* ==================== FIG 04 ==================== */
+    fig04() {
+      let svg = `<svg viewBox="0 0 908 370">`;
+      const genres = [
+        {
+          name: '1. 实时动作 ARPG', ref: 'Hades / Dead Cells', col: C.red, bg: C.redBg,
+          rule: '四角外推 ≤10% · 顿帧解耦残影条 · 闪避冷却',
+          draw(x, y, w, h) {
+            let s = `<rect x="${x+8}" y="${y+8}" width="78" height="16" rx="3" fill="${C.red}"/>`;
+            s += `<rect x="${x+w-72}" y="${y+8}" width="64" height="14" rx="3" fill="${C.gold}"/>`;
+            s += `<circle cx="${x+w/2}" cy="${y+h/2}" r="18" fill="none" stroke="${C.green}" stroke-dasharray="3 2"/>`;
+            s += `<rect x="${x+8}" y="${y+h-24}" width="88" height="16" rx="3" fill="${C.cyan}"/>`;
+            return s;
+          }
+        },
+        {
+          name: '2. 回合制 JRPG', ref: 'Octopath / Persona 5', col: C.gold, bg: C.goldBg,
+          rule: '顶部行动轴 (CTB) · 破盾点 · 右/下指令轮',
+          draw(x, y, w, h) {
+            let s = `<rect x="${x+34}" y="${y+6}" width="${w-68}" height="14" rx="3" fill="${C.gold}"/>`;
+            s += `<rect x="${x+20}" y="${y+32}" width="42" height="10" rx="2" fill="${C.cyan}"/>`;
+            s += `<rect x="${x+w-78}" y="${y+h-44}" width="70" height="36" rx="4" fill="${C.purple}"/>`;
+            s += `<rect x="${x+8}" y="${y+h-24}" width="110" height="16" rx="3" fill="${C.green}"/>`;
+            return s;
+          }
+        },
+        {
+          name: '3. 战棋策略 SRPG', ref: 'Into the Breach / 皇家骑士团', col: C.cyan, bg: C.cyanBg,
+          rule: '网格地形角标 · 战前胜率/剩血预测对比卡',
+          draw(x, y, w, h) {
+            let s = '';
+            for (let gx = 0; gx < 5; gx++) for (let gy = 0; gy < 3; gy++) {
+              s += `<rect x="${x+16+gx*24}" y="${y+16+gy*20}" width="21" height="17" fill="${(gx+gy)%2===0?C.card:C.card2}" stroke="${C.cyan}" stroke-width="0.9"/>`;
+            }
+            s += `<rect x="${x+w-98}" y="${y+10}" width="90" height="${h-20}" rx="4" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="1.6"/>`;
+            s += `<text x="${x+w-53}" y="${y+h/2+4}" text-anchor="middle" fill="${C.gold}" font-size="9.5" font-weight="900">战前预测卡</text>`;
+            return s;
+          }
+        },
+        {
+          name: '4. 卡牌肉鸽', ref: 'Slay the Spire / Balatro', col: C.purple, bg: C.purpleBg,
+          rule: '敌方意图图标 · 底部扇形手牌 · 能量/牌堆',
+          draw(x, y, w, h) {
+            let s = `<rect x="${x+w-74}" y="${y+14}" width="46" height="16" rx="3" fill="${C.red}"/>`;
+            s += `<circle cx="${x+24}" cy="${y+h-20}" r="12" fill="${C.gold}"/>`;
+            for (let i = 0; i < 4; i++) {
+              const cx = x + 64 + i * 32;
+              const lift = i === 2 ? -8 : 0;
+              s += `<rect x="${cx}" y="${y+h-34+lift}" width="26" height="30" rx="3" fill="${i===2?C.goldBg:C.card}" stroke="${i===2?C.gold:C.purple}" stroke-width="1.6"/>`;
+            }
+            return s;
+          }
+        },
+        {
+          name: '5. 生存建造', ref: 'Don\'t Starve / Terraria', col: C.green, bg: C.greenBg,
+          rule: '多维生理环(饱/温) · 左侧配方树 · 底部 10 槽',
+          draw(x, y, w, h) {
+            let s = `<rect x="${x+6}" y="${y+8}" width="32" height="${h-34}" rx="3" fill="${C.purple}"/>`;
+            s += `<circle cx="${x+w-22}" cy="${y+20}" r="9" fill="${C.red}"/>`;
+            s += `<circle cx="${x+w-44}" cy="${y+20}" r="9" fill="${C.gold}"/>`;
+            s += `<rect x="${x+44}" y="${y+h-22}" width="${w-54}" height="15" rx="3" fill="${C.green}"/>`;
+            return s;
+          }
+        },
+        {
+          name: '6. 模拟经营', ref: 'Stardew Valley', col: C.gold, bg: C.goldBg,
+          rule: '右上时钟/季节/金币 · 底部工具栏 · 低压留白',
+          draw(x, y, w, h) {
+            let s = `<rect x="${x+w-76}" y="${y+8}" width="68" height="34" rx="4" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="1.6"/>`;
+            s += `<text x="${x+w-42}" y="${y+29}" text-anchor="middle" fill="${C.gold}" font-size="9.5" font-weight="800">春12 · 14:20</text>`;
+            s += `<rect x="${x+46}" y="${y+h-22}" width="${w-92}" height="15" rx="3" fill="${C.cyan}"/>`;
+            return s;
+          }
+        },
+      ];
+
+      genres.forEach((g, idx) => {
+        const colIdx = idx % 3;
+        const rowIdx = Math.floor(idx / 3);
+        const cx = 8 + colIdx * 302;
+        const cy = 8 + rowIdx * 182;
+        const cw = 290, ch = 170;
+        svg += `<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="10" fill="${C.card}" stroke="${g.col}" stroke-width="2"/>`;
+        svg += `<text x="${cx + 12}" y="${cy + 23}" fill="${g.col}" font-size="13.5" font-weight="900">${g.name}</text>`;
+        svg += `<text x="${cx + cw - 12}" y="${cy + 23}" text-anchor="end" fill="${C.muted}" font-size="10.5">${g.ref}</text>`;
+        // Wireframe screen box
+        const wx = cx + 14, wy = cy + 34, ww = cw - 28, wh = 96;
+        svg += `<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" rx="6" fill="${C.bg}" stroke="${C.line}" stroke-width="1.4"/>`;
+        svg += g.draw(wx, wy, ww, wh);
+        // Bottom takeaway
+        svg += `<text x="${cx + 14}" y="${cy + 153}" fill="${C.text}" font-size="11" font-weight="700">${g.rule}</text>`;
+      });
+
+      svg += `</svg>`;
+      return header('图 4 · 六大游戏品类 UI 布局矩阵与黄金范式对照', '先定品类核心信息优先级，再决定锚点拓扑：动作保视野、回合重行动轴、战棋重预测、卡牌重意图与扇形手牌') + svg;
+    },
+
+    /* ==================== FIG 05 ==================== */
+    fig05() {
+      let svg = `<svg viewBox="0 0 908 325">`;
+      // Left: Title & Start Screen Blueprint
+      svg += `<rect x="8" y="8" width="438" height="308" rx="10" fill="${C.card}" stroke="${C.gold}" stroke-width="2"/>`;
+      svg += `<text x="24" y="34" fill="${C.gold}" font-size="14.5" font-weight="900">界面 1 · 开始标题主菜单（呼吸感 ≥45% 留白）</text>`;
+
+      // Mockup viewport
+      svg += `<rect x="24" y="46" width="406" height="196" rx="8" fill="${C.bg}" stroke="${C.line}" stroke-width="1.6"/>`;
+      // Emblem & Title
+      svg += `<rect x="114" y="60" width="226" height="36" rx="6" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="1.8"/>`;
+      svg += `<text x="227" y="83" text-anchor="middle" fill="${C.gold}" font-size="13.5" font-weight="900">星陨编年史 · ASTRAL</text>`;
+      // Primary Continue card with save summary
+      svg += `<rect x="52" y="108" width="350" height="38" rx="6" fill="${C.cyanBg}" stroke="${C.cyan}" stroke-width="2"/>`;
+      svg += `<text x="68" y="125" fill="${C.text}" font-size="12" font-weight="900">▶ 继续冒险（主 CTA · 聚焦）</text>`;
+      svg += `<text x="68" y="140" fill="${C.cyan}" font-size="10.5">Lv.12 星辉骑士 · 钟楼回廊 · 游玩 18:42</text>`;
+      // Secondary menu items
+      ['新的征程', '选项设置', '退出游戏'].forEach((m, i) => {
+        svg += `<rect x="${52 + i * 119}" y="156" width="112" height="28" rx="5" fill="${C.card2}" stroke="${C.line}" stroke-width="1.4"/>`;
+        svg += `<text x="${108 + i * 119}" y="174" text-anchor="middle" fill="${C.text}" font-size="11.5" font-weight="700">${m}</text>`;
+      });
+      // Footer
+      svg += `<rect x="34" y="216" width="386" height="18" rx="3" fill="${C.card}"/>`;
+      svg += `<text x="44" y="229" fill="${C.muted}" font-size="10">v2.0.4</text>`;
+      svg += `<text x="410" y="229" text-anchor="end" fill="${C.muted}" font-size="10">[↑↓] 选择  [Enter] 确认</text>`;
+
+      svg += `<text x="24" y="266" fill="${C.green}" font-size="11.5" font-weight="800">✓ 必做：有存档时「继续」置顶并附等级/地点/时长摘要，减少误点新档</text>`;
+      svg += `<text x="24" y="288" fill="${C.red}" font-size="11.5" font-weight="700">✗ 反模式：把 8 个无层级灰按钮堆死屏幕正中，遮死标题主视觉</text>`;
+      svg += `<text x="24" y="306" fill="${C.muted}" font-size="11">首次进入支持 Press-Any-Key 检测活跃输入设备，自动切换键鼠/手柄图标</text>`;
+
+      // Right: Options Hub Blueprint
+      svg += `<rect x="462" y="8" width="438" height="308" rx="10" fill="${C.card}" stroke="${C.cyan}" stroke-width="2"/>`;
+      svg += `<text x="478" y="34" fill="${C.cyan}" font-size="14.5" font-weight="900">界面 2 · 选项设置中心（实时预览 + 脏状态守卫）</text>`;
+
+      // Mockup viewport
+      svg += `<rect x="478" y="46" width="406" height="196" rx="8" fill="${C.bg}" stroke="${C.line}" stroke-width="1.6"/>`;
+      // Top 4 tabs
+      ['画面', '音频 dB', '操控重绑', '无障碍'].forEach((t, i) => {
+        const active = i === 1;
+        svg += `<rect x="${488 + i * 98}" y="54" width="92" height="24" rx="4" fill="${active ? C.cyanBg : C.card2}" stroke="${active ? C.cyan : C.line}" stroke-width="${active ? 2 : 1.2}"/>`;
+        svg += `<text x="${534 + i * 98}" y="70" text-anchor="middle" fill="${active ? C.cyan : C.text}" font-size="11" font-weight="800">${t}</text>`;
+      });
+      // Left controls (58%)
+      svg += `<rect x="488" y="86" width="224" height="114" rx="6" fill="${C.card}" stroke="${C.line}"/>`;
+      svg += `<text x="498" y="106" fill="${C.text}" font-size="11" font-weight="800">主音量  -4.0 dB（对数曲线）</text>`;
+      svg += `<rect x="498" y="112" width="196" height="8" rx="3" fill="${C.card2}"/>`;
+      svg += `<rect x="498" y="112" width="142" height="8" rx="3" fill="${C.cyan}"/>`;
+      svg += `<text x="498" y="140" fill="${C.text}" font-size="11" font-weight="800">轻攻击绑定 [J]</text>`;
+      svg += `<rect x="498" y="148" width="204" height="22" rx="4" fill="${C.redBg}" stroke="${C.red}"/>`;
+      svg += `<text x="506" y="163" fill="${C.red}" font-size="10.5" font-weight="800">⚠ 冲突：[J] 同时绑定交互键</text>`;
+      svg += `<text x="498" y="190" fill="${C.green}" font-size="10.5" font-weight="700">WCAG 减闪/减动开关 [ON]</text>`;
+
+      // Right live preview (38%)
+      svg += `<rect x="720" y="86" width="154" height="114" rx="6" fill="${C.card2}" stroke="${C.gold}" stroke-width="1.6"/>`;
+      svg += `<text x="797" y="108" text-anchor="middle" fill="${C.gold}" font-size="11.5" font-weight="900">实时微缩预览窗</text>`;
+      svg += `<rect x="734" y="118" width="126" height="50" rx="4" fill="${C.bg}" stroke="${C.line}"/>`;
+      svg += `<text x="797" y="147" text-anchor="middle" fill="${C.text}" font-size="10.5">字号 / 对比度 / 安全区</text>`;
+      svg += `<text x="797" y="186" text-anchor="middle" fill="${C.muted}" font-size="10">改动即见，无需退回主局</text>`;
+
+      // Bottom dirty-guard bar
+      svg += `<rect x="488" y="208" width="386" height="26" rx="5" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="1.6"/>`;
+      svg += `<text x="498" y="225" fill="${C.gold}" font-size="11" font-weight="900">* 有未保存更改（Dirty Guard）</text>`;
+      svg += `<text x="864" y="225" text-anchor="end" fill="${C.text}" font-size="10.5" font-weight="800">[Enter 应用]  [Esc 还原]</text>`;
+
+      svg += `<text x="478" y="266" fill="${C.green}" font-size="11.5" font-weight="800">✓ 音频用对数 dB 刻度（-40~0 dB）；分辨率变更必带 15s 自动回滚</text>`;
+      svg += `<text x="478" y="288" fill="${C.red}" font-size="11.5" font-weight="700">✗ 反模式：无分类长列表、改键冲突静默覆盖、未保存退出直接丢改动</text>`;
+      svg += `<text x="478" y="306" fill="${C.muted}" font-size="11">9:16 竖屏自动切换为纵向堆叠：页签 → 控件列 → 预览卡 → 底部应用条</text>`;
+
+      svg += `</svg>`;
+      return header('图 5 · 界面 1 & 2 蓝图：开始标题主菜单 × 选项设置中心', '把「第一印象呼吸感」「对数音频 / 冲突检测 / 实时预览 / 脏状态守卫」固化为可复用布局标准') + svg;
+    },
+
+    /* ==================== FIG 06 ==================== */
+    fig06() {
+      let svg = `<svg viewBox="0 0 908 320">`;
+      // 3-column workbench 28% / 40% / 32%
+      // Col 1: Left 28% (244px)
+      svg += `<rect x="8" y="12" width="244" height="240" rx="10" fill="${C.card}" stroke="${C.purple}" stroke-width="2"/>`;
+      svg += `<text x="22" y="36" fill="${C.purple}" font-size="13.5" font-weight="900">左栏 28% · 职业与出身</text>`;
+      const jobs = [
+        ['星辉骑士', '重甲剑盾 · 稳健格挡', true],
+        ['暗影游侠', '高敏双刃 · 闪避暴击', false],
+        ['奥术学者', '星芒法杖 · 远程咏唱', false],
+      ];
+      jobs.forEach(([nm, ds, act], i) => {
+        const y = 48 + i * 50;
+        svg += `<rect x="20" y="${y}" width="220" height="42" rx="6" fill="${act ? C.goldBg : C.card2}" stroke="${act ? C.gold : C.line}" stroke-width="${act ? 2 : 1.4}"/>`;
+        svg += `<text x="32" y="${y + 19}" fill="${act ? C.gold : C.text}" font-size="12" font-weight="900">${act ? '▶ ' : ''}${nm}</text>`;
+        svg += `<text x="32" y="${y + 35}" fill="${C.muted}" font-size="10.5">${ds}</text>`;
+      });
+      svg += `<rect x="20" y="202" width="220" height="36" rx="6" fill="${C.cyanBg}" stroke="${C.cyan}"/>`;
+      svg += `<text x="130" y="224" text-anchor="middle" fill="${C.cyan}" font-size="11.5" font-weight="800">起始遗物：月华护符 (+10% 回蓝)</text>`;
+
+      // Col 2: Center 40% (356px)
+      svg += `<rect x="266" y="12" width="356" height="240" rx="10" fill="${C.card}" stroke="${C.gold}" stroke-width="2.2"/>`;
+      svg += `<text x="282" y="36" fill="${C.gold}" font-size="13.5" font-weight="900">中栏 40% · 实时分层像素纸娃娃转台</text>`;
+      // Stage
+      svg += `<rect x="284" y="48" width="320" height="148" rx="8" fill="${C.bg}" stroke="${C.line}" stroke-width="1.5"/>`;
+      // Pedestal
+      svg += `<ellipse cx="444" cy="172" rx="68" ry="14" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="1.6"/>`;
+      // Stylized pixel silhouette knight
+      svg += `<rect x="424" y="76" width="40" height="26" rx="3" fill="${C.cyan}" opacity="0.9"/>`; // helm
+      svg += `<rect x="418" y="102" width="52" height="42" rx="3" fill="${C.purple}" opacity="0.9"/>`; // armor
+      svg += `<rect x="404" y="106" width="14" height="38" rx="2" fill="${C.red}" opacity="0.85"/>`; // cape
+      svg += `<rect x="470" y="84" width="10" height="58" rx="2" fill="${C.gold}"/>`; // sword
+      svg += `<rect x="424" y="144" width="16" height="24" rx="2" fill="${C.muted}"/>`;
+      svg += `<rect x="448" y="144" width="16" height="24" rx="2" fill="${C.muted}"/>`;
+      svg += `<text x="300" y="70" fill="${C.muted}" font-size="10.5">朝向: [R] 旋转</text>`;
+      svg += `<text x="588" y="70" text-anchor="end" fill="${C.gold}" font-size="10.5">动作: [J] 试挥斩击</text>`;
+      // Dye controls row
+      ['[C] 披风染色', '发型切换', '甲胄主色'].forEach((b, i) => {
+        svg += `<rect x="${284 + i * 109}" y="206" width="102" height="30" rx="5" fill="${C.card2}" stroke="${C.line}"/>`;
+        svg += `<text x="${335 + i * 109}" y="225" text-anchor="middle" fill="${C.text}" font-size="11" font-weight="700">${b}</text>`;
+      });
+
+      // Col 3: Right 32% (264px)
+      svg += `<rect x="636" y="12" width="264" height="240" rx="10" fill="${C.card}" stroke="${C.green}" stroke-width="2"/>`;
+      svg += `<text x="650" y="36" fill="${C.green}" font-size="13.5" font-weight="900">右栏 32% · 六维步进与构筑</text>`;
+      svg += `<text x="886" y="36" text-anchor="end" fill="${C.gold}" font-size="11.5" font-weight="900">余点: 4</text>`;
+      const stats = [
+        ['力量 STR', 14, C.red], ['敏捷 AGI', 10, C.green], ['智力 INT', 8, C.cyan],
+        ['体质 VIT', 13, C.gold], ['精神 SPI', 9, C.purple], ['幸运 LUK', 10, C.cyan],
+      ];
+      stats.forEach(([nm, v, col], i) => {
+        const y = 48 + i * 25;
+        svg += `<text x="650" y="${y + 14}" fill="${C.text}" font-size="11" font-weight="700">${nm}</text>`;
+        svg += `<rect x="720" y="${y + 4}" width="112" height="10" rx="3" fill="${C.card2}"/>`;
+        svg += `<rect x="720" y="${y + 4}" width="${Math.round((v / 20) * 112)}" height="10" rx="3" fill="${col}"/>`;
+        svg += `<text x="844" y="${y + 14}" fill="${C.text}" font-size="11" font-weight="900">${v}</text>`;
+        svg += `<text x="882" y="${y + 14}" text-anchor="end" fill="${C.gold}" font-size="11" font-weight="900">[- +]</text>`;
+      });
+      svg += `<rect x="650" y="206" width="112" height="30" rx="5" fill="${C.card2}" stroke="${C.purple}"/>`;
+      svg += `<text x="706" y="225" text-anchor="middle" fill="${C.purple}" font-size="11" font-weight="800">[X] 随机构筑</text>`;
+      svg += `<rect x="772" y="206" width="114" height="30" rx="5" fill="${C.greenBg}" stroke="${C.green}" stroke-width="1.8"/>`;
+      svg += `<text x="829" y="225" text-anchor="middle" fill="${C.green}" font-size="11.5" font-weight="900">启程冒险 →</text>`;
+
+      // Bottom sync ribbon
+      svg += `<rect x="8" y="264" width="892" height="44" rx="8" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="1.8"/>`;
+      svg += `<text x="24" y="291" fill="${C.gold}" font-size="12.5" font-weight="900">单一真源 scene.profile 实时同步链路：</text>`;
+      svg += `<text x="278" y="291" fill="${C.text}" font-size="12" font-weight="700">创角染色/职业/加点  →  探索主角外观  →  背包纸娃娃  →  战斗骑士配色与属性  →  结算立绘</text>`;
+
+      svg += `</svg>`;
+      return header('图 6 · 界面 3 蓝图：角色创建三栏构筑台（28% : 40% : 32%）', '左选身份、中看实时分层转台与试挥动作、右调六维步进条，所有改动写入单一 profile 真源跨屏同步') + svg;
+    },
+
+    /* ==================== FIG 07 ==================== */
+    fig07() {
+      let svg = `<svg viewBox="0 0 908 320">`;
+      // Main 16:9 overworld mockup
+      svg += `<rect x="8" y="10" width="560" height="296" rx="10" fill="${C.bg}" stroke="${C.green}" stroke-width="2"/>`;
+      // Safe area
+      svg += `<rect x="24" y="24" width="528" height="268" fill="none" stroke="${C.cyan}" stroke-width="1.2" stroke-dasharray="5 3"/>`;
+
+      // Top-Left compact HP/MP + Buff (auto-fade badge)
+      svg += `<rect x="32" y="32" width="152" height="48" rx="6" fill="${C.card}" stroke="${C.red}" stroke-width="1.8"/>`;
+      svg += `<rect x="42" y="42" width="132" height="10" rx="2" fill="${C.red}"/>`;
+      svg += `<rect x="42" y="56" width="96" height="7" rx="2" fill="${C.cyan}"/>`;
+      svg += `<text x="42" y="75" fill="${C.muted}" font-size="9.5">HP 180/180 · 非战 5s 淡至 55%</text>`;
+
+      // Top-Right minimap + clock
+      svg += `<rect x="434" y="32" width="110" height="62" rx="6" fill="${C.card}" stroke="${C.cyan}" stroke-width="1.8"/>`;
+      svg += `<text x="489" y="54" text-anchor="middle" fill="${C.cyan}" font-size="11.5" font-weight="900">紧凑小地图</text>`;
+      svg += `<text x="489" y="72" text-anchor="middle" fill="${C.gold}" font-size="10">昼 · 晴 · 钟楼镇</text>`;
+      svg += `<text x="489" y="86" text-anchor="middle" fill="${C.muted}" font-size="9.5">3.4% 占屏</text>`;
+
+      // Right-Mid quest tracker (<=3)
+      svg += `<rect x="412" y="104" width="132" height="66" rx="6" fill="${C.card}" stroke="${C.purple}" stroke-width="1.6"/>`;
+      svg += `<text x="422" y="122" fill="${C.purple}" font-size="11" font-weight="900">任务追踪（严控 ≤3）</text>`;
+      svg += `<text x="422" y="139" fill="${C.text}" font-size="10">◆ 锻造星陨佩剑 (1/2)</text>`;
+      svg += `<text x="422" y="155" fill="${C.muted}" font-size="10">◇ 与铁匠对话 [Q 折叠]</text>`;
+
+      // Center world diegetic prompt + nested glossary tooltip
+      svg += `<rect x="174" y="114" width="128" height="30" rx="15" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="2"/>`;
+      svg += `<text x="238" y="133" text-anchor="middle" fill="${C.gold}" font-size="11.5" font-weight="900">[E] 铁匠铺对话</text>`;
+
+      svg += `<rect x="116" y="162" width="256" height="66" rx="7" fill="${C.card}" stroke="${C.cyan}" stroke-width="1.8"/>`;
+      svg += `<text x="128" y="182" fill="${C.cyan}" font-size="11.5" font-weight="900">嵌套词条浮窗（零重叠定位）</text>`;
+      svg += `<text x="128" y="200" fill="${C.text}" font-size="11">【星陨淬火】：暴击率 +14%，</text>`;
+      svg += `<text x="128" y="217" fill="${C.muted}" font-size="10.5">命中附加 2 层灼烧（按方向避开主角）</text>`;
+
+      // Bottom-center hotbar
+      svg += `<rect x="164" y="252" width="248" height="32" rx="6" fill="${C.card}" stroke="${C.gold}" stroke-width="1.8"/>`;
+      for (let i = 0; i < 4; i++) {
+        svg += `<rect x="${174 + i * 58}" y="257" width="48" height="22" rx="3" fill="${C.card2}" stroke="${C.line}"/>`;
+        svg += `<text x="${198 + i * 58}" y="272" text-anchor="middle" fill="${C.text}" font-size="10.5" font-weight="800">[${i + 1}]</text>`;
+      }
+
+      // Right commentary & anti-pattern comparison
+      svg += `<rect x="584" y="10" width="316" height="162" rx="10" fill="${C.greenBg}" stroke="${C.green}" stroke-width="2"/>`;
+      svg += `<text x="600" y="36" fill="${C.green}" font-size="14" font-weight="900">✓ 探索主界面四条工程纪律</text>`;
+      const dos = [
+        '1. 遮挡红线：全部常驻 HUD 总面积 ≤ 12%',
+        '2. 脱战淡出：5 秒无战斗操作降透明度至 55%',
+        '3. 场景内化：NPC 交互用头顶 [E] 气泡而非弹窗',
+        '4. 任务限流：常驻追踪 ≤ 3 条，余项进手帐',
+      ];
+      dos.forEach((d, i) => {
+        svg += `<text x="600" y="${64 + i * 26}" fill="${C.text}" font-size="11.5" font-weight="700">${d}</text>`;
+      });
+
+      svg += `<rect x="584" y="184" width="316" height="122" rx="10" fill="${C.redBg}" stroke="${C.red}" stroke-width="2"/>`;
+      svg += `<text x="600" y="210" fill="${C.red}" font-size="14" font-weight="900">✗ 反模式：屏霸式探索 HUD (>28%)</text>`;
+      const donts = [
+        '• 左侧贴满 7 条不透明任务文本墙',
+        '• 超大厚重底板把画面四周包成相框',
+        '• 交互提示与技能栏/血条发生重叠裁切',
+      ];
+      donts.forEach((d, i) => {
+        svg += `<text x="600" y="${238 + i * 22}" fill="${C.text}" font-size="11.5">${d}</text>`;
+      });
+
+      svg += `</svg>`;
+      return header('图 7 · 界面 4 蓝图：探索主界面四角锚点、脱战自动淡出与场景内提示', '把 88% 以上屏幕还给世界美术：四角紧贴安全区、脱战自动降噪、交互气泡内化到场景') + svg;
+    },
+
+    /* ==================== FIG 08 ==================== */
+    fig08() {
+      let svg = `<svg viewBox="0 0 908 355">`;
+      const quads = [
+        {
+          x: 8, y: 8, title: 'A · 实时动作 ARPG', tag: '眼不离角色 + 毫秒级反应', col: C.red,
+          bullets: ['左上残影血条 + 局部微震', '右上 Boss 血盾 + 破防条', '左下技能/闪避冷却(真时间)', '中心全留白给打击与弹幕'],
+          draw(mx, my, mw, mh) {
+            let s = `<rect x="${mx+8}" y="${my+8}" width="84" height="20" rx="3" fill="${C.redBg}" stroke="${C.red}"/>`;
+            s += `<text x="${mx+50}" y="${my+22}" text-anchor="middle" fill="${C.red}" font-size="9.5" font-weight="900">残影血条 ±4px</text>`;
+            s += `<rect x="${mx+mw-84}" y="${my+8}" width="76" height="20" rx="3" fill="${C.goldBg}" stroke="${C.gold}"/>`;
+            s += `<text x="${mx+mw-46}" y="${my+22}" text-anchor="middle" fill="${C.gold}" font-size="9.5" font-weight="900">BOSS 血盾</text>`;
+            s += `<rect x="${mx+8}" y="${my+mh-26}" width="106" height="18" rx="3" fill="${C.cyanBg}" stroke="${C.cyan}"/>`;
+            s += `<text x="${mx+61}" y="${my+mh-14}" text-anchor="middle" fill="${C.cyan}" font-size="9.5" font-weight="800">[J][K][L] 冷却</text>`;
+            return s;
+          }
+        },
+        {
+          x: 460, y: 8, title: 'B · 回合制 JRPG', tag: '行动轴 + 弱点破盾 + 指令', col: C.gold,
+          bullets: ['顶部 CTB 行动时间轴发光', '敌方头顶弱点 + 护盾 ◆◆◇', '右侧指令轮(攻击/战技/防)', '左下紧凑队员血蓝 + 能量'],
+          draw(mx, my, mw, mh) {
+            let s = `<rect x="${mx+12}" y="${my+6}" width="${mw-24}" height="18" rx="4" fill="${C.goldBg}" stroke="${C.gold}"/>`;
+            s += `<text x="${mx+mw/2}" y="${my+19}" text-anchor="middle" fill="${C.gold}" font-size="9.5" font-weight="900">骑士 → 巨兽 → 游侠</text>`;
+            s += `<rect x="${mx+mw-78}" y="${my+34}" width="70" height="48" rx="4" fill="${C.purpleBg}" stroke="${C.purple}"/>`;
+            s += `<text x="${mx+mw-43}" y="${my+62}" text-anchor="middle" fill="${C.purple}" font-size="10" font-weight="900">指令轮</text>`;
+            s += `<rect x="${mx+8}" y="${my+mh-26}" width="100" height="18" rx="3" fill="${C.greenBg}" stroke="${C.green}"/>`;
+            s += `<text x="${mx+58}" y="${my+mh-14}" text-anchor="middle" fill="${C.green}" font-size="9.5" font-weight="800">小队 HP / BP</text>`;
+            return s;
+          }
+        },
+        {
+          x: 8, y: 184, title: 'C · 战棋策略 SRPG', tag: '无歧义战前预测 + 地形', col: C.cyan,
+          bullets: ['选中格显地形(森林 DEF+2)', '确认前弹战前预测对比卡', '敌方危险范围一键红格标', '未攻击前支持撤回移动'],
+          draw(mx, my, mw, mh) {
+            let s = '';
+            for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+              s += `<rect x="${mx+8+c*26}" y="${my+16+r*24}" width="22" height="20" fill="${r===1&&c===1?C.redBg:C.card}" stroke="${C.cyan}" stroke-width="1"/>`;
+            }
+            s += `<rect x="${mx+mw-98}" y="${my+10}" width="92" height="${mh-20}" rx="5" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="1.6"/>`;
+            s += `<text x="${mx+mw-52}" y="${my+34}" text-anchor="middle" fill="${C.gold}" font-size="10" font-weight="900">战前预测卡</text>`;
+            s += `<text x="${mx+mw-52}" y="${my+54}" text-anchor="middle" fill="${C.green}" font-size="9.5">命中92% 伤34</text>`;
+            s += `<text x="${mx+mw-52}" y="${my+72}" text-anchor="middle" fill="${C.red}" font-size="9.5">反击12 击杀✓</text>`;
+            return s;
+          }
+        },
+        {
+          x: 460, y: 184, title: 'D · 卡牌肉鸽', tag: '敌方意图 + 扇形手牌弹簧', col: C.purple,
+          bullets: ['敌方头顶意图(攻击28/护盾)', '扇形手牌悬停弹簧抬升 1.15x', '左能量球 (3/3) + 抽/弃牌堆', '出牌飞线指向目标零重叠'],
+          draw(mx, my, mw, mh) {
+            let s = `<rect x="${mx+mw-84}" y="${my+8}" width="76" height="20" rx="4" fill="${C.redBg}" stroke="${C.red}"/>`;
+            s += `<text x="${mx+mw-46}" y="${my+22}" text-anchor="middle" fill="${C.red}" font-size="9.5" font-weight="900">意图 攻28</text>`;
+            s += `<circle cx="${mx+20}" cy="${my+mh-22}" r="12" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="1.8"/>`;
+            s += `<text x="${mx+20}" y="${my+mh-18}" text-anchor="middle" fill="${C.gold}" font-size="9.5" font-weight="900">3/3</text>`;
+            for (let i = 0; i < 4; i++) {
+              const lift = i === 2 ? -9 : 0;
+              s += `<rect x="${mx+42+i*36}" y="${my+mh-36+lift}" width="32" height="30" rx="4" fill="${i===2?C.goldBg:C.card}" stroke="${i===2?C.gold:C.purple}" stroke-width="1.6"/>`;
+              s += `<text x="${mx+58+i*36}" y="${my+mh-17+lift}" text-anchor="middle" fill="${C.text}" font-size="9" font-weight="800">牌${i+1}</text>`;
+            }
+            return s;
+          }
+        },
+      ];
+
+      quads.forEach((q) => {
+        svg += `<rect x="${q.x}" y="${q.y}" width="440" height="164" rx="10" fill="${C.card}" stroke="${q.col}" stroke-width="2"/>`;
+        svg += `<text x="${q.x + 14}" y="${q.y + 24}" fill="${q.col}" font-size="14" font-weight="900">${q.title}</text>`;
+        svg += `<text x="${q.x + 426}" y="${q.y + 24}" text-anchor="end" fill="${C.muted}" font-size="10.5">${q.tag}</text>`;
+        // Mini wireframe on left
+        const mx = q.x + 12, my = q.y + 36, mw = 196, mh = 114;
+        svg += `<rect x="${mx}" y="${my}" width="${mw}" height="${mh}" rx="6" fill="${C.bg}" stroke="${C.line}"/>`;
+        svg += q.draw(mx, my, mw, mh);
+        // Bullets on right (216..428 = 212px ample width)
+        q.bullets.forEach((b, i) => {
+          svg += `<text x="${q.x + 218}" y="${q.y + 54 + i * 24}" fill="${C.text}" font-size="11">• ${b}</text>`;
         });
       });
 
-      // Right: 1px specular bevel breakdown + stretch vs tile comparison
-      svg += `<rect x="330" y="24" width="564" height="114" rx="10" fill="${C.card}" stroke="${C.line}" stroke-width="2"/>`;
-      svg += `<text x="348" y="50" fill="${C.gold}" font-size="14" font-weight="900">1px 受光斜切（4 层极简明暗阶 = 顶级像素立体感）</text>`;
-      const steps = [
-        ['1px 外黑廓', '#090b14', '#ffffff', '把面板从花哨背景干净剥离'],
-        ['1px 顶/左高光', '#fff0b8', '#151a2e', '模拟顶光源受光亮脊'],
-        ['主金属/石框', '#d9a441', '#151a2e', '承载主题色与角落雕花'],
-        ['1px 底/右内阴', '#5e3d19', '#ffffff', '压出厚重凹槽纵深感'],
-      ];
-      steps.forEach((st, i) => {
-        const sx = 348 + i * 134;
-        svg += `<rect x="${sx}" y="64" width="124" height="28" rx="4" fill="${st[1]}" stroke="${C.line}"/>`;
-        svg += `<text x="${sx + 62}" y="82" text-anchor="middle" fill="${st[2]}" font-size="11.5" font-weight="800">${st[0]}</text>`;
-        svg += `<text x="${sx + 62}" y="114" text-anchor="middle" fill="${C.muted}" font-size="10.5">${st[3]}</text>`;
-      });
-
-      svg += `<rect x="330" y="152" width="272" height="112" rx="10" fill="${C.redBg}" stroke="${C.red}" stroke-width="2"/>`;
-      svg += `<text x="348" y="178" fill="${C.red}" font-size="13.5" font-weight="900">✗ 错误：中心线性 Stretch</text>`;
-      svg += `<rect x="352" y="192" width="228" height="40" fill="${C.card2}" stroke="${C.red}"/>`;
-      for (let k = 0; k < 4; k++) svg += `<rect x="${362 + k * 54}" y="200" width="38" height="8" fill="${C.red}" opacity="0.35"/>`;
-      svg += `<text x="348" y="250" fill="${C.text}" font-size="11.5">1px 石纹/羊皮纸噪点被拉成长条糊块</text>`;
-
-      svg += `<rect x="622" y="152" width="272" height="112" rx="10" fill="${C.greenBg}" stroke="${C.green}" stroke-width="2"/>`;
-      svg += `<text x="640" y="178" fill="${C.green}" font-size="13.5" font-weight="900">✓ 正确：中心整数 Tile 平铺</text>`;
-      svg += `<rect x="644" y="192" width="228" height="40" fill="${C.card2}" stroke="${C.green}"/>`;
-      for (let gx = 650; gx < 866; gx += 12) for (let gy = 198; gy < 228; gy += 10) {
-        svg += `<rect x="${gx}" y="${gy}" width="4" height="4" fill="${C.green}" opacity="0.4"/>`;
-      }
-      svg += `<text x="640" y="250" fill="${C.text}" font-size="11.5">无论面板多宽多高，像素密度始终一致</text>`;
       svg += `</svg>`;
-      return header('图 3 · 像素九宫格（9-Slice）解剖与 1px 受光斜切法则', '四角 7px 永远锁死等比，四边与中心纹理严格平铺（Tile）而非线性拉伸') + svg;
+      return header('图 8 · 界面 5 蓝图：四大战斗界面范式结构拆解', '不同战斗规则决定信息拓扑：实时靠肌肉记忆降遮挡，回合/战棋/卡牌把预测与意图放到第一视觉位') + svg;
     },
 
-    fig04() {
-      const gx = 64, gy = 26, gw = 600, gh = 220;
+    /* ==================== FIG 09 ==================== */
+    fig09() {
+      let svg = `<svg viewBox="0 0 908 320">`;
+      const cols = [
+        {
+          title: '范式 A · 固定等大槽位网格', sub: 'Fixed Slot Grid（4×N 统一格）',
+          col: C.cyan, bg: C.cyanBg, games: 'Hades / Stardew / 塞尔达',
+          pros: '手柄 D-Pad 天然对齐、扫描最快', cons: '无法直观体现道具物理体积感',
+          draw(x, y) {
+            let s = '';
+            for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+              const sel = r === 0 && c === 2;
+              s += `<rect x="${x + 16 + c * 58}" y="${y + 10 + r * 30}" width="50" height="24" rx="4" fill="${sel ? C.goldBg : C.card2}" stroke="${sel ? C.gold : C.line}" stroke-width="${sel ? 2 : 1.2}"/>`;
+              s += `<text x="${x + 41 + c * 58}" y="${y + 26 + r * 30}" text-anchor="middle" fill="${C.text}" font-size="10">1×1</text>`;
+            }
+            return s;
+          }
+        },
+        {
+          title: '范式 B · W×H 空间拼格', sub: 'Spatial Tetris（物理占格）',
+          col: C.gold, bg: C.goldBg, games: 'Diablo II / Stoneshard / 塔科夫',
+          pros: '物资取舍与硬核整理爽感极强', cons: '手柄搬运繁琐，必须配一键自动整理',
+          draw(x, y) {
+            let s = '';
+            // 6x3 grid backdrop
+            for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) {
+              s += `<rect x="${x + 18 + c * 38}" y="${y + 10 + r * 30}" width="34" height="26" fill="${C.bg}" stroke="${C.grid}"/>`;
+            }
+            // Sword 1x3
+            s += `<rect x="${x + 18}" y="${y + 10}" width="34" height="86" rx="4" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="2"/>`;
+            s += `<text x="${x + 35}" y="${y + 57}" text-anchor="middle" fill="${C.gold}" font-size="10" font-weight="900">1×3</text>`;
+            // Armor 2x3
+            s += `<rect x="${x + 56}" y="${y + 10}" width="72" height="86" rx="4" fill="${C.purpleBg}" stroke="${C.purple}" stroke-width="2"/>`;
+            s += `<text x="${x + 92}" y="${y + 57}" text-anchor="middle" fill="${C.purple}" font-size="10" font-weight="900">2×3 甲</text>`;
+            // Helm 2x2
+            s += `<rect x="${x + 132}" y="${y + 10}" width="72" height="56" rx="4" fill="${C.cyanBg}" stroke="${C.cyan}" stroke-width="2"/>`;
+            s += `<text x="${x + 168}" y="${y + 42}" text-anchor="middle" fill="${C.cyan}" font-size="10" font-weight="900">2×2 盔</text>`;
+            // Potion 1x1
+            s += `<rect x="${x + 208}" y="${y + 10}" width="34" height="26" rx="4" fill="${C.redBg}" stroke="${C.red}" stroke-width="1.8"/>`;
+            return s;
+          }
+        },
+        {
+          title: '范式 C · 分类负重列表', sub: 'Weight & Filter Table（大表检索）',
+          col: C.purple, bg: C.purpleBg, games: 'Monster Hunter / Skyrim / 巫师3',
+          pros: '百件以上装备可按 DPS/单价/重量排序', cons: '单屏图标感较弱，依赖清晰列对齐',
+          draw(x, y) {
+            let s = '';
+            const rows = [
+              ['星陨古剑 ★', 'ATK 58', '4.2 kg', C.gold],
+              ['铁铸护盔 ◆', 'DEF 18', '2.8 kg', C.cyan],
+              ['疾风战靴 ◆', 'SPD +8', '1.4 kg', C.green],
+            ];
+            rows.forEach(([nm, st, wt, c], i) => {
+              const ry = y + 10 + i * 30;
+              s += `<rect x="${x + 14}" y="${ry}" width="234" height="24" rx="4" fill="${i === 0 ? C.goldBg : C.card2}" stroke="${i === 0 ? C.gold : C.line}"/>`;
+              s += `<text x="${x + 22}" y="${ry + 16}" fill="${c}" font-size="10.5" font-weight="800">${nm}</text>`;
+              s += `<text x="${x + 150}" y="${ry + 16}" fill="${C.text}" font-size="10">${st}</text>`;
+              s += `<text x="${x + 240}" y="${ry + 16}" text-anchor="end" fill="${C.muted}" font-size="10">${wt}</text>`;
+            });
+            return s;
+          }
+        }
+      ];
+
+      cols.forEach((col, i) => {
+        const x = 8 + i * 302;
+        svg += `<rect x="${x}" y="8" width="290" height="252" rx="10" fill="${C.card}" stroke="${col.col}" stroke-width="2"/>`;
+        svg += `<text x="${x + 14}" y="34" fill="${col.col}" font-size="13.5" font-weight="900">${col.title}</text>`;
+        svg += `<text x="${x + 14}" y="52" fill="${C.muted}" font-size="11">${col.sub}</text>`;
+        // Mockup frame
+        svg += `<rect x="${x + 14}" y="62" width="262" height="106" rx="6" fill="${C.bg}" stroke="${C.line}"/>`;
+        svg += col.draw(x + 14, 62);
+        // Metadata
+        svg += `<text x="${x + 14}" y="188" fill="${C.text}" font-size="11" font-weight="800">代表：${col.games}</text>`;
+        svg += `<text x="${x + 14}" y="212" fill="${C.green}" font-size="11">✓ ${col.pros}</text>`;
+        svg += `<text x="${x + 14}" y="236" fill="${C.red}" font-size="11">⚠ ${col.cons}</text>`;
+      });
+
+      // Bottom universal inventory rules bar
+      svg += `<rect x="8" y="272" width="892" height="38" rx="8" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="1.8"/>`;
+      svg += `<text x="454" y="295" text-anchor="middle" fill="${C.text}" font-size="12" font-weight="800">三大范式共用铁律：分类页签（全部/兵刃/甲胄/圣物） + 一键整理 + 稀有度色/形双编码 + 选中自动高亮对应装备槽与差值</text>`;
+
+      svg += `</svg>`;
+      return header('图 9 · 界面 6A：三大背包范式工程对比与选型指南', '按手柄友好度、物品数量级与整理策略感选型，绝不在手柄主机游戏里硬塞无自动整理的纯拖拽拼格') + svg;
+    },
+
+    /* ==================== FIG 10 ==================== */
+    fig10() {
+      let svg = `<svg viewBox="0 0 908 330">`;
+      // Left panel: 8-Slot Paperdoll Framing
+      svg += `<rect x="8" y="10" width="286" height="310" rx="10" fill="${C.card}" stroke="${C.gold}" stroke-width="2"/>`;
+      svg += `<text x="24" y="34" fill="${C.gold}" font-size="13.5" font-weight="900">1. 八槽环绕纸娃娃（目标槽脉冲）</text>`;
+
+      const leftSlots = [['头盔', false], ['披风', false], ['主手', true], ['手套', false]];
+      const rightSlots = [['护甲', false], ['副手', false], ['戒指', false], ['战靴', false]];
+      leftSlots.forEach(([nm, hi], i) => {
+        const y = 54 + i * 54;
+        svg += `<rect x="22" y="${y}" width="54" height="44" rx="5" fill="${hi ? C.goldBg : C.card2}" stroke="${hi ? C.gold : C.line}" stroke-width="${hi ? 2.5 : 1.5}"/>`;
+        svg += `<text x="49" y="${y + 26}" text-anchor="middle" fill="${hi ? C.gold : C.text}" font-size="11" font-weight="800">${nm}</text>`;
+      });
+      rightSlots.forEach(([nm, hi], i) => {
+        const y = 54 + i * 54;
+        svg += `<rect x="226" y="${y}" width="54" height="44" rx="5" fill="${C.card2}" stroke="${C.line}" stroke-width="1.5"/>`;
+        svg += `<text x="253" y="${y + 26}" text-anchor="middle" fill="${C.text}" font-size="11" font-weight="800">${nm}</text>`;
+      });
+      // Center paperdoll stage
+      svg += `<rect x="86" y="54" width="130" height="206" rx="8" fill="${C.bg}" stroke="${C.line}"/>`;
+      svg += `<ellipse cx="151" cy="230" rx="44" ry="10" fill="${C.goldBg}" stroke="${C.gold}"/>`;
+      // Mini pixel hero
+      svg += `<rect x="135" y="114" width="32" height="22" rx="3" fill="${C.cyan}"/>`;
+      svg += `<rect x="129" y="136" width="44" height="42" rx="3" fill="${C.purple}"/>`;
+      svg += `<rect x="119" y="140" width="10" height="38" rx="2" fill="${C.red}"/>`;
+      svg += `<rect x="173" y="118" width="9" height="58" rx="2" fill="${C.gold}"/>`;
+      svg += `<rect x="135" y="178" width="13" height="24" rx="2" fill="${C.muted}"/>`;
+      svg += `<rect x="154" y="178" width="13" height="24" rx="2" fill="${C.muted}"/>`;
+      svg += `<text x="151" y="76" text-anchor="middle" fill="${C.gold}" font-size="11" font-weight="900">星辉套 2/4</text>`;
+      svg += `<text x="151" y="94" text-anchor="middle" fill="${C.muted}" font-size="10">选中剑 → 脉冲主手槽</text>`;
+      svg += `<text x="24" y="294" fill="${C.text}" font-size="11">穿戴瞬间写入 profile，战斗形象同步刷新</text>`;
+
+      // Middle panel: 6-Layer Z-Order Exploded Stack
+      svg += `<rect x="308" y="10" width="292" height="310" rx="10" fill="${C.card}" stroke="${C.cyan}" stroke-width="2"/>`;
+      svg += `<text x="324" y="34" fill="${C.cyan}" font-size="13.5" font-weight="900">2. 分层像素纸娃娃 Z-Order 渲染栈</text>`;
+      const zLayers = [
+        ['Z5 主手兵刃 + 挥砍弧光', '剑/弓/法杖 + 试挥刀光', C.gold, C.goldBg],
+        ['Z4 副手盾牌 / 魔典', '左前遮挡层 · 随朝向翻转', C.cyan, C.cyanBg],
+        ['Z3 头部 / 发型 / 头盔', '支持隐藏头盔显示发型开关', C.purple, C.purpleBg],
+        ['Z2 胸甲 / 护肩 / 手套', '吃 armorTint 染色覆盖', C.green, C.greenBg],
+        ['Z1 素体躯干 / 战靴', '4× 整数缩放 NEAREST', C.muted, C.card2],
+        ['Z0 披风背层（底层）', '吃 capeColor · 飘动呼吸', C.red, C.redBg],
+      ];
+      zLayers.forEach(([zName, zDesc, col, bg], i) => {
+        const y = 48 + i * 44;
+        svg += `<rect x="324" y="${y}" width="260" height="36" rx="6" fill="${bg}" stroke="${col}" stroke-width="1.6"/>`;
+        svg += `<text x="336" y="${y + 16}" fill="${col}" font-size="11.5" font-weight="900">${zName}</text>`;
+        svg += `<text x="336" y="${y + 31}" fill="${C.text}" font-size="10">${zDesc}</text>`;
+      });
+
+      // Right panel: Green/Red Stat Delta Comparison Card
+      svg += `<rect x="614" y="10" width="286" height="310" rx="10" fill="${C.card}" stroke="${C.green}" stroke-width="2"/>`;
+      svg += `<text x="630" y="34" fill="${C.green}" font-size="13.5" font-weight="900">3. 绿升红降属性差值对比卡</text>`;
+
+      // Card mockup
+      svg += `<rect x="630" y="48" width="254" height="196" rx="8" fill="${C.bg}" stroke="${C.gold}" stroke-width="1.8"/>`;
+      svg += `<text x="644" y="72" fill="${C.gold}" font-size="13" font-weight="900">★ 星陨古剑（主手 · 传说）</text>`;
+      svg += `<text x="644" y="90" fill="${C.muted}" font-size="10.5">对比已装备：精铁长剑（稀有）</text>`;
+      svg += `<line x1="642" y1="98" x2="872" y2="98" stroke="${C.line}"/>`;
+
+      const deltas = [
+        ['攻击 ATK', '42 → 58', '+16 ▲', C.green],
+        ['暴击 CRIT', '12% → 26%', '+14% ▲', C.green],
+        ['攻速 SPD', '1.2 → 1.2', '持平 —', C.muted],
+        ['负重 WT', '14 → 17', '+3 ▼', C.red],
+      ];
+      deltas.forEach(([k, val, diff, col], i) => {
+        const y = 122 + i * 26;
+        svg += `<text x="644" y="${y}" fill="${C.text}" font-size="11.5" font-weight="700">${k}</text>`;
+        svg += `<text x="734" y="${y}" fill="${C.muted}" font-size="11">${val}</text>`;
+        svg += `<text x="870" y="${y}" text-anchor="end" fill="${col}" font-size="11.5" font-weight="900">${diff}</text>`;
+      });
+
+      svg += `<rect x="644" y="212" width="226" height="22" rx="4" fill="${C.goldBg}" stroke="${C.gold}"/>`;
+      svg += `<text x="757" y="227" text-anchor="middle" fill="${C.gold}" font-size="10.5" font-weight="900">[Enter] 穿戴替换 · [Tab] 切分类</text>`;
+
+      svg += `<text x="630" y="268" fill="${C.green}" font-size="11" font-weight="800">✓ 语义反转规则：负重/冷却增加标红 ▼</text>`;
+      svg += `<text x="630" y="288" fill="${C.text}" font-size="11">✓ 色盲双编码：必配 ▲/▼ 箭头而非纯色</text>`;
+      svg += `<text x="630" y="308" fill="${C.muted}" font-size="10.5">数值实时计算：newStat - currentEquipped</text>`;
+
+      svg += `</svg>`;
+      return header('图 10 · 界面 6B：8 装备槽、分层纸娃娃 Z-Order 与属性差值卡', '选中背包道具即脉冲对应装备槽、实时算差值，穿戴瞬间驱动 Z0–Z5 分层纸娃娃换装并同步战斗形象') + svg;
+    },
+
+    /* ==================== FIG 11 ==================== */
+    fig11() {
+      let svg = `<svg viewBox="0 0 908 320">`;
+      // Panel 1: Skill Tree & Crafting
+      svg += `<rect x="8" y="10" width="290" height="300" rx="10" fill="${C.card}" stroke="${C.purple}" stroke-width="2"/>`;
+      svg += `<text x="22" y="34" fill="${C.purple}" font-size="13.5" font-weight="900">界面 7 · 技能星图与合成台</text>`;
+      // Graph mockup
+      svg += `<rect x="22" y="46" width="262" height="134" rx="7" fill="${C.bg}" stroke="${C.line}"/>`;
+      // Edges: unlocked gold, available cyan, locked dashed
+      svg += `<line x1="78" y1="112" x2="152" y2="82" stroke="${C.gold}" stroke-width="3"/>`;
+      svg += `<line x1="152" y1="82" x2="232" y2="82" stroke="${C.cyan}" stroke-width="2.5"/>`;
+      svg += `<line x1="78" y1="112" x2="152" y2="144" stroke="${C.muted}" stroke-width="2" stroke-dasharray="4 3"/>`;
+      // Nodes
+      svg += `<circle cx="78" cy="112" r="16" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="2.5"/>`;
+      svg += `<text x="78" y="116" text-anchor="middle" fill="${C.gold}" font-size="10" font-weight="900">已点</text>`;
+      svg += `<circle cx="152" cy="82" r="16" fill="${C.cyanBg}" stroke="${C.cyan}" stroke-width="2.5"/>`;
+      svg += `<text x="152" y="86" text-anchor="middle" fill="${C.cyan}" font-size="10" font-weight="900">可学</text>`;
+      svg += `<circle cx="232" cy="82" r="16" fill="${C.card2}" stroke="${C.muted}" stroke-width="1.8"/>`;
+      svg += `<text x="232" y="86" text-anchor="middle" fill="${C.muted}" font-size="10">锁定</text>`;
+      svg += `<circle cx="152" cy="144" r="16" fill="${C.card2}" stroke="${C.muted}" stroke-width="1.8"/>`;
+      svg += `<text x="152" y="148" text-anchor="middle" fill="${C.muted}" font-size="10">分支</text>`;
+      svg += `<text x="153" y="172" text-anchor="middle" fill="${C.gold}" font-size="10" font-weight="800">高消耗节点：Hold-to-Confirm 长按 0.6s</text>`;
+
+      ['• 三态连线清晰区分已解锁/可解锁/锁定', '• 不可逆加点与高耗锻造强制长按防误触', '• 合成缺料时显示来源并支持一键跳转追踪'].forEach((t, i) => {
+        svg += `<text x="22" y="${204 + i * 28}" fill="${C.text}" font-size="11">${t}</text>`;
+      });
+
+      // Panel 2: Dialogue + Nested Glossary Tooltip
+      svg += `<rect x="310" y="10" width="290" height="300" rx="10" fill="${C.card}" stroke="${C.gold}" stroke-width="2"/>`;
+      svg += `<text x="324" y="34" fill="${C.gold}" font-size="13.5" font-weight="900">界面 8A · 立绘对话与嵌套词条</text>`;
+      svg += `<rect x="324" y="46" width="262" height="134" rx="7" fill="${C.bg}" stroke="${C.line}"/>`;
+      // Portrait + speech box
+      svg += `<rect x="334" y="56" width="54" height="62" rx="5" fill="${C.purpleBg}" stroke="${C.purple}" stroke-width="1.8"/>`;
+      svg += `<text x="361" y="91" text-anchor="middle" fill="${C.purple}" font-size="10.5" font-weight="900">立绘</text>`;
+      svg += `<rect x="396" y="56" width="180" height="62" rx="5" fill="${C.card}" stroke="${C.gold}"/>`;
+      svg += `<text x="404" y="75" fill="${C.text}" font-size="10.5">铁匠：把武器做一次</text>`;
+      svg += `<text x="404" y="93" fill="${C.cyan}" font-size="10.5" font-weight="900">【星陨淬火】</text>`;
+      svg += `<text x="470" y="93" fill="${C.text}" font-size="10.5">可破甲！</text>`;
+      svg += `<text x="404" y="110" fill="${C.muted}" font-size="9.5">[中键/R3] 钉住词条卡</text>`;
+      // Nested card below
+      svg += `<rect x="334" y="126" width="242" height="44" rx="5" fill="${C.cyanBg}" stroke="${C.cyan}" stroke-width="1.8"/>`;
+      svg += `<text x="344" y="144" fill="${C.cyan}" font-size="10.5" font-weight="900">↳ 嵌套词条：星陨淬火</text>`;
+      svg += `<text x="344" y="161" fill="${C.text}" font-size="10">暴击率 +14%，并附带 2 层【灼烧】</text>`;
+
+      ['• 说话人立绘提亮，非说话人降明度 40%', '• 逐字打印支持首按补全整句、二按翻页', '• 嵌套词条支持延迟/按键钉住且不挡正文'].forEach((t, i) => {
+        svg += `<text x="324" y="${204 + i * 28}" fill="${C.text}" font-size="11">${t}</text>`;
+      });
+
+      // Panel 3: Shop & Quest Journal
+      svg += `<rect x="612" y="10" width="288" height="300" rx="10" fill="${C.card}" stroke="${C.cyan}" stroke-width="2"/>`;
+      svg += `<text x="626" y="34" fill="${C.cyan}" font-size="13.5" font-weight="900">界面 8B · 任务手帐与商店交易</text>`;
+      svg += `<rect x="626" y="46" width="260" height="134" rx="7" fill="${C.bg}" stroke="${C.line}"/>`;
+      // Left list + Right detail
+      svg += `<rect x="634" y="54" width="104" height="118" rx="4" fill="${C.card2}" stroke="${C.line}"/>`;
+      svg += `<text x="642" y="72" fill="${C.gold}" font-size="10.5" font-weight="900">▼ 主线 (2)</text>`;
+      svg += `<text x="642" y="92" fill="${C.text}" font-size="10">★ 钟楼秘钥</text>`;
+      svg += `<text x="642" y="112" fill="${C.muted}" font-size="10">◆ 锻造星剑</text>`;
+      svg += `<text x="642" y="138" fill="${C.cyan}" font-size="10.5" font-weight="900">▶ 支线 (4)</text>`;
+      svg += `<rect x="746" y="54" width="132" height="118" rx="4" fill="${C.card}" stroke="${C.cyan}"/>`;
+      svg += `<text x="754" y="72" fill="${C.text}" font-size="10.5" font-weight="900">钟楼秘钥</text>`;
+      svg += `<text x="754" y="92" fill="${C.green}" font-size="9.5">✓ 抵达钟楼回廊</text>`;
+      svg += `<text x="754" y="110" fill="${C.gold}" font-size="9.5">○ 击败守门巨兽</text>`;
+      svg += `<text x="754" y="136" fill="${C.muted}" font-size="9.5">奖励：640G + 传说剑</text>`;
+      svg += `<rect x="754" y="146" width="114" height="18" rx="3" fill="${C.goldBg}"/>`;
+      svg += `<text x="811" y="159" text-anchor="middle" fill="${C.gold}" font-size="9.5" font-weight="800">[T] 设为地图追踪</text>`;
+
+      ['• 手帐左树右详，任务步骤区分已完成/进行中', '• 商店必配「回购栏」防误卖贵重装备', '• 批量买卖用左右步进 + 实时总价与余额差'].forEach((t, i) => {
+        svg += `<text x="626" y="${204 + i * 28}" fill="${C.text}" font-size="11">${t}</text>`;
+      });
+
+      svg += `</svg>`;
+      return header('图 11 · 界面 7 & 8 蓝图：技能星图、立绘对话嵌套词条与任务手帐', '复杂系统界面同样讲求克制与防误触：三态连线、长按确认、钉住词条、回购缓冲缺一不可') + svg;
+    },
+
+    /* ==================== FIG 12 ==================== */
+    fig12() {
+      let svg = `<svg viewBox="0 0 908 320">`;
+      // Top: 4-Beat Timeline
+      const x0 = 148, pxPerS = 300; // 0.0s .. 2.4s -> 720px
+      for (let i = 0; i <= 8; i++) {
+        const s = i * 0.3;
+        const x = x0 + s * pxPerS;
+        svg += `<line x1="${x}" y1="18" x2="${x}" y2="196" stroke="${C.grid}" stroke-width="1"/>`;
+        svg += `<text x="${x}" y="214" text-anchor="middle" fill="${C.muted}" font-size="10.5">${s.toFixed(1)}s</text>`;
+      }
+      const beats = [
+        ['Beat 1 · 胜负印章', 0.0, 0.32, 'VICTORY', '← 弹簧重拍落位 (ω=38, 0.0–0.3s)', C.gold],
+        ['Beat 2 · 战报滚字', 0.30, 0.92, '耗时 / 连击 / 总伤 / 金币', '← 指数加速滚字 + 声效节奏', C.cyan],
+        ['Beat 3 · 评级升级', 0.90, 1.42, 'S 印章 + LEVEL UP!', '← XP 跨满爆闪 (≤3闪/s)', C.green],
+        ['Beat 4 · 战利品翻牌', 1.40, 2.20, '3 张战利品 0 / 90 / 180ms 错峰翻牌 + 流光', '', C.purple],
+      ];
+      beats.forEach(([lbl, s, e, inner, note, col], i) => {
+        const y = 26 + i * 42;
+        svg += `<text x="136" y="${y + 20}" text-anchor="end" fill="${C.text}" font-size="12" font-weight="800">${lbl}</text>`;
+        const rx = x0 + s * pxPerS;
+        const rw = (e - s) * pxPerS;
+        svg += `<rect x="${rx}" y="${y}" width="${rw}" height="30" rx="6" fill="${col}" opacity="0.92"/>`;
+        svg += `<text x="${rx + rw / 2}" y="${y + 19}" text-anchor="middle" fill="${col === C.gold ? C.onGold : C.onAccent}" font-size="11" font-weight="900">${inner}</text>`;
+        if (note) {
+          svg += `<text x="${rx + rw + 10}" y="${y + 19}" fill="${C.text}" font-size="11" font-weight="700">${note}</text>`;
+        }
+      });
+
+      // Bottom: Two-Stage Skip State Machine
+      svg += `<rect x="8" y="230" width="892" height="82" rx="10" fill="${C.card}" stroke="${C.gold}" stroke-width="2"/>`;
+      svg += `<text x="24" y="254" fill="${C.gold}" font-size="13.5" font-weight="900">两段式一键跳过状态机（Anti-Rage-Skip · 绝不在快进时误退结算界面！）</text>`;
+
+      // State boxes
+      svg += `<rect x="24" y="264" width="234" height="38" rx="6" fill="${C.cyanBg}" stroke="${C.cyan}" stroke-width="1.8"/>`;
+      svg += `<text x="141" y="280" text-anchor="middle" fill="${C.cyan}" font-size="11.5" font-weight="900">状态 A：演绎中 (t &lt; 2.2s)</text>`;
+      svg += `<text x="141" y="295" text-anchor="middle" fill="${C.text}" font-size="10">底部提示：[Space / A] 一键跳过动画</text>`;
+
+      svg += arrow(260, 283, 344, 283, C.gold, 2.4);
+      svg += `<text x="302" y="276" text-anchor="middle" fill="${C.gold}" font-size="10" font-weight="900">第 1 次按</text>`;
+
+      svg += `<rect x="348" y="264" width="256" height="38" rx="6" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="2"/>`;
+      svg += `<text x="476" y="280" text-anchor="middle" fill="${C.gold}" font-size="11.5" font-weight="900">状态 B：终态全显 (skipped = true)</text>`;
+      svg += `<text x="476" y="295" text-anchor="middle" fill="${C.text}" font-size="10">瞬间吸附全部滚字/S评级/升级/3张战利品</text>`;
+
+      svg += arrow(606, 283, 690, 283, C.green, 2.4);
+      svg += `<text x="648" y="276" text-anchor="middle" fill="${C.green}" font-size="10" font-weight="900">第 2 次按</text>`;
+
+      svg += `<rect x="694" y="264" width="190" height="38" rx="6" fill="${C.greenBg}" stroke="${C.green}" stroke-width="1.8"/>`;
+      svg += `<text x="789" y="280" text-anchor="middle" fill="${C.green}" font-size="11.5" font-weight="900">状态 C：安全退出结算</text>`;
+      svg += `<text x="789" y="295" text-anchor="middle" fill="${C.text}" font-size="10">返回探索或进入下一关</text>`;
+
+      svg += `</svg>`;
+      return header('图 12 · 界面 9 蓝图：四拍结算节奏时间轴与两段式一键跳过状态机', '仪式感靠「印章 → 滚字 → 评级升级 → 翻牌」四拍拉开层次；爽快感靠「首按吸附终态、二按再退出」保障速通党') + svg;
+    },
+
+    /* ==================== FIG 13 ==================== */
+    fig13() {
+      let svg = `<svg viewBox="0 0 908 335">`;
+      // Top Left: Dual-layer rendering + Offscreen 9-slice panelSurfaceCache
+      svg += `<rect x="8" y="8" width="444" height="194" rx="10" fill="${C.greenBg}" stroke="${C.green}" stroke-width="2"/>`;
+      svg += `<text x="24" y="34" fill="${C.green}" font-size="14" font-weight="900">双层像素渲染法则 × 离屏 9-Slice 整板缓存</text>`;
+
+      svg += `<rect x="24" y="48" width="412" height="58" rx="7" fill="${C.card}" stroke="${C.cyan}" stroke-width="1.8"/>`;
+      svg += `<text x="38" y="70" fill="${C.cyan}" font-size="12.5" font-weight="900">Layer 1 · 原生 1× 像素层 + 离屏缓存 (panelSurfaceCache)</text>`;
+      svg += `<text x="38" y="92" fill="${C.text}" font-size="11">NEAREST 采样预绘整块九宫格 + Tile 底纹，杜绝每帧重拼裂边</text>`;
+
+      svg += arrow(230, 106, 230, 128, C.gold, 2.6);
+
+      svg += `<rect x="24" y="130" width="412" height="58" rx="7" fill="${C.card}" stroke="${C.gold}" stroke-width="1.8"/>`;
+      svg += `<text x="38" y="152" fill="${C.gold}" font-size="12.5" font-weight="900">Layer 2 · 高清 60Hz 二阶弹簧合成层（带整像素复古开关）</text>`;
+      svg += `<text x="38" y="174" fill="${C.text}" font-size="11">整板平移、微弹性缩放 (0.92↔1.08x) 与流光扫掠：刀锋锐利又飘逸</text>`;
+
+      // Top Right: 9-Slice Anatomy
+      svg += `<rect x="466" y="8" width="434" height="194" rx="10" fill="${C.card}" stroke="${C.line}" stroke-width="2"/>`;
+      svg += `<text x="482" y="34" fill="${C.gold}" font-size="14" font-weight="900">24×24 九宫格解剖（四角锁死 + 中心平铺）</text>`;
+      const ox = 486, oy = 46, c = 42, m = 66;
+      const g9 = [
+        [ox, oy, c, c, '锁角', C.goldBg, C.gold],
+        [ox+c, oy, m, c, '水平Tile', C.cyanBg, C.cyan],
+        [ox+c+m, oy, c, c, '锁角', C.goldBg, C.gold],
+        [ox, oy+c, c, m, '垂直', C.cyanBg, C.cyan],
+        [ox+c, oy+c, m, m, '中心\nTile平铺', C.purpleBg, C.purple],
+        [ox+c+m, oy+c, c, m, '垂直', C.cyanBg, C.cyan],
+        [ox, oy+c+m, c, c, '锁角', C.goldBg, C.gold],
+        [ox+c, oy+c+m, m, c, '水平Tile', C.cyanBg, C.cyan],
+        [ox+c+m, oy+c+m, c, c, '锁角', C.goldBg, C.gold],
+      ];
+      g9.forEach(([x, y, w, h, lbl, bg, st]) => {
+        svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${bg}" stroke="${st}" stroke-width="1.6"/>`;
+        const lns = lbl.split('\n');
+        lns.forEach((ln, li) => {
+          svg += `<text x="${x+w/2}" y="${y+h/2 - (lns.length-1)*7 + li*14 + 4}" text-anchor="middle" fill="${C.text}" font-size="10" font-weight="800">${ln}</text>`;
+        });
+      });
+
+      // Right of 9-slice: 1px specular bevel ladder
+      svg += `<text x="652" y="62" fill="${C.text}" font-size="12" font-weight="900">1px 受光斜切 4 阶</text>`;
+      const bevel = [
+        ['1px 外黑廓', '#0a0d16', '#ffffff'],
+        ['1px 顶/左高光', '#fff0b8', '#151a2e'],
+        ['主金属/石框', '#d9a441', '#151a2e'],
+        ['1px 底/右内阴', '#5e3d19', '#ffffff'],
+      ];
+      bevel.forEach(([lbl, bg, fg], i) => {
+        const by = 72 + i * 28;
+        svg += `<rect x="652" y="${by}" width="232" height="22" rx="4" fill="${bg}" stroke="${C.line}"/>`;
+        svg += `<text x="768" y="${by + 15}" text-anchor="middle" fill="${fg}" font-size="11" font-weight="800">${lbl}</text>`;
+      });
+      svg += `<text x="652" y="192" fill="${C.red}" font-size="10.5" font-weight="800">✗ 严禁 Stretch 拉伸底纹导致糊块</text>`;
+
+      // Bottom strip: 6-State Pixel Control Cycle
+      svg += `<rect x="8" y="214" width="892" height="112" rx="10" fill="${C.card}" stroke="${C.line}" stroke-width="2"/>`;
+      svg += `<text x="24" y="238" fill="${C.cyan}" font-size="13.5" font-weight="900">像素控件六态与微打击感循环（拒绝仅改 alpha 敷衍）</text>`;
+      const states = [
+        ['Normal', '斜切底板', C.card2, C.line, C.text, 0],
+        ['Hover', '提亮 -1px', C.cyanBg, C.cyan, C.text, -2],
+        ['Focus', '四角流金框', C.goldBg, C.gold, C.text, 0],
+        ['Pressed', '1f 瞬沉+2px', C.card, C.gold, C.gold, 3],
+        ['Bounce', '1.08x 回弹', C.greenBg, C.green, C.text, -1],
+        ['Disabled', '降饱和禁用', C.card, C.grid, C.muted, 0],
+      ];
+      states.forEach(([nm, sub, bg, st, tc, dy], i) => {
+        const sx = 24 + i * 145;
+        svg += `<rect x="${sx}" y="${252 + dy}" width="130" height="36" rx="5" fill="${bg}" stroke="${st}" stroke-width="2.2"/>`;
+        svg += `<text x="${sx + 65}" y="${274 + dy}" text-anchor="middle" fill="${tc}" font-size="12" font-weight="900">${nm}</text>`;
+        svg += `<text x="${sx + 65}" y="310" text-anchor="middle" fill="${C.muted}" font-size="10.5" font-weight="700">${sub}</text>`;
+      });
+
+      svg += `</svg>`;
+      return header('图 13 · 双层像素渲染法则、离屏九宫格整板缓存与控件六态', '参考 Celeste / Sea of Stars：原生 NEAREST 离屏预绘保证刀锋锐度，高清合成层承载 60Hz 弹簧与微打击循环') + svg;
+    },
+
+    /* ==================== FIG 14 ==================== */
+    fig14() {
+      let svg = `<svg viewBox="0 0 908 310">`;
+      // Left half: Spring Curves
+      const gx = 56, gy = 30, gw = 384, gh = 204;
       const toX = (t) => gx + (t / 0.6) * gw;
       const toY = (v) => gy + gh - (v / 1.45) * gh;
 
-      const curves = [
-        { name: '飘逸微弹（推荐） ω=26, ζ=0.58', pts: springSample(26, 0.58), color: C.gold, w: 3.2 },
-        { name: '利落精准 ω=40, ζ=0.88', pts: springSample(40, 0.88), color: C.cyan, w: 2.6 },
-        { name: '失控震荡（避免） ω=28, ζ=0.22', pts: springSample(28, 0.22), color: C.red, w: 2.0, dash: '5 4' },
-      ];
-      let svg = `<svg viewBox="0 0 908 290">`;
-      // Grid & target line y=1.0
+      svg += `<text x="56" y="18" fill="${C.gold}" font-size="13.5" font-weight="900">左 · 二阶阻尼弹簧曲线（a = ω²(target - x) - 2ζωv）</text>`;
       for (let i = 0; i <= 6; i++) {
         const tx = toX(i * 0.1);
         svg += `<line x1="${tx}" y1="${gy}" x2="${tx}" y2="${gy + gh}" stroke="${C.grid}" stroke-width="1"/>`;
-        svg += `<text x="${tx}" y="${gy + gh + 18}" text-anchor="middle" fill="${C.muted}" font-size="11">${i * 100}ms</text>`;
+        svg += `<text x="${tx}" y="${gy + gh + 16}" text-anchor="middle" fill="${C.muted}" font-size="10">${i * 100}ms</text>`;
       }
       const y1 = toY(1.0);
-      svg += `<line x1="${gx}" y1="${y1}" x2="${gx + gw}" y2="${y1}" stroke="${C.green}" stroke-width="1.6" stroke-dasharray="6 4"/>`;
-      svg += `<text x="${gx - 8}" y="${y1 + 4}" text-anchor="end" fill="${C.green}" font-size="11.5" font-weight="800">1.0 目标</text>`;
-      svg += `<line x1="${gx}" y1="${gy}" x2="${gx}" y2="${gy + gh}" stroke="${C.axis}" stroke-width="2"/>`;
-      svg += `<line x1="${gx}" y1="${gy + gh}" x2="${gx + gw}" y2="${gy + gh}" stroke="${C.axis}" stroke-width="2"/>`;
+      svg += `<line x1="${gx}" y1="${y1}" x2="${gx + gw}" y2="${y1}" stroke="${C.green}" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+      svg += `<text x="${gx - 6}" y="${y1 + 4}" text-anchor="end" fill="${C.green}" font-size="10.5" font-weight="800">1.0</text>`;
+      svg += `<line x1="${gx}" y1="${gy}" x2="${gx}" y2="${gy + gh}" stroke="${C.axis}" stroke-width="1.8"/>`;
+      svg += `<line x1="${gx}" y1="${gy + gh}" x2="${gx + gw}" y2="${gy + gh}" stroke="${C.axis}" stroke-width="1.8"/>`;
 
-      // Linear robotic line (0 -> 1 in 200ms then hard stop)
-      svg += `<polyline points="${toX(0)},${toY(0)} ${toX(0.2)},${toY(1)} ${toX(0.6)},${toY(1)}" fill="none" stroke="${C.muted}" stroke-width="2" stroke-dasharray="3 3"/>`;
-
+      // Linear Lerp
+      svg += `<polyline points="${toX(0)},${toY(0)} ${toX(0.2)},${toY(1)} ${toX(0.6)},${toY(1)}" fill="none" stroke="${C.muted}" stroke-width="1.8" stroke-dasharray="3 3"/>`;
+      const curves = [
+        { pts: springSample(26, 0.58), color: C.gold, w: 3.0 },
+        { pts: springSample(40, 0.88), color: C.cyan, w: 2.4 },
+        { pts: springSample(28, 0.22), color: C.red, w: 1.8, dash: '5 3' },
+      ];
       curves.forEach((cv) => {
         const d = cv.pts.map(([t, v]) => `${toX(t).toFixed(1)},${toY(v).toFixed(1)}`).join(' ');
         svg += `<polyline points="${d}" fill="none" stroke="${cv.color}" stroke-width="${cv.w}" ${cv.dash ? `stroke-dasharray="${cv.dash}"` : ''}/>`;
       });
 
-      // Legend panel
-      svg += `<rect x="684" y="26" width="214" height="220" rx="10" fill="${C.card}" stroke="${C.line}" stroke-width="1.8"/>`;
-      svg += `<text x="698" y="52" fill="${C.text}" font-size="13.5" font-weight="900">弹簧参数手感对照</text>`;
-      const leg = [
-        [C.gold, '飘逸微弹 ζ=0.58', '过冲 ~10% · 180ms 收敛'],
-        [C.cyan, '利落精准 ζ=0.88', '无过冲 · 120ms 干脆落位'],
-        [C.muted, '线性插值 Lerp', '折角刹停，呆板机械'],
-        [C.red, '欠阻尼过低 ζ=0.22', '晃动不止，拖累可读性'],
+      // Legend below spring
+      const legs = [
+        [C.gold, '飘逸 ω=26 ζ=0.58 (推荐)'],
+        [C.cyan, '利落 ω=40 ζ=0.88'],
+        [C.red, '欠阻尼 ζ=0.22 (禁用)'],
+        [C.muted, '线性 Lerp (死板)'],
       ];
-      leg.forEach(([col, t1, t2], i) => {
-        const ly = 78 + i * 42;
-        svg += `<rect x="698" y="${ly - 8}" width="14" height="4" rx="2" fill="${col}"/>`;
-        svg += `<text x="718" y="${ly - 2}" fill="${C.text}" font-size="12" font-weight="800">${t1}</text>`;
-        svg += `<text x="718" y="${ly + 14}" fill="${C.muted}" font-size="10.5">${t2}</text>`;
+      legs.forEach(([col, txt], i) => {
+        const lx = 26 + (i % 2) * 218;
+        const ly = 266 + Math.floor(i / 2) * 22;
+        svg += `<rect x="${lx}" y="${ly - 8}" width="14" height="4" rx="2" fill="${col}"/>`;
+        svg += `<text x="${lx + 20}" y="${ly - 2}" fill="${C.text}" font-size="11" font-weight="700">${txt}</text>`;
       });
-      svg += `</svg>`;
-      return header('图 4 · 二阶阻尼弹簧曲线对比（a = ω²(target - x) - 2ζωv）', '飘逸感来自「初段爆发快 + 约 10% 轻盈过冲 + 容差 1e-3 精确归位」，绝非无限晃动') + svg;
-    },
 
-    fig05() {
-      let svg = `<svg viewBox="0 0 908 265">`;
-      const x0 = 150, scale = 1.65;
-      for (let ms = 0; ms <= 400; ms += 50) {
-        const x = x0 + ms * scale;
-        svg += `<line x1="${x}" y1="24" x2="${x}" y2="230" stroke="${C.grid}" stroke-width="1"/>`;
-        svg += `<text x="${x}" y="248" text-anchor="middle" fill="${C.muted}" font-size="11">${ms}ms</text>`;
+      // Divider
+      svg += `<line x1="464" y1="14" x2="464" y2="298" stroke="${C.line}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+
+      // Right half: Staggered Cascade Timeline
+      const sx0 = 576, sc = 0.82; // 0..380ms -> 312px
+      svg += `<text x="484" y="18" fill="${C.cyan}" font-size="13.5" font-weight="900">右 · 对角错峰级联与 180ms 硬封顶</text>`;
+      for (let ms = 0; ms <= 350; ms += 50) {
+        const x = sx0 + ms * sc;
+        svg += `<line x1="${x}" y1="30" x2="${x}" y2="234" stroke="${C.grid}" stroke-width="1"/>`;
+        svg += `<text x="${x}" y="250" text-anchor="middle" fill="${C.muted}" font-size="9.5">${ms}ms</text>`;
       }
-      // 180ms hard cap line
-      const capX = x0 + 180 * scale;
-      svg += `<line x1="${capX}" y1="16" x2="${capX}" y2="232" stroke="${C.red}" stroke-width="2" stroke-dasharray="5 3"/>`;
-      svg += `<text x="${capX + 6}" y="28" fill="${C.red}" font-size="11.5" font-weight="900">180ms 级联起始硬封顶！</text>`;
+      const capX = sx0 + 180 * sc;
+      svg += `<line x1="${capX}" y1="26" x2="${capX}" y2="236" stroke="${C.red}" stroke-width="2" stroke-dasharray="4 3"/>`;
+      svg += `<text x="${capX + 5}" y="38" fill="${C.red}" font-size="10.5" font-weight="900">180ms 硬封顶</text>`;
 
       const bars = [
-        ['面板主体展开', 0, 170, C.gold],
-        ['槽位 #1 (r+c=0)', 0, 150, C.cyan],
-        ['槽位 #2 (r+c=1)', 22, 150, C.cyan],
-        ['槽位 #3 (r+c=2)', 44, 150, C.cyan],
-        ['槽位 #4 (r+c=3)', 66, 150, C.purple],
-        ['槽位 #8 (r+c=4)', 88, 150, C.purple],
-        ['第 12+ 项封顶', 180, 140, C.green],
+        ['主面板', 0, 160, C.gold],
+        ['槽 #1 (0)', 0, 140, C.cyan],
+        ['槽 #2 (1)', 22, 140, C.cyan],
+        ['槽 #3 (2)', 44, 140, C.cyan],
+        ['槽 #4 (3)', 66, 140, C.purple],
+        ['槽 #8 (4)', 88, 140, C.purple],
+        ['第12+项', 180, 130, C.green],
       ];
-      bars.forEach(([label, start, dur, col], i) => {
-        const y = 42 + i * 27;
-        svg += `<text x="138" y="${y + 14}" text-anchor="end" fill="${C.text}" font-size="12" font-weight="700">${label}</text>`;
-        svg += `<rect x="${x0 + start * scale}" y="${y}" width="${dur * scale}" height="18" rx="4" fill="${col}" opacity="0.88"/>`;
-        svg += `<text x="${x0 + (start + dur) * scale + 6}" y="${y + 13}" fill="${C.muted}" font-size="10.5">+${start}ms 起</text>`;
+      bars.forEach(([lbl, st, dur, col], i) => {
+        const y = 46 + i * 26;
+        svg += `<text x="${sx0 - 8}" y="${y + 13}" text-anchor="end" fill="${C.text}" font-size="10.5" font-weight="700">${lbl}</text>`;
+        svg += `<rect x="${sx0 + st * sc}" y="${y}" width="${dur * sc}" height="17" rx="4" fill="${col}" opacity="0.9"/>`;
       });
+      svg += `<text x="484" y="274" fill="${C.text}" font-size="11" font-weight="800">公式：delay_i = min((row + col) × 22ms, 180ms)</text>`;
+      svg += `<text x="484" y="294" fill="${C.muted}" font-size="10.5">退场拉高刚度 (90–140ms) · 容差 1e-3 精确吸附防漂移</text>`;
+
       svg += `</svg>`;
-      return header('图 5 · 错峰级联时间轴：波纹飘逸感与 180ms 硬封顶', '公式：delay_i = min((row + col) × 22ms, 180ms)，保证大背包既有波浪韵律又绝不拖沓') + svg;
+      return header('图 14 · 飘逸物理引擎：二阶阻尼弹簧曲线 × 22ms 对角错峰级联', '随时可打断的惯性弹簧配合 180ms 封顶的波纹级联，让 40 格大背包与战利品翻牌既灵动又干脆') + svg;
     },
 
-    fig06() {
-      let svg = `<svg viewBox="0 0 908 275">`;
-      const x0 = 136, pxPerF = 24;
+    /* ==================== FIG 15 ==================== */
+    fig15() {
+      let svg = `<svg viewBox="0 0 908 285">`;
+      const x0 = 142, pxPerF = 24;
       const marks = [0, 2, 6, 11, 20, 30];
       marks.forEach((f) => {
         const x = x0 + f * pxPerF;
-        svg += `<line x1="${x}" y1="24" x2="${x}" y2="238" stroke="${C.grid}" stroke-width="1"/>`;
-        svg += `<text x="${x}" y="256" text-anchor="middle" fill="${C.muted}" font-size="11">f${f} (${Math.round(f * 16.67)}ms)</text>`;
+        svg += `<line x1="${x}" y1="22" x2="${x}" y2="246" stroke="${C.grid}" stroke-width="1"/>`;
+        svg += `<text x="${x}" y="264" text-anchor="middle" fill="${C.muted}" font-size="11">f${f} (${Math.round(f * 16.67)}ms)</text>`;
       });
       const lanes = [
-        ['世界模拟层', [[0, 6, 'HITSTOP 顿帧冻结 (6f)', C.red], [6, 14, '击退 + 碎块飞溅', C.muted]]],
+        ['世界模拟层', [[0, 6, 'HITSTOP 顿帧冻结 (6f)', C.red], [6, 15, '击退 + 碎块飞溅', C.muted]]],
         ['主血条 (UI)', [[0, 2, '', C.red], [0, 1, '', C.gold]]],
-        ['血槽微震', [[0, 10, '仅抖血槽 ±4px (文字稳如磐石)', C.purple]]],
-        ['琥珀残影条', [[0, 11, '停滞 180ms (恰好跨过 6f 顿帧!)', C.gold], [11, 28, '阻尼平滑追赶收束', C.cyan]]],
-        ['池化飘字', [[0, 24, '真实时间上抛 + 1.4x→1.0x 弹簧回弹', C.green]]],
+        ['血槽微震', [[0, 10, '仅抖血槽 ±4px（文字与 HUD 纹丝不动）', C.purple]]],
+        ['琥珀残影条', [[0, 11, '停滞 180ms（恰好跨过 6f 顿帧！）', C.gold], [11, 29, '指数阻尼平滑追赶收束', C.cyan]]],
+        ['池化飘字', [[0, 24, 'unscaledDt 上抛 + 1.4x → 1.0x 回弹（对象池上限 12）', C.green]]],
       ];
       lanes.forEach(([name, segs], i) => {
-        const y = 36 + i * 40;
-        svg += `<text x="124" y="${y + 18}" text-anchor="end" fill="${C.text}" font-size="12.5" font-weight="800">${name}</text>`;
+        const y = 34 + i * 42;
+        svg += `<text x="130" y="${y + 18}" text-anchor="end" fill="${C.text}" font-size="12.5" font-weight="800">${name}</text>`;
         segs.forEach(([s, e, txt, col]) => {
           const rx = x0 + s * pxPerF;
           const rw = Math.max(20, (e - s) * pxPerF);
-          svg += `<rect x="${rx}" y="${y}" width="${rw}" height="26" rx="5" fill="${col}" opacity="0.88"/>`;
+          svg += `<rect x="${rx}" y="${y}" width="${rw}" height="28" rx="5" fill="${col}" opacity="0.9"/>`;
           if (txt && rw > 70) {
-            svg += `<text x="${rx + 8}" y="${y + 17}" fill="#0c0e1a" font-size="11" font-weight="900">${txt}</text>`;
+            svg += `<text x="${rx + 8}" y="${y + 18}" fill="${col === C.gold ? C.onGold : C.onAccent}" font-size="11" font-weight="900">${txt}</text>`;
           }
         });
         if (i === 1) {
-          svg += `<text x="${x0 + 2 * pxPerF + 10}" y="${y + 17}" fill="${C.gold}" font-size="11.5" font-weight="800">← 1f 瞬断 + 2f 边框闪白（零拖延）</text>`;
+          svg += `<text x="${x0 + 2 * pxPerF + 12}" y="${y + 18}" fill="${C.gold}" font-size="11.5" font-weight="800">← 1f 瞬断 + 2f 边框闪白（零拖延）</text>`;
         }
       });
       svg += `</svg>`;
-      return header('图 6 · 血条 × 打击感逐帧时序图（60fps 真实时间解耦）', '世界因重击顿帧 6f 时，UIDirector 仍按 unscaledDt 运转：残影停滞 180ms 刚好承接顿帧释放') + svg;
+      return header('图 15 · 血条 × 打击感逐帧时序图（60fps 真实时间解耦）', '世界因重击顿帧 6f 时，UIDirector 仍走 unscaledDt：残影停滞 180ms 刚好承接顿帧释放，局部微震绝不晃花文字') + svg;
     },
 
-    fig07() {
-      const states = [
-        ['Normal', '稳重斜切底板', C.card2, C.line, C.text, 0],
-        ['Hover', '边框提亮 + 轻浮 -1px', C.cyanBg, C.cyan, C.text, -2],
-        ['Focus', '四角流金游标 (中空)', C.goldBg, C.gold, C.text, 0],
-        ['Pressed', '1f 瞬沉 +2px 反转斜切', C.card, C.gold, C.gold, 3],
-        ['Bounce', '松开 1.08x 弹簧回弹', C.greenBg, C.green, C.text, -1],
-        ['Disabled', '降饱和 + 不可用说明', C.card, C.grid, C.muted, 0],
-      ];
-      let svg = `<svg viewBox="0 0 908 210">`;
-      states.forEach(([name, desc, bg, st, tc, dy], i) => {
-        const x = 10 + i * 150;
-        svg += `<rect x="${x}" y="20" width="138" height="172" rx="9" fill="${C.card}" stroke="${C.line}" stroke-width="1.5"/>`;
-        svg += `<text x="${x + 69}" y="44" text-anchor="middle" fill="${st === C.grid ? C.muted : st}" font-size="13" font-weight="900">${name}</text>`;
-        // Simulated pixel button
-        const bx = x + 18, by = 66 + dy, bw = 102, bh = 44;
-        svg += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="4" fill="${bg}" stroke="${st}" stroke-width="2.5"/>`;
-        if (name === 'Focus') {
-          svg += `<path d="M${bx-5},${by+8} L${bx-5},${by-5} L${bx+8},${by-5} M${bx+bw-8},${by-5} L${bx+bw+5},${by-5} L${bx+bw+5},${by+8} M${bx-5},${by+bh-8} L${bx-5},${by+bh+5} L${bx+8},${by+bh+5} M${bx+bw-8},${by+bh+5} L${bx+bw+5},${by+bh+5} L${bx+bw+5},${by+bh-8}" fill="none" stroke="${C.gold}" stroke-width="3"/>`;
-        }
-        svg += `<text x="${bx + bw / 2}" y="${by + 27}" text-anchor="middle" fill="${tc}" font-size="13" font-weight="800">确认</text>`;
-        svg += `<text x="${x + 69}" y="148" text-anchor="middle" fill="${C.text}" font-size="11.5" font-weight="700">${desc.split(' ')[0]}</text>`;
-        svg += `<text x="${x + 69}" y="168" text-anchor="middle" fill="${C.muted}" font-size="11">${desc.split(' ').slice(1).join(' ') || '清晰可辨'}</text>`;
-      });
-      svg += `</svg>`;
-      return header('图 7 · 像素控件六态与微打击感循环', '拒绝只改透明度的敷衍状态：按下第 1 帧必须下沉反转高光，松开用弹簧过冲回弹') + svg;
-    },
+    /* ==================== FIG 16 ==================== */
+    fig16() {
+      let svg = `<svg viewBox="0 0 908 310">`;
+      // Left: Focus Memory & Glyph Swap
+      svg += `<rect x="8" y="10" width="322" height="290" rx="10" fill="${C.card}" stroke="${C.cyan}" stroke-width="2"/>`;
+      svg += `<text x="24" y="34" fill="${C.cyan}" font-size="13.5" font-weight="900">1. 焦点记忆（Focus Memory）闭环</text>`;
 
-    fig08() {
-      let svg = `<svg viewBox="0 0 908 245">`;
-      // Stack diagram left
-      svg += `<rect x="14" y="20" width="420" height="205" rx="10" fill="${C.card}" stroke="${C.line}" stroke-width="2"/>`;
-      svg += `<text x="32" y="46" fill="${C.cyan}" font-size="14" font-weight="900">界面栈（Screen Stack）防焦点逃逸</text>`;
-      const layers = [
-        ['3. 确认弹窗（栈顶 · Active）', 'grab_focus() 锁定首按钮', C.goldBg, C.gold, 66],
-        ['2. 战利品背包（暂停 · 记忆焦点 Slot #4）', 'focus_behavior_recursive = DISABLED', C.card2, C.muted, 118],
-        ['1. 主战斗 HUD（底层 · 锁定）', 'pop 后自动归还上层焦点', C.card2, C.muted, 170],
-      ];
-      layers.forEach(([t1, t2, bg, st, y]) => {
-        svg += `<rect x="32" y="${y}" width="384" height="42" rx="6" fill="${bg}" stroke="${st}" stroke-width="2"/>`;
-        svg += `<text x="44" y="${y + 18}" fill="${C.text}" font-size="12" font-weight="800">${t1}</text>`;
-        svg += `<text x="44" y="${y + 34}" fill="${st}" font-size="10.5">${t2}</text>`;
-      });
+      svg += `<rect x="24" y="50" width="290" height="44" rx="6" fill="${C.card2}" stroke="${C.cyan}" stroke-width="1.6"/>`;
+      svg += `<text x="36" y="69" fill="${C.text}" font-size="11.5" font-weight="800">L2 背包页：当前焦点 Slot #4（星陨剑）</text>`;
+      svg += `<text x="36" y="85" fill="${C.muted}" font-size="10">记录 focusMemory['bag'] = 'slot_4'</text>`;
 
-      // Glide cursor right
-      svg += `<rect x="462" y="20" width="432" height="205" rx="10" fill="${C.card}" stroke="${C.line}" stroke-width="2"/>`;
-      svg += `<text x="480" y="46" fill="${C.gold}" font-size="14" font-weight="900">丝滑追赶游标（Glide Focus Cursor）</text>`;
-      const slots = [[500, 76], [588, 76], [676, 76], [764, 76]];
+      svg += arrow(169, 94, 169, 120, C.gold, 2.2);
+      svg += `<text x="178" y="111" fill="${C.gold}" font-size="10" font-weight="800">push 确认弹窗</text>`;
+
+      svg += `<rect x="24" y="122" width="290" height="44" rx="6" fill="${C.redBg}" stroke="${C.red}" stroke-width="1.8"/>`;
+      svg += `<text x="36" y="141" fill="${C.red}" font-size="11.5" font-weight="900">L3 确认销毁弹窗（锁底焦点）</text>`;
+      svg += `<text x="36" y="157" fill="${C.text}" font-size="10">底层 DISABLED，焦点落于「取消」防误删</text>`;
+
+      svg += arrow(169, 166, 169, 192, C.green, 2.2);
+      svg += `<text x="178" y="183" fill="${C.green}" font-size="10" font-weight="800">pop 关闭弹窗</text>`;
+
+      svg += `<rect x="24" y="194" width="290" height="42" rx="6" fill="${C.greenBg}" stroke="${C.green}" stroke-width="1.8"/>`;
+      svg += `<text x="36" y="213" fill="${C.green}" font-size="11.5" font-weight="900">✓ 精准归还 Slot #4（不重置左上角！）</text>`;
+      svg += `<text x="36" y="229" fill="${C.text}" font-size="10">自动监听最后输入设备，即时切 [E] ↔ (A)</text>`;
+
+      svg += `<text x="24" y="264" fill="${C.muted}" font-size="10.5">键鼠支持自由悬停+拖拽；手柄按 D-Pad 邻接图</text>`;
+      svg += `<text x="24" y="282" fill="${C.muted}" font-size="10.5">导航，绝不出现单向死胡同或不可达孤岛控件</text>`;
+
+      // Middle: Glide Focus Cursor
+      svg += `<rect x="344" y="10" width="308" height="290" rx="10" fill="${C.card}" stroke="${C.gold}" stroke-width="2"/>`;
+      svg += `<text x="360" y="34" fill="${C.gold}" font-size="13.5" font-weight="900">2. 四维弹簧追赶游标（Glide Cursor）</text>`;
+      const slots = [[366, 70], [438, 70], [510, 70], [582, 70]];
       slots.forEach(([sx, sy], i) => {
-        svg += `<rect x="${sx}" y="${sy}" width="64" height="64" rx="6" fill="${C.card2}" stroke="${i === 2 ? C.gold : C.line}" stroke-width="${i === 2 ? 2.5 : 1.5}"/>`;
-        svg += `<text x="${sx + 32}" y="${sy + 37}" text-anchor="middle" fill="${C.text}" font-size="12" font-weight="800">槽 ${i + 1}</text>`;
+        svg += `<rect x="${sx}" y="${sy}" width="52" height="52" rx="5" fill="${C.card2}" stroke="${i === 2 ? C.gold : C.line}" stroke-width="${i === 2 ? 2.4 : 1.4}"/>`;
+        svg += `<text x="${sx + 26}" y="${sy + 30}" text-anchor="middle" fill="${C.text}" font-size="11" font-weight="800">槽 ${i + 1}</text>`;
       });
-      // Motion trail arc from slot 1 to slot 3
-      svg += `<path d="M532,108 Q620,54 708,108" fill="none" stroke="${C.gold}" stroke-width="3" stroke-dasharray="6 4"/>`;
-      svg += `<polygon points="702,102 714,108 702,114" fill="${C.gold}"/>`;
-      svg += `<text x="480" y="174" fill="${C.text}" font-size="12" font-weight="700">• 游标四维坐标 (x, y, w, h) 由弹簧 ω=34, ζ=0.72 追赶目标</text>`;
-      svg += `<text x="480" y="196" fill="${C.muted}" font-size="11.5">• 中心完全透明不遮挡图标；四角带 sin(t) 慢呼吸张合，手柄切格如风般流畅</text>`;
+      // Corner bracket on slot 3
+      svg += `<path d="M505,80 L505,65 L520,65 M552,65 L567,65 L567,80 M505,112 L505,127 L520,127 M552,127 L567,127 L567,112" fill="none" stroke="${C.gold}" stroke-width="3"/>`;
+      svg += `<path d="M392,68 Q464,34 534,64" fill="none" stroke="${C.gold}" stroke-width="2.6" stroke-dasharray="5 3"/>`;
+      svg += `<polygon points="528,57 539,65 526,69" fill="${C.gold}"/>`;
+
+      ['• (x, y, w, h) 四通道弹簧 ω=34 ζ=0.72', '• 中心全透明，绝不糊住像素图标轮廓', '• 四角附 0.5Hz 轻呼吸张合，一目了然', '• 详情浮窗贴目标源点轻弹刷新不越界'].forEach((t, i) => {
+        svg += `<text x="360" y="${172 + i * 28}" fill="${C.text}" font-size="11.5">${t}</text>`;
+      });
+
+      // Right: Mobile Touch Thumb Arc
+      svg += `<rect x="666" y="10" width="234" height="290" rx="10" fill="${C.card}" stroke="${C.purple}" stroke-width="2"/>`;
+      svg += `<text x="682" y="34" fill="${C.purple}" font-size="13.5" font-weight="900">3. 触屏拇指热区（9:16）</text>`;
+      // Phone frame
+      svg += `<rect x="720" y="50" width="126" height="196" rx="14" fill="${C.bg}" stroke="${C.line}" stroke-width="2"/>`;
+      // Top notch safe zone
+      svg += `<rect x="758" y="54" width="50" height="8" rx="4" fill="${C.muted}"/>`;
+      svg += `<text x="783" y="88" text-anchor="middle" fill="${C.muted}" font-size="10">顶部只读信息区</text>`;
+      // Bottom thumb arc (tall comfortable dome)
+      svg += `<path d="M726,240 Q783,124 840,240 Z" fill="${C.greenBg}" stroke="${C.green}" stroke-width="1.8"/>`;
+      svg += `<text x="783" y="214" text-anchor="middle" fill="${C.green}" font-size="10.5" font-weight="900">拇指舒适扇区</text>`;
+      svg += `<text x="783" y="231" text-anchor="middle" fill="${C.text}" font-size="9.5">热区 ≥ 44×44pt</text>`;
+      svg += `<text x="682" y="270" fill="${C.text}" font-size="11">高频确认/出牌放底部 35%</text>`;
+      svg += `<text x="682" y="289" fill="${C.muted}" font-size="10.5">禁用纯 Hover 依赖，点按显详情</text>`;
+
       svg += `</svg>`;
-      return header('图 8 · 界面栈焦点锁与丝滑追赶游标机制', '用栈取代散乱布尔开关（is_paused / in_bag），让手柄与键鼠永不丢焦点、不击穿弹窗') + svg;
+      return header('图 16 · 跨输入拓扑：键鼠 / 手柄焦点记忆 / 触屏拇指扇区', '让 PC 键鼠、主机手柄与移动端触屏共享同一套状态树，消灭丢焦点、死胡同与纯悬停陷阱') + svg;
     },
 
-    fig09() {
-      let svg = `<svg viewBox="0 0 908 235">`;
-      const tiers = [
-        ['L1 主战斗层', '血量 · 冷却 · 危险预警', '对比度 ≥ 10:1 · 最锐轮廓与最高饱和', C.red, C.redBg],
-        ['L2 次信息层', '金币 · 背包槽 · 数值说明', '对比度 ≥ 4.5:1（WCAG AA 硬线）', C.cyan, C.cyanBg],
-        ['L3 辅装饰层', '底纹 · 暗角雕花 · 分割线', '亮度压在底板 ±12%，绝不抢字', C.muted, C.card2],
-      ];
-      tiers.forEach(([t, ex, rule, col, bg], i) => {
-        const y = 18 + i * 68;
-        svg += `<rect x="14" y="${y}" width="530" height="56" rx="8" fill="${bg}" stroke="${col}" stroke-width="2"/>`;
-        svg += `<text x="30" y="${y + 24}" fill="${col}" font-size="14" font-weight="900">${t}</text>`;
-        svg += `<text x="150" y="${y + 24}" fill="${C.text}" font-size="13" font-weight="700">${ex}</text>`;
-        svg += `<text x="30" y="${y + 44}" fill="${C.muted}" font-size="11.5">${rule}</text>`;
-      });
+    /* ==================== FIG 17 ==================== */
+    fig17() {
+      let svg = `<svg viewBox="0 0 908 310">`;
+      // 16:9 Landscape
+      svg += `<rect x="10" y="28" width="268" height="150" rx="7" fill="${C.card}" stroke="${C.cyan}" stroke-width="2"/>`;
+      svg += `<rect x="22" y="40" width="244" height="126" fill="none" stroke="${C.cyan}" stroke-dasharray="4 3"/>`;
+      // 3-column workbench inside 16:9
+      svg += `<rect x="28" y="46" width="66" height="114" rx="4" fill="${C.purpleBg}" stroke="${C.purple}"/>`;
+      svg += `<text x="61" y="106" text-anchor="middle" fill="${C.purple}" font-size="10.5" font-weight="800">纸娃娃</text>`;
+      svg += `<rect x="100" y="46" width="90" height="114" rx="4" fill="${C.goldBg}" stroke="${C.gold}"/>`;
+      svg += `<text x="145" y="106" text-anchor="middle" fill="${C.gold}" font-size="10.5" font-weight="800">背包网格</text>`;
+      svg += `<rect x="196" y="46" width="64" height="114" rx="4" fill="${C.greenBg}" stroke="${C.green}"/>`;
+      svg += `<text x="228" y="106" text-anchor="middle" fill="${C.green}" font-size="10.5" font-weight="800">差值卡</text>`;
+      svg += `<text x="144" y="198" text-anchor="middle" fill="${C.text}" font-size="13" font-weight="900">16:9 标准横屏 (672×378)</text>`;
+      svg += `<text x="144" y="216" text-anchor="middle" fill="${C.muted}" font-size="11">三栏横排 · 4% 安全区内缩</text>`;
 
-      // Contrast swatch ladder on right
-      svg += `<rect x="564" y="18" width="330" height="192" rx="10" fill="${C.card}" stroke="${C.line}" stroke-width="2"/>`;
-      svg += `<text x="582" y="44" fill="${C.gold}" font-size="13.5" font-weight="900">WCAG 对比度实测对照</text>`;
-      const swatches = [
-        ['#f5f7ff', '#161b30', '14.8:1 · 主文优秀 ✓', C.green],
-        ['#9fb4d6', '#161b30', '7.1:1 · 次文合格 ✓', C.green],
-        ['#7a859e', '#3c404d', '2.3:1 · 灰底灰字 ✗ P0', C.red],
-      ];
-      swatches.forEach(([fg, bg, txt, badge], i) => {
-        const sy = 60 + i * 46;
-        svg += `<rect x="582" y="${sy}" width="294" height="36" rx="6" fill="${bg}" stroke="${badge}" stroke-width="1.8"/>`;
-        svg += `<text x="596" y="${sy + 23}" fill="${fg}" font-size="13" font-weight="800">${txt}</text>`;
-      });
+      // 21:9 Ultrawide
+      svg += `<rect x="298" y="42" width="356" height="136" rx="7" fill="${C.card}" stroke="${C.gold}" stroke-width="2"/>`;
+      svg += `<rect x="310" y="54" width="332" height="112" fill="none" stroke="${C.cyan}" stroke-dasharray="4 3"/>`;
+      // Ultrawide HUD pinned to outer corners, center workbench capped max-width
+      svg += `<rect x="316" y="60" width="46" height="18" rx="3" fill="${C.red}"/>`;
+      svg += `<rect x="590" y="60" width="46" height="18" rx="3" fill="${C.cyan}"/>`;
+      svg += `<rect x="372" y="62" width="208" height="96" rx="5" fill="${C.card2}" stroke="${C.gold}" stroke-width="1.6"/>`;
+      svg += `<text x="476" y="106" text-anchor="middle" fill="${C.gold}" font-size="11.5" font-weight="900">工作台限宽居中（防转头疲劳）</text>`;
+      svg += `<text x="476" y="126" text-anchor="middle" fill="${C.muted}" font-size="10">左右多余宽度留给大世界视野</text>`;
+      svg += `<text x="476" y="198" text-anchor="middle" fill="${C.text}" font-size="13" font-weight="900">21:9 超宽带鱼屏 (756×324)</text>`;
+      svg += `<text x="476" y="216" text-anchor="middle" fill="${C.muted}" font-size="11">HUD 外锚不拉胖 · 弹窗限宽居中</text>`;
+
+      // 9:16 Portrait
+      svg += `<rect x="684" y="12" width="124" height="214" rx="10" fill="${C.card}" stroke="${C.purple}" stroke-width="2"/>`;
+      svg += `<rect x="694" y="26" width="104" height="186" fill="none" stroke="${C.cyan}" stroke-dasharray="4 3"/>`;
+      svg += `<rect x="700" y="34" width="92" height="52" rx="4" fill="${C.purpleBg}" stroke="${C.purple}"/>`;
+      svg += `<text x="746" y="64" text-anchor="middle" fill="${C.purple}" font-size="10.5" font-weight="800">上 · 纸娃娃</text>`;
+      svg += `<rect x="700" y="92" width="92" height="56" rx="4" fill="${C.goldBg}" stroke="${C.gold}"/>`;
+      svg += `<text x="746" y="124" text-anchor="middle" fill="${C.gold}" font-size="10.5" font-weight="800">中 · 背包格</text>`;
+      svg += `<rect x="700" y="154" width="92" height="50" rx="4" fill="${C.greenBg}" stroke="${C.green}"/>`;
+      svg += `<text x="746" y="183" text-anchor="middle" fill="${C.green}" font-size="10.5" font-weight="800">下 · 差值卡</text>`;
+      svg += `<text x="822" y="92" fill="${C.purple}" font-size="12" font-weight="900">9:16 竖屏</text>`;
+      svg += `<text x="822" y="112" fill="${C.muted}" font-size="10.5">324×576</text>`;
+      svg += `<text x="822" y="132" fill="${C.muted}" font-size="10.5">自动三段堆叠</text>`;
+      svg += `<text x="822" y="152" fill="${C.muted}" font-size="10.5">刘海内缩 4–8%</text>`;
+
+      // Bottom invariants box
+      svg += `<rect x="10" y="240" width="888" height="60" rx="9" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="1.8"/>`;
+      svg += `<text x="26" y="264" fill="${C.gold}" font-size="12.5" font-weight="900">跨屏数学不变量（在 0% / 4% / 8% 安全边距下 100% 机检通过）：</text>`;
+      svg += `<text x="26" y="286" fill="${C.text}" font-size="11.5">① 任意两顶层面板交集面积 === 0　② 全部关键控件严格位于 safeRect 内（零越界）　③ 字号 PC ≥18px / TV ≥26px + 本地化 30% 伸长余量</text>`;
+
       svg += `</svg>`;
-      return header('图 9 · 信息三层降噪与 WCAG 对比度硬线', '先定主/次/辅视觉权重，再用色盲友好「形状 + 颜色」双编码与 ≥ 4.5:1 对比度兜底') + svg;
+      return header('图 17 · 16:9 / 21:9 / 9:16 响应式重排与安全区几何模型', '废弃写死坐标：横屏三栏、超宽限宽居中、竖屏三段堆叠，全纵横比严格保持零重叠与安全区内缩') + svg;
     },
 
-    fig10() {
-      let svg = `<svg viewBox="0 0 908 245">`;
-      const boxes = [
-        { x: 14, y: 36, w: 264, h: 150, lbl: '16:9 标准横屏', sub: '四角外推 + 居中背包' },
-        { x: 302, y: 54, w: 350, h: 132, lbl: '21:9 超宽带鱼屏', sub: 'HUD 外锚不拉宽 · 视野更阔' },
-        { x: 682, y: 18, w: 120, h: 204, lbl: '9:16 竖屏', sub: '上下堆叠 + 刘海内缩' },
+    /* ==================== FIG 18 ==================== */
+    fig18() {
+      const cx = 228, cy = 160, rMax = 104;
+      const labels = [
+        'U1 布局遮挡', 'U2 层级对比', 'U3 像素九宫', 'U4 纸娃娃差值', 'U5 焦点记忆',
+        'U6 弹簧级联', 'U7 顿帧解耦', 'U8 结算跳过', 'U9 多屏安全', 'U10 无障碍'
       ];
-      boxes.forEach((b) => {
-        svg += `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="6" fill="${C.card}" stroke="${C.line}" stroke-width="2"/>`;
-        const m = 12;
-        svg += `<rect x="${b.x + m}" y="${b.y + m}" width="${b.w - 2 * m}" height="${b.h - 2 * m}" fill="none" stroke="${C.cyan}" stroke-width="1.5" stroke-dasharray="5 3"/>`;
-        // HUD anchors
-        svg += `<rect x="${b.x + m + 4}" y="${b.y + m + 4}" width="${b.w < 150 ? b.w - 2 * m - 8 : 92}" height="24" rx="3" fill="${C.red}" opacity="0.8"/>`;
-        svg += `<rect x="${b.x + b.w - m - (b.w < 150 ? b.w - 2 * m - 4 : 78)}" y="${b.w < 150 ? b.y + b.h - m - 26 : b.y + m + 4}" width="${b.w < 150 ? b.w - 2 * m - 8 : 74}" height="22" rx="3" fill="${C.gold}" opacity="0.85"/>`;
-        svg += `<text x="${b.x + b.w / 2}" y="${b.y + b.h + 18}" text-anchor="middle" fill="${C.text}" font-size="12.5" font-weight="800">${b.lbl}</text>`;
-      });
-      svg += `<text x="820" y="96" fill="${C.cyan}" font-size="11.5" font-weight="800">青色虚线</text>`;
-      svg += `<text x="820" y="114" fill="${C.muted}" font-size="11">安全区 ≥4%</text>`;
-      svg += `<text x="820" y="142" fill="${C.red}" font-size="11.5" font-weight="800">红色块</text>`;
-      svg += `<text x="820" y="160" fill="${C.muted}" font-size="11">左上血条锚</text>`;
-      svg += `<text x="820" y="188" fill="${C.gold}" font-size="11.5" font-weight="800">金色块</text>`;
-      svg += `<text x="820" y="206" fill="${C.muted}" font-size="11">操作栏锚</text>`;
-      svg += `</svg>`;
-      return header('图 10 · 多分辨率锚点外推与安全区内缩几何模型', '废弃硬编码 (x, y) 绝对坐标：关键 HUD 永远贴安全区内边缘，背景装饰允许出血') + svg;
-    },
-
-    fig11() {
-      let svg = `<svg viewBox="0 0 908 245">`;
-      // Gameplay left
-      svg += `<rect x="14" y="64" width="206" height="114" rx="9" fill="${C.card}" stroke="${C.cyan}" stroke-width="2"/>`;
-      svg += `<text x="117" y="94" text-anchor="middle" fill="${C.cyan}" font-size="14" font-weight="900">战斗 / 业务层</text>`;
-      svg += `<text x="117" y="118" text-anchor="middle" fill="${C.text}" font-size="11.5">FeedbackDirector.hit()</text>`;
-      svg += `<text x="117" y="138" text-anchor="middle" fill="${C.muted}" font-size="11">只发语义事件</text>`;
-      svg += `<text x="117" y="156" text-anchor="middle" fill="${C.muted}" font-size="11">零 UI 节点硬引用</text>`;
-
-      // Arrow
-      svg += `<line x1="220" y1="121" x2="296" y2="121" stroke="${C.gold}" stroke-width="3"/>`;
-      svg += `<polygon points="292,115 304,121 292,127" fill="${C.gold}"/>`;
-      svg += `<text x="260" y="108" text-anchor="middle" fill="${C.gold}" font-size="11" font-weight="800">事件信号</text>`;
-
-      // UIDirector center
-      svg += `<rect x="306" y="24" width="248" height="194" rx="10" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="2.5"/>`;
-      svg += `<text x="430" y="54" text-anchor="middle" fill="${C.text}" font-size="15.5" font-weight="900">UIDirector 单一入口</text>`;
-      ['UIThemeTokens 主题与九宫', 'ScreenStack 界面栈与焦点锁', 'RealTimeSpring (unscaledDt)', 'WCAG 闪光预算 ≤ 3/s', 'Reduce Motion 无障碍总阀'].forEach((item, i) => {
-        svg += `<rect x="322" y="${68 + i * 28}" width="216" height="22" rx="4" fill="${C.card}"/>`;
-        svg += `<text x="430" y="${83 + i * 28}" text-anchor="middle" fill="${C.text}" font-size="11" font-weight="700">${item}</text>`;
-      });
-
-      // Output channels right
-      const outs = [
-        ['残影血条 + 局部微震', C.red, 30],
-        ['丝滑追赶游标 + 浮窗', C.gold, 78],
-        ['错峰级联背包 + 丝带', C.cyan, 126],
-        ['滚字计数 + 池化飘字', C.green, 174],
-      ];
-      outs.forEach(([txt, col, y]) => {
-        svg += `<line x1="554" y1="121" x2="626" y2="${y + 18}" stroke="${col}" stroke-width="2"/>`;
-        svg += `<rect x="628" y="${y}" width="264" height="36" rx="7" fill="${C.card}" stroke="${col}" stroke-width="2"/>`;
-        svg += `<text x="760" y="${y + 22}" text-anchor="middle" fill="${C.text}" font-size="12.5" font-weight="800">${txt}</text>`;
-      });
-      svg += `</svg>`;
-      return header('图 11 · UIDirector × FeedbackDirector 单一入口事件架构', '拒绝 _process 每帧轮询血量与散落 Tween：战斗层只发事件，UIDirector 统筹全部视觉与无障碍预算') + svg;
-    },
-
-    fig12() {
-      const cx = 230, cy = 148, rMax = 104;
-      const labels = ['U1 层级对比', 'U2 像素九宫', 'U3 多屏安全', 'U4 飘逸弹簧', 'U5 打击联动', 'U6 首帧响应', 'U7 焦点导航', 'U8 无障碍'];
-      const before = [2.0, 1.5, 1.5, 1.0, 1.0, 2.5, 1.5, 1.5];
-      const after = [4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5];
+      const before = [1.8, 1.8, 1.5, 1.2, 1.4, 1.0, 1.0, 1.5, 1.6, 1.5];
+      const after  = [4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5];
       const pt = (i, val) => {
-        const a = -Math.PI / 2 + (i * Math.PI * 2) / 8;
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / 10;
         const r = (val / 5) * rMax;
         return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
       };
-      let svg = `<svg viewBox="0 0 908 295">`;
+
+      let svg = `<svg viewBox="0 0 908 320">`;
       [1, 2, 3, 4, 5].forEach((lv) => {
         const poly = labels.map((_, i) => pt(i, lv).map((n) => n.toFixed(1)).join(',')).join(' ');
         svg += `<polygon points="${poly}" fill="none" stroke="${C.grid}" stroke-width="${lv === 5 ? 1.8 : 1}"/>`;
       });
       labels.forEach((lbl, i) => {
         const [x2, y2] = pt(i, 5);
-        const [lx, ly] = pt(i, 6.2);
+        const [lx, ly] = pt(i, 6.25);
         svg += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${C.grid}" stroke-width="1"/>`;
-        svg += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" fill="${C.text}" font-size="11.5" font-weight="800">${lbl}</text>`;
+        svg += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" fill="${C.text}" font-size="11" font-weight="800">${lbl}</text>`;
       });
       const pBefore = before.map((v, i) => pt(i, v).map((n) => n.toFixed(1)).join(',')).join(' ');
       const pAfter = after.map((v, i) => pt(i, v).map((n) => n.toFixed(1)).join(',')).join(' ');
       svg += `<polygon points="${pAfter}" fill="${C.green}" fill-opacity="0.22" stroke="${C.green}" stroke-width="2.5"/>`;
       svg += `<polygon points="${pBefore}" fill="${C.red}" fill-opacity="0.24" stroke="${C.red}" stroke-width="2.5"/>`;
 
-      // Right rubric & redline card
-      svg += `<rect x="466" y="22" width="428" height="252" rx="10" fill="${C.card}" stroke="${C.line}" stroke-width="2"/>`;
-      svg += `<text x="486" y="50" fill="${C.gold}" font-size="14.5" font-weight="900">U1–U8 客观取证与五条红线</text>`;
-      const notes = [
-        [C.green, '改后（AI 代评封顶 4.5）', '5 分留给真人实机试玩确认'],
-        [C.red, '改前基线（典型白盒）', '裁切、灰底灰字、硬跳变'],
-        [C.cyan, 'ui_probe.py 自动取证', '多分辨率标注图 + 60fps 逐帧拼图'],
-        [C.gold, '一票否决 P0 红线', '越界裁切 / 对比 <3:1 / 顿帧冻 UI / 闪光 >3次/秒 / 焦点死路'],
+      // Right rubric & 6 redlines
+      svg += `<rect x="460" y="12" width="438" height="296" rx="10" fill="${C.card}" stroke="${C.line}" stroke-width="2"/>`;
+      svg += `<text x="478" y="38" fill="${C.gold}" font-size="14.5" font-weight="900">U1–U10 客观取证流水线与六条红线</text>`;
+
+      const items = [
+        [C.green, '改后达标（AI 代评硬封顶 4.5）', '5.0 分必须留给真人实机试玩书面确认'],
+        [C.red, '改前白盒基线（典型问题）', '屏霸 >28%、灰底灰字、无纸娃娃、硬跳变'],
+        [C.cyan, 'ui_probe.py 全自动取证', '查三屏越界/重叠、探索遮挡%、焦点孤岛、60fps 帧拼图'],
       ];
-      notes.forEach(([col, h1, h2], i) => {
-        const ny = 78 + i * 48;
-        svg += `<rect x="486" y="${ny - 10}" width="10" height="28" rx="3" fill="${col}"/>`;
-        svg += `<text x="506" y="${ny + 2}" fill="${C.text}" font-size="12.5" font-weight="800">${h1}</text>`;
-        svg += `<text x="506" y="${ny + 19}" fill="${C.muted}" font-size="11">${h2}</text>`;
+      items.forEach(([col, h1, h2], i) => {
+        const ny = 60 + i * 44;
+        svg += `<rect x="478" y="${ny - 10}" width="9" height="28" rx="3" fill="${col}"/>`;
+        svg += `<text x="496" y="${ny + 2}" fill="${C.text}" font-size="12" font-weight="800">${h1}</text>`;
+        svg += `<text x="496" y="${ny + 18}" fill="${C.muted}" font-size="10.5">${h2}</text>`;
       });
+
+      svg += `<rect x="478" y="190" width="402" height="104" rx="7" fill="${C.redBg}" stroke="${C.red}" stroke-width="1.6"/>`;
+      svg += `<text x="492" y="212" fill="${C.red}" font-size="12.5" font-weight="900">六条 P0/P1 一票否决红线（命中即打回）</text>`;
+      const reds = [
+        '1. 任一纵横比下关键控件越界或重叠　　2. 探索常驻遮挡 > 12%',
+        '3. 正文/数值对比度 < 4.5:1 (<3:1 P0)　4. 战斗顿帧冻死 UI 动效',
+        '5. 手柄焦点死路或结算无一键跳过　　　6. 闪光 > 3次/秒 无减闪开关',
+      ];
+      reds.forEach((r, i) => {
+        svg += `<text x="492" y="${235 + i * 21}" fill="${C.text}" font-size="10.8" font-weight="700">${r}</text>`;
+      });
+
       svg += `</svg>`;
-      return header('图 12 · U1–U8 评测雷达与改前/改后客观对比', '先跑 ui_probe.py 拿帧号与像素证据再打分；AI 代评封顶 4.5，避免盲目满分') + svg;
+      return header('图 18 · U1–U10 十维客观评测雷达与六条一票否决红线', '把布局遮挡、纸娃娃差值、焦点记忆、分拍跳过与像素动效全部纳入 ui_probe.py 客观取证，杜绝拍脑袋打分') + svg;
     },
   };
 

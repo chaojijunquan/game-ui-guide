@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  游戏精美像素动态 UI 指南三联 Agent Skills 一键安装脚本（Windows PowerShell）。
+  游戏精美像素动态 UI 指南 v2.0 四联 Agent Skills 一键安装脚本（Windows PowerShell）。
   支持本地仓库运行，也支持无需 git clone / 无需 Node 的远程一行命令：
     irm https://raw.githubusercontent.com/chaojijunquan/game-ui-guide/main/scripts/install_skills.ps1 | iex
   注意：本文件必须保持 UTF-8 无 BOM + LF 编码，否则 irm | iex 会解析失败！
@@ -19,7 +19,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$SkillNames = @('game-ui-brief', 'game-ui-add', 'game-ui-eval')
+$SkillNames = @('game-ui-brief', 'game-ui-layout', 'game-ui-add', 'game-ui-eval')
 
 $LocalSrc = $null
 if ($PSScriptRoot) {
@@ -64,7 +64,7 @@ try {
     Write-Host "[OK] Installed $($SkillNames.Count) skill(s) -> $target" -ForegroundColor Green
   }
 
-  Write-Host "`nDone! Restart your CLI / IDE session to load game-ui-brief / game-ui-add / game-ui-eval." -ForegroundColor Cyan
+  Write-Host "`nDone! Restart your CLI / IDE session to load game-ui-brief / game-ui-layout / game-ui-add / game-ui-eval." -ForegroundColor Cyan
 }
 finally {
   if ($TmpDir -and (Test-Path $TmpDir)) {

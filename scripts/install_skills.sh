@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# 游戏精美像素动态 UI 指南三联 Agent Skills 一键安装脚本（macOS / Linux）
+# 游戏精美像素动态 UI 指南 v2.0 四联 Agent Skills 一键安装脚本（macOS / Linux）
 # 支持两种用法：
 #   1) 远程一行安装（无需 git clone、无需 Node）：
 #      curl -fsSL https://raw.githubusercontent.com/chaojijunquan/game-ui-guide/main/scripts/install_skills.sh | bash
@@ -11,7 +11,7 @@ set -euo pipefail
 
 REPO="${SKILL_REPO:-chaojijunquan/game-ui-guide}"
 REF="${SKILL_REF:-main}"
-SKILLS=(game-ui-brief game-ui-add game-ui-eval)
+SKILLS=(game-ui-brief game-ui-layout game-ui-add game-ui-eval)
 
 TARGETS=(
   "${HOME}/.claude/skills"
@@ -68,4 +68,4 @@ for target in "${TARGETS[@]}"; do
 done
 
 echo ""
-echo "Done! Restart your CLI / IDE session to load game-ui-brief / game-ui-add / game-ui-eval."
+echo "Done! Restart your CLI / IDE session to load game-ui-brief / game-ui-layout / game-ui-add / game-ui-eval."
