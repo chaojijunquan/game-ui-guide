@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>Pixel UI Guide · GIF 场景录制舞台</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0c0e1a; color: #f4f6ff; font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+  #stage { display: inline-block; background: #0c0e1a; padding: 10px; }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .row { display: flex; gap: 10px; align-items: flex-start; }
+  .box { display: flex; flex-direction: column; gap: 4px; }
+  .box canvas { display: block; image-rendering: pixelated; border-radius: 5px; box-shadow: 0 0 0 2px #2c3558; }
+  .tag {
+    align-self: flex-start; font-size: 11.5px; font-weight: 900;
+    padding: 2px 9px; border-radius: 4px; background: #161a2e; border: 1.5px solid currentColor;
+  }
+  .tag.off { color: #ff6b7a; }
+  .tag.on { color: #7ef29d; }
+  .tag.info { color: #5ce1e6; }
+  .cap { font-size: 12px; font-weight: 800; color: #f3c969; margin: 0 0 6px 2px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../demo/engine/pixelui.js"></script>
+<script>
+(() => {
+  const { PixelUIScene } = window.PixelUILib;
+  const params = new URLSearchParams(location.search);
+  const name = params.get('scene') || 'hero';
+  const stage = document.getElementById('stage');
+
+  function makeLane(w, h, label, cls) {
+    const box = document.createElement('div');
+    box.className = 'box';
+    if (label) {
+      const tag = document.createElement('div');
+      tag.className = `tag ${cls || 'info'}`;
+      tag.textContent = label;
+      box.appendChild(tag);
+    }
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    box.appendChild(cv);
+    return { box, cv, ctx: cv.getContext('2d') };
+  }
+
+  let frame = 0;
+  let totalFrames = 150;
+  const fps = 30; // step twice per captured frame for crisp 60Hz sim at smooth 30fps GIF
+  let tickFn = () => {};
+
+  if (name === 'hero') {
+    totalFrames = 144;
+    const lane = makeLane(640, 360, '星辉秘典 · 飘逸弹簧 × 打击感联动', 'on');
+    stage.appendChild(lane.box);
+    const s = new PixelUIScene({ deadMode: false, aspect: '16:9', theme: 'astral', bagOpen: false });
+    s.hp = 92; s.hpGhost = 92; s.hpHealPreview = 92;
+    const events = {
+      10: () => s.triggerHit(34, true),
+      38: () => s.toggleBag(true),
+      58: () => s.moveFocus(1),
+      72: () => s.moveFocus(1),
+      86: () => s.moveFocus(3),
+      96: () => s.triggerLoot(350, '获得传说圣物 · 星陨古剑', '+350 星币 · 暴击 +14%'),
+      126: () => s.triggerHeal(32),
+    };
+    tickFn = () => {
+      if (events[frame]) events[frame]();
+      s.step(1 / 60); s.step(1 / 60);
+      s.render(lane.ctx);
+    };
+  } else if (name === 'compare') {
+    totalFrames = 120;
+    const wrap = document.createElement('div');
+    wrap.className = 'stack';
+    const lOff = makeLane(640, 260, 'OFF · 死板白盒（无弹簧 / 无残影 / 震屏晃 HUD）', 'off');
+    const lOn = makeLane(640, 260, 'ON · 精致九宫像素 + 飘逸弹簧 + 残影解耦', 'on');
+    wrap.appendChild(lOff.box);
+    wrap.appendChild(lOn.box);
+    stage.appendChild(wrap);
+    const sOff = new PixelUIScene({ deadMode: true, aspect: '16:9', theme: 'astral', bagOpen: false });
+    const sOn = new PixelUIScene({ deadMode: false, aspect: '16:9', theme: 'astral', bagOpen: false });
+    sOff.getCanvasSize = () => ({ w: 640, h: 260 });
+    sOn.getCanvasSize = () => ({ w: 640, h: 260 });
+    const events = {
+      10: () => { sOff.triggerHit(32, true); sOn.triggerHit(32, true); },
+      40: () => { sOff.toggleBag(true); sOn.toggleBag(true); },
+      62: () => { sOff.moveFocus(1); sOn.moveFocus(1); },
+      78: () => { sOff.moveFocus(2); sOn.moveFocus(2); },
+      92: () => { sOff.triggerLoot(280); sOn.triggerLoot(280); },
+    };
+    tickFn = () => {
+      if (events[frame]) events[frame]();
+      sOff.step(1 / 60); sOff.step(1 / 60);
+      sOn.step(1 / 60); sOn.step(1 / 60);
+      sOff.render(lOff.ctx);
+      sOn.render(lOn.ctx);
+    };
+  } else if (name === 'spring') {
+    totalFrames = 108;
+    const wrap = document.createElement('div');
+    wrap.className = 'stack';
+    const lA = makeLane(640, 250, '无弹簧 · 1 帧硬切弹出（呆板机械）', 'off');
+    const lB = makeLane(640, 250, '二阶弹簧 ω=26 ζ=0.58 + 22ms 对角错峰级联', 'on');
+    wrap.appendChild(lA.box);
+    wrap.appendChild(lB.box);
+    stage.appendChild(wrap);
+    const sA = new PixelUIScene({ deadMode: false, theme: 'astral', bagOpen: false, config: { spring: false, cascade: false, shimmerFloat: false } });
+    const sB = new PixelUIScene({ deadMode: false, theme: 'astral', bagOpen: false, config: { spring: true, cascade: true, omega: 26, zeta: 0.58, staggerMs: 22 } });
+    sA.getCanvasSize = () => ({ w: 640, h: 250 });
+    sB.getCanvasSize = () => ({ w: 640, h: 250 });
+    const events = {
+      10: () => { sA.toggleBag(true); sB.toggleBag(true); },
+      46: () => { sA.triggerLoot(240, '星辉共鸣 · 丝带舒展', '欠阻尼 ζ=0.58 轻盈展开'); sB.triggerLoot(240, '星辉共鸣 · 丝带舒展', '欠阻尼 ζ=0.58 轻盈展开'); },
+      86: () => { sA.toggleBag(false); sB.toggleBag(false); },
+    };
+    tickFn = () => {
+      if (events[frame]) events[frame]();
+      sA.step(1 / 60); sA.step(1 / 60);
+      sB.step(1 / 60); sB.step(1 / 60);
+      sA.render(lA.ctx); sB.render(lB.ctx);
+    };
+  } else if (name === 'ghost') {
+    totalFrames = 108;
+    const wrap = document.createElement('div');
+    wrap.className = 'stack';
+    const lA = makeLane(640, 210, '无残影 · 瞬切掉血且全屏乱晃', 'off');
+    const lB = makeLane(640, 210, '顿帧 6f 解耦 · 2f 闪白 + 局部微震 + 180ms 残影追赶', 'on');
+    wrap.appendChild(lA.box);
+    wrap.appendChild(lB.box);
+    stage.appendChild(wrap);
+    const sA = new PixelUIScene({ deadMode: true, theme: 'obsidian', bagOpen: false });
+    const sB = new PixelUIScene({ deadMode: false, theme: 'obsidian', bagOpen: false, config: { ghostHoldMs: 180 } });
+    sA.getCanvasSize = () => ({ w: 640, h: 210 });
+    sB.getCanvasSize = () => ({ w: 640, h: 210 });
+    const events = {
+      10: () => { sA.triggerHit(30, true); sB.triggerHit(30, true); },
+      44: () => { sA.triggerHit(26, true); sB.triggerHit(26, true); },
+      78: () => { sA.triggerHeal(42); sB.triggerHeal(42); },
+    };
+    tickFn = () => {
+      if (events[frame]) events[frame]();
+      sA.step(1 / 60); sA.step(1 / 60);
+      sB.step(1 / 60); sB.step(1 / 60);
+      sA.render(lA.ctx); sB.render(lB.ctx);
+    };
+  } else if (name === 'cursor') {
+    totalFrames = 108;
+    const wrap = document.createElement('div');
+    wrap.className = 'stack';
+    const lA = makeLane(640, 240, '瞬移跳格 · 无惯性无呼吸', 'off');
+    const lB = makeLane(640, 240, '丝滑追赶游标 ω=34 ζ=0.72 + 源点弹跳详情卡', 'on');
+    wrap.appendChild(lA.box);
+    wrap.appendChild(lB.box);
+    stage.appendChild(wrap);
+    const sA = new PixelUIScene({ deadMode: false, theme: 'astral', bagOpen: true, config: { glideCursor: false, spring: false, shimmerFloat: false } });
+    const sB = new PixelUIScene({ deadMode: false, theme: 'astral', bagOpen: true, config: { glideCursor: true, spring: true } });
+    sA.getCanvasSize = () => ({ w: 640, h: 240 });
+    sB.getCanvasSize = () => ({ w: 640, h: 240 });
+    const events = {
+      12: () => { sA.moveFocus(1); sB.moveFocus(1); },
+      28: () => { sA.moveFocus(2); sB.moveFocus(2); },
+      46: () => { sA.moveFocus(4); sB.moveFocus(4); },
+      64: () => { sA.moveFocus(-2); sB.moveFocus(-2); },
+      82: () => { sA.moveFocus(-1); sB.moveFocus(-1); },
+    };
+    tickFn = () => {
+      if (events[frame]) events[frame]();
+      sA.step(1 / 60); sA.step(1 / 60);
+      sB.step(1 / 60); sB.step(1 / 60);
+      sA.render(lA.ctx); sB.render(lB.ctx);
+    };
+  } else if (name === 'responsive') {
+    totalFrames = 96;
+    const cap = document.createElement('div');
+    cap.className = 'cap';
+    cap.textContent = '同一套锚点与安全区引擎：16:9 桌面 / 21:9 超宽带鱼屏 / 9:16 手机竖屏（青色虚线=安全区 · 金线=九宫格锁角）';
+    stage.appendChild(cap);
+    const row = document.createElement('div');
+    row.className = 'row';
+    const leftCol = document.createElement('div');
+    leftCol.className = 'stack';
+    const l16 = makeLane(480, 270, '16:9 标准横屏', 'on');
+    const l21 = makeLane(480, 206, '21:9 超宽带鱼屏', 'info');
+    const l9 = makeLane(240, 484, '9:16 手机竖屏', 'on');
+    leftCol.appendChild(l16.box);
+    leftCol.appendChild(l21.box);
+    row.appendChild(leftCol);
+    row.appendChild(l9.box);
+    stage.appendChild(row);
+
+    const s16 = new PixelUIScene({ aspect: '16:9', theme: 'astral', bagOpen: true, config: { showGuides: true } });
+    const s21 = new PixelUIScene({ aspect: '21:9', theme: 'atelier', bagOpen: true, config: { showGuides: true } });
+    const s9 = new PixelUIScene({ aspect: '9:16', theme: 'obsidian', bagOpen: true, config: { showGuides: true } });
+    const off16 = document.createElement('canvas'); off16.width = 640; off16.height = 360;
+    const off21 = document.createElement('canvas'); off21.width = 756; off21.height = 324;
+    const off9 = document.createElement('canvas'); off9.width = 324; off9.height = 576;
+    const events = {
+      14: () => { s16.triggerHit(26, true); s21.triggerHit(26, true); s9.triggerHit(26, true); },
+      44: () => { s16.moveFocus(1); s21.moveFocus(2); s9.moveFocus(1); },
+      66: () => { s16.triggerLoot(200); s21.triggerLoot(200); s9.triggerLoot(200); },
+    };
+    tickFn = () => {
+      if (events[frame]) events[frame]();
+      for (const s of [s16, s21, s9]) { s.step(1 / 60); s.step(1 / 60); }
+      s16.render(off16.getContext('2d'));
+      s21.render(off21.getContext('2d'));
+      s9.render(off9.getContext('2d'));
+      l16.ctx.imageSmoothingEnabled = false; l16.ctx.drawImage(off16, 0, 0, 480, 270);
+      l21.ctx.imageSmoothingEnabled = false; l21.ctx.drawImage(off21, 0, 0, 480, 206);
+      l9.ctx.imageSmoothingEnabled = false; l9.ctx.drawImage(off9, 0, 0, 240, 484);
+    };
+  }
+
+  window.SCENE = {
+    ready: true,
+    frames: totalFrames,
+    fps,
+    step() {
+      tickFn();
+      frame += 1;
+    },
+  };
+
+  if (!params.get('record')) {
+    // Live browser preview mode
+    let idx = 0;
+    setInterval(() => {
+      if (idx < totalFrames) { window.SCENE.step(); idx += 1; }
+    }, 1000 / fps);
+  }
+})();
+</script>
+</body>
+</html>

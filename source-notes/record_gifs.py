@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""
+Record deterministic pixel-UI scenes (source-notes/scenes.html) into sharp pixel GIFs,
+and capture images/lab-screenshot.png from demo/pixel-ui-lab.html.
+
+Usage:
+    python source-notes/record_gifs.py              # all 6 GIFs + lab screenshot
+    python source-notes/record_gifs.py hero ghost   # selected scene(s)
+"""
+from __future__ import annotations
+
+import glob
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+SCENES_HTML = ROOT / "source-notes" / "scenes.html"
+LAB_HTML = ROOT / "demo" / "pixel-ui-lab.html"
+OUT = ROOT / "images"
+
+TARGETS = {
+    "hero": "gif00-hero-showcase.gif",
+    "compare": "gif01-dead-vs-alive-ui.gif",
+    "spring": "gif02-spring-and-cascade.gif",
+    "ghost": "gif03-ghost-bar-hitfeel.gif",
+    "cursor": "gif04-glide-focus-cursor.gif",
+    "responsive": "gif05-responsive-safe-area.gif",
+}
+
+
+def find_ffmpeg() -> str:
+    exe = shutil.which("ffmpeg")
+    if exe:
+        return exe
+    try:
+        import imageio_ffmpeg  # type: ignore
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception as exc:
+        raise SystemExit("ffmpeg not found: install ffmpeg or `pip install imageio-ffmpeg`") from exc
+
+
+def find_chromium() -> str | None:
+    """Locate an installed Chromium / Chrome / Edge binary for Playwright."""
+    local_app = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".cache"))
+    hits: list[str] = []
+    hits += sorted(glob.glob(str(local_app / "ms-playwright" / "chromium-*" / "chrome-win*" / "chrome.exe")))
+    hits += sorted(glob.glob(str(Path.home() / ".cache" / "ms-playwright" / "chromium-*" / "chrome-linux*" / "chrome")))
+    if hits:
+        return hits[-1]
+    for candidate in (
+        Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Google" / "Chrome" / "Application" / "chrome.exe",
+        Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Microsoft" / "Edge" / "Application" / "msedge.exe",
+    ):
+        if candidate.exists():
+            return str(candidate)
+    return None
+
+
+def launch_browser(p):
+    try:
+        return p.chromium.launch()
+    except Exception:
+        exe = find_chromium()
+        if not exe:
+            raise
+        return p.chromium.launch(executable_path=exe)
+
+
+def encode_gif(ffmpeg: str, frames_dir: Path, fps: int, out: Path) -> None:
+    graph = "split[a][b];[a]palettegen=max_colors=128:stats_mode=full:reserve_transparent=0[p];[b][p]paletteuse=dither=none"
+    cmd = [
+        ffmpeg, "-y", "-loglevel", "error",
+        "-framerate", str(fps),
+        "-i", str(frames_dir / "f%04d.png"),
+        "-filter_complex", graph,
+        "-loop", "0",
+        str(out),
+    ]
+    subprocess.run(cmd, check=True)
+
+
+def capture_lab_screenshot(browser) -> None:
+    page = browser.new_page(viewport={"width": 1280, "height": 980}, device_scale_factor=1)
+    page.goto(LAB_HTML.as_uri())
+    page.wait_for_function("window.PIXEL_UI_LAB && window.PIXEL_UI_LAB.sceneOn")
+    page.evaluate("""() => {
+      const lab = window.PIXEL_UI_LAB;
+      lab.sceneOff.triggerHit(30, true);
+      lab.sceneOn.triggerHit(30, true);
+      lab.sceneOn.triggerLoot(350);
+      for (let i = 0; i < 14; i++) { lab.sceneOff.step(1/60); lab.sceneOn.step(1/60); }
+    }""")
+    page.wait_for_timeout(120)
+    out = OUT / "lab-screenshot.png"
+    page.screenshot(path=str(out), full_page=True)
+    print(f"  [OK] {out.name}: {out.stat().st_size / 1024:.0f} KB")
+    page.close()
+
+
+def record(names: list[str], with_lab: bool = True) -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    ffmpeg = find_ffmpeg()
+    with sync_playwright() as p:
+        browser = launch_browser(p)
+        page = browser.new_page(viewport={"width": 1200, "height": 900}, device_scale_factor=1)
+        for name in names:
+            page.goto(SCENES_HTML.as_uri() + f"?scene={name}&record=1")
+            page.wait_for_function("window.SCENE && window.SCENE.ready")
+            frames = int(page.evaluate("SCENE.frames"))
+            fps = int(page.evaluate("SCENE.fps"))
+            stage = page.locator("#stage")
+            with tempfile.TemporaryDirectory() as tmp:
+                tmpd = Path(tmp)
+                for i in range(frames):
+                    page.evaluate("SCENE.step()")
+                    stage.screenshot(path=str(tmpd / f"f{i:04d}.png"))
+                out = OUT / TARGETS[name]
+                encode_gif(ffmpeg, tmpd, fps, out)
+                if os.environ.get("KEEP_FRAMES"):
+                    keep = ROOT / "source-notes" / "_frames" / name
+                    keep.mkdir(parents=True, exist_ok=True)
+                    for f in tmpd.glob("*.png"):
+                        shutil.copy(f, keep / f.name)
+            print(f"  [OK] {out.name}: {frames} frames @ {fps}fps, {out.stat().st_size / 1024:.0f} KB")
+        page.close()
+        if with_lab:
+            capture_lab_screenshot(browser)
+        browser.close()
+
+
+if __name__ == "__main__":
+    selected = sys.argv[1:] or list(TARGETS)
+    unknown = [n for n in selected if n not in TARGETS]
+    if unknown:
+        raise SystemExit(f"unknown scene(s): {unknown}; choose from {list(TARGETS)}")
+    record(selected, with_lab=(len(sys.argv) <= 1))

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>像素动态 UI 实验室 · Pixel UI Lab</title>
+<style>
+  :root {
+    --bg: #0c0e1a; --panel: #161a2e; --panel2: #1f2540; --line: #323c63;
+    --text: #f4f6ff; --muted: #98aecf; --gold: #f3c969; --cyan: #5ce1e6;
+    --red: #ff6b7a; --green: #7ef29d; --purple: #b794ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+    font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    flex-wrap: wrap; padding: 14px 24px; border-bottom: 2px solid var(--line);
+    background: linear-gradient(180deg, #13172b 0%, #0e1120 100%);
+  }
+  .brand { display: flex; flex-direction: column; gap: 6px; }
+  h1 { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: 0.4px; }
+  h1 small { font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 8px; }
+  .repo {
+    display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+    font-size: 13px; font-weight: 700; color: var(--text); text-decoration: none;
+    background: var(--panel); border: 2px solid var(--line); border-radius: 6px; padding: 4px 10px;
+  }
+  .repo:hover { border-color: var(--gold); }
+  .repo svg { width: 15px; height: 15px; fill: currentColor; }
+  .repo b { color: var(--gold); }
+  .repo span { color: var(--muted); font-weight: 500; }
+  .keys { display: flex; gap: 8px; font-size: 12.5px; color: var(--muted); align-items: center; flex-wrap: wrap; }
+  .key {
+    padding: 3px 8px; border-radius: 4px; background: var(--panel); border: 2px solid var(--line);
+    color: var(--text); font-weight: 800; min-width: 26px; text-align: center; transition: background 0.06s;
+  }
+  .key.lit { background: var(--gold); color: var(--bg); border-color: transparent; }
+
+  main {
+    display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px;
+    padding: 18px 24px 32px; max-width: 1280px; margin: 0 auto;
+  }
+  @media (max-width: 1020px) { main { grid-template-columns: 1fr; } }
+
+  .stage { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; width: 100%; }
+  .seg { display: inline-flex; background: var(--panel); border: 2px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button {
+    font: inherit; font-size: 12.5px; font-weight: 700; color: var(--muted);
+    background: transparent; border: 0; padding: 6px 11px; cursor: pointer;
+  }
+  .seg button.active { background: var(--gold); color: var(--bg); }
+  .lane { position: relative; max-width: 100%; display: flex; flex-direction: column; gap: 5px; }
+  .lane canvas {
+    display: block; image-rendering: pixelated; border-radius: 6px;
+    box-shadow: 0 0 0 2px var(--line); max-width: 100%; height: auto;
+  }
+  .pill {
+    align-self: flex-start; font-size: 12px; font-weight: 900;
+    padding: 3px 10px; border-radius: 4px; background: var(--panel);
+    border: 1.5px solid currentColor;
+  }
+  .pill.off { color: var(--red); }
+  .pill.on { color: var(--green); }
+
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; }
+  .actions button {
+    font: inherit; font-weight: 800; font-size: 13.5px; color: var(--text);
+    background: var(--panel); border: 2px solid var(--line); border-radius: 6px;
+    padding: 8px 13px; cursor: pointer; transition: transform 0.05s, border-color 0.1s;
+  }
+  .actions button:hover { border-color: var(--cyan); }
+  .actions button:active { transform: translateY(1px); }
+  .actions button span { color: var(--muted); font-weight: 600; margin-left: 5px; font-size: 11.5px; }
+
+  aside { display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--panel); border: 2px solid var(--line); border-radius: 10px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 8px; font-size: 12.5px; letter-spacing: 0.9px; color: var(--cyan); text-transform: uppercase; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; padding: 4px 0; }
+  .row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; }
+  .slider { padding: 5px 0; font-size: 12.5px; }
+  .slider .top { display: flex; justify-content: space-between; margin-bottom: 3px; color: var(--muted); }
+  .slider .top b { color: var(--gold); }
+  .slider input[type=range] { width: 100%; accent-color: var(--gold); }
+  .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .presets button {
+    font: inherit; font-size: 12.5px; font-weight: 700; padding: 6px 8px; border-radius: 6px;
+    background: var(--panel2); color: var(--text); border: 1.5px solid var(--line); cursor: pointer;
+  }
+  .presets button:hover { border-color: var(--gold); color: var(--gold); }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.55; margin: 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>像素动态 UI 实验室 <small>Pixel UI Lab · 精致像素 × 飘逸弹簧 × 打击感联动</small></h1>
+    <a class="repo" href="https://github.com/chaojijunquan/game-ui-guide" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      <b>chaojijunquan/game-ui-guide</b>
+      <span>源码 · 指南 · Agent Skills</span>
+    </a>
+  </div>
+  <div class="keys">
+    <span class="key" data-k="j">J</span>重击
+    <span class="key" data-k="l">L</span>秘药
+    <span class="key" data-k="k">K</span>丝带圣物
+    <span class="key" data-k="i">I</span>背包级联
+    <span class="key" data-k="arrowright">←→</span>焦点游标
+  </div>
+</header>
+
+<main>
+  <section class="stage">
+    <div class="toolbar">
+      <div class="seg" id="modeSeg">
+        <button data-mode="compare" class="active">双栏对比 16:9</button>
+        <button data-mode="16:9">单屏 16:9</button>
+        <button data-mode="21:9">超宽 21:9</button>
+        <button data-mode="9:16">竖屏 9:16</button>
+      </div>
+      <div class="seg" id="themeSeg">
+        <button data-theme="astral" class="active">星辉秘典</button>
+        <button data-theme="obsidian">暗金石刻</button>
+        <button data-theme="atelier">晴空暖木</button>
+      </div>
+      <div class="seg">
+        <button id="btnSound" class="active">🔊 音效开</button>
+      </div>
+    </div>
+
+    <div class="lane" id="laneOff">
+      <div class="pill off">OFF · 死板白盒 UI（无弹簧 / 无残影 / 震屏晃 HUD）</div>
+      <canvas id="cvOff" width="640" height="360"></canvas>
+    </div>
+
+    <div class="lane" id="laneOn">
+      <div class="pill on">ON · 精致像素 + 飘逸弹簧 + 打击感联动</div>
+      <canvas id="cvOn" width="640" height="360"></canvas>
+    </div>
+
+    <div class="actions">
+      <button id="actHit">⚔ 重击受创 <span>J · 顿帧6f+残影</span></button>
+      <button id="actHeal">🧪 饮用秘药 <span>L · 1f下沉+预览</span></button>
+      <button id="actLoot">✦ 传说丝带 <span>K · +350G 滚字</span></button>
+      <button id="actBag">🎒 开合背包 <span>I · 错峰级联</span></button>
+      <button id="actPrev">◀ 上格 <span>←</span></button>
+      <button id="actNext">▶ 下格 <span>→</span></button>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2>一键手感预设</h2>
+      <div class="presets">
+        <button data-preset="floaty">✨ 飘逸灵动</button>
+        <button data-preset="snappy">⚡ 利落紧凑</button>
+        <button data-preset="obsidian">🪨 暗金厚重</button>
+        <button data-preset="accessible">♿ 无障碍克制</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>通道开关（仅影响 ON 画面）</h2>
+      <label class="row"><span>二阶阻尼弹簧（开合/弹跳）</span><input type="checkbox" id="optSpring" checked /></label>
+      <label class="row"><span>对角波纹错峰级联（≤180ms）</span><input type="checkbox" id="optCascade" checked /></label>
+      <label class="row"><span>丝滑追赶焦点游标</span><input type="checkbox" id="optGlide" checked /></label>
+      <label class="row"><span>双层滞后残影血条</span><input type="checkbox" id="optGhost" checked /></label>
+      <label class="row"><span>打击感微震 &amp; 顿帧真实时间解耦</span><input type="checkbox" id="optHitfeel" checked /></label>
+      <label class="row"><span>流光扫掠 &amp; 稀有悬浮呼吸</span><input type="checkbox" id="optShimmer" checked /></label>
+      <label class="row"><span>严格整像素步进吸附</span><input type="checkbox" id="optSnap" /></label>
+      <label class="row"><span>安全区 &amp; 九宫格切线</span><input type="checkbox" id="optGuides" /></label>
+      <label class="row"><span>减少动态（Reduce Motion）</span><input type="checkbox" id="optReduce" /></label>
+    </div>
+
+    <div class="card">
+      <h2>实时弹簧与时序参数</h2>
+      <div class="slider">
+        <div class="top"><span>弹簧刚度 ω (rad/s)</span><b id="valOmega">26</b></div>
+        <input type="range" id="slOmega" min="16" max="46" step="1" value="26" />
+      </div>
+      <div class="slider">
+        <div class="top"><span>阻尼比 ζ（飘逸 ↔ 利落）</span><b id="valZeta">0.58</b></div>
+        <input type="range" id="slZeta" min="0.42" max="0.98" step="0.02" value="0.58" />
+      </div>
+      <div class="slider">
+        <div class="top"><span>错峰级联间隔 (ms)</span><b id="valStagger">22 ms</b></div>
+        <input type="range" id="slStagger" min="0" max="45" step="1" value="22" />
+      </div>
+      <div class="slider">
+        <div class="top"><span>残影血条停滞 (ms)</span><b id="valGhost">180 ms</b></div>
+        <input type="range" id="slGhost" min="0" max="320" step="10" value="180" />
+      </div>
+      <div class="slider">
+        <div class="top"><span>安全区内缩边距 (%)</span><b id="valSafe">4.0%</b></div>
+        <input type="range" id="slSafe" min="0" max="8" step="0.5" value="4" />
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="hint">
+        提示：打开「背包」后连续按 <b>← / →</b> 观察流金游标惯性追赶与源点浮窗；再按 <b>J</b> 触发战斗 <b>6f 顿帧</b>，观察世界冻结瞬间血条残影如何按真实时间流畅推进且文字绝不抖动。
+      </p>
+    </div>
+  </aside>
+</main>
+
+<script src="engine/pixelui.js"></script>
+<script>
+(() => {
+  const { PixelUIScene, UISound } = window.PixelUILib;
+  const sfx = new UISound();
+  const cvOff = document.getElementById('cvOff');
+  const cvOn = document.getElementById('cvOn');
+  const laneOff = document.getElementById('laneOff');
+  const ctxOff = cvOff.getContext('2d');
+  const ctxOn = cvOn.getContext('2d');
+
+  const sceneOff = new PixelUIScene({ deadMode: true, aspect: '16:9', theme: 'astral', bagOpen: true });
+  const sceneOn = new PixelUIScene({ deadMode: false, aspect: '16:9', theme: 'astral', bagOpen: true });
+
+  let viewMode = 'compare';
+
+  function resizeCanvases() {
+    const aspect = viewMode === 'compare' ? '16:9' : viewMode;
+    sceneOff.aspect = aspect;
+    sceneOn.aspect = aspect;
+    const { w, h } = sceneOn.getCanvasSize();
+    cvOff.width = w; cvOff.height = h;
+    cvOn.width = w; cvOn.height = h;
+    laneOff.style.display = viewMode === 'compare' ? '' : 'none';
+    sceneOn.cursorInitialized = false;
+  }
+
+  function flashKey(k) {
+    const el = document.querySelector(`.key[data-k="${k}"]`);
+    if (!el) return;
+    el.classList.add('lit');
+    setTimeout(() => el.classList.remove('lit'), 130);
+  }
+
+  const actions = {
+    hit() { flashKey('j'); sfx.play('hit'); sceneOff.triggerHit(28, true); sceneOn.triggerHit(28, true); },
+    heal() { flashKey('l'); sfx.play('heal'); sceneOff.triggerHeal(35); sceneOn.triggerHeal(35); },
+    loot() { flashKey('k'); sfx.play('ribbon'); sceneOff.triggerLoot(350); sceneOn.triggerLoot(350); },
+    bag() { flashKey('i'); sfx.play('press'); sceneOff.toggleBag(); sceneOn.toggleBag(); },
+    move(d) { flashKey('arrowright'); sfx.play('cursor'); sceneOff.moveFocus(d); sceneOn.moveFocus(d); },
+  };
+
+  document.getElementById('actHit').onclick = actions.hit;
+  document.getElementById('actHeal').onclick = actions.heal;
+  document.getElementById('actLoot').onclick = actions.loot;
+  document.getElementById('actBag').onclick = actions.bag;
+  document.getElementById('actPrev').onclick = () => actions.move(-1);
+  document.getElementById('actNext').onclick = () => actions.move(1);
+
+  document.getElementById('btnSound').onclick = (e) => {
+    sfx.muted = !sfx.muted;
+    e.target.textContent = sfx.muted ? '🔇 音效关' : '🔊 音效开';
+    e.target.classList.toggle('active', !sfx.muted);
+  };
+
+  document.querySelectorAll('#modeSeg button').forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll('#modeSeg button').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      viewMode = btn.dataset.mode;
+      resizeCanvases();
+    };
+  });
+
+  document.querySelectorAll('#themeSeg button').forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll('#themeSeg button').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      sceneOn.themeId = btn.dataset.theme;
+    };
+  });
+
+  function syncControls() {
+    const patch = {
+      spring: document.getElementById('optSpring').checked,
+      cascade: document.getElementById('optCascade').checked,
+      glideCursor: document.getElementById('optGlide').checked,
+      ghostBar: document.getElementById('optGhost').checked,
+      hitfeelLink: document.getElementById('optHitfeel').checked,
+      shimmerFloat: document.getElementById('optShimmer').checked,
+      pixelSnap: document.getElementById('optSnap').checked,
+      showGuides: document.getElementById('optGuides').checked,
+      reduceMotion: document.getElementById('optReduce').checked,
+      omega: Number(document.getElementById('slOmega').value),
+      zeta: Number(document.getElementById('slZeta').value),
+      staggerMs: Number(document.getElementById('slStagger').value),
+      ghostHoldMs: Number(document.getElementById('slGhost').value),
+      safeMarginPct: Number(document.getElementById('slSafe').value),
+    };
+    document.getElementById('valOmega').textContent = String(patch.omega);
+    document.getElementById('valZeta').textContent = patch.zeta.toFixed(2);
+    document.getElementById('valStagger').textContent = `${patch.staggerMs} ms`;
+    document.getElementById('valGhost').textContent = `${patch.ghostHoldMs} ms`;
+    document.getElementById('valSafe').textContent = `${patch.safeMarginPct.toFixed(1)}%`;
+    sceneOn.applyConfig(patch);
+  }
+
+  document.querySelectorAll('aside input').forEach((el) => el.addEventListener('input', syncControls));
+
+  const PRESETS = {
+    floaty: { theme: 'astral', omega: 26, zeta: 0.58, stagger: 22, ghost: 180, reduce: false, snap: false },
+    snappy: { theme: 'astral', omega: 40, zeta: 0.88, stagger: 14, ghost: 140, reduce: false, snap: false },
+    obsidian: { theme: 'obsidian', omega: 30, zeta: 0.70, stagger: 18, ghost: 200, reduce: false, snap: true },
+    accessible: { theme: 'atelier', omega: 32, zeta: 0.85, stagger: 0, ghost: 120, reduce: true, snap: false },
+  };
+  document.querySelectorAll('.presets button').forEach((btn) => {
+    btn.onclick = () => {
+      const p = PRESETS[btn.dataset.preset];
+      sceneOn.themeId = p.theme;
+      document.querySelectorAll('#themeSeg button').forEach((b) => b.classList.toggle('active', b.dataset.theme === p.theme));
+      document.getElementById('slOmega').value = p.omega;
+      document.getElementById('slZeta').value = p.zeta;
+      document.getElementById('slStagger').value = p.stagger;
+      document.getElementById('slGhost').value = p.ghost;
+      document.getElementById('optReduce').checked = p.reduce;
+      document.getElementById('optSnap').checked = p.snap;
+      syncControls();
+      actions.bag();
+      setTimeout(() => actions.bag(), 180);
+    };
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'j') actions.hit();
+    else if (k === 'l') actions.heal();
+    else if (k === 'k') actions.loot();
+    else if (k === 'i') actions.bag();
+    else if (k === 'arrowright' || k === 'd') { e.preventDefault(); actions.move(1); }
+    else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); actions.move(-1); }
+    else if (k === 'arrowdown' || k === 's') { e.preventDefault(); actions.move(4); }
+    else if (k === 'arrowup' || k === 'w') { e.preventDefault(); actions.move(-4); }
+  });
+
+  // Expose deterministic handle for automated Playwright screenshot & verification
+  window.PIXEL_UI_LAB = { sceneOff, sceneOn, actions, syncControls, resizeCanvases };
+
+  resizeCanvases();
+  syncControls();
+
+  let last = performance.now();
+  let acc = 0;
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    acc += dt;
+    while (acc >= 1 / 60) {
+      sceneOff.step(1 / 60);
+      sceneOn.step(1 / 60);
+      acc -= 1 / 60;
+    }
+    if (viewMode === 'compare') sceneOff.render(ctxOff);
+    sceneOn.render(ctxOn);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
