@@ -91,10 +91,15 @@ def capture_lab_screenshot(browser) -> None:
     page.wait_for_function("window.PIXEL_UI_LAB && window.PIXEL_UI_LAB.sceneOn")
     page.evaluate("""() => {
       const lab = window.PIXEL_UI_LAB;
-      lab.sceneOff.triggerHit(30, true);
-      lab.sceneOn.triggerHit(30, true);
-      lab.sceneOn.triggerLoot(350);
-      for (let i = 0; i < 14; i++) { lab.sceneOff.step(1/60); lab.sceneOn.step(1/60); }
+      // Trigger light + heavy clash so screenshot captures active slash smear, sparks, combo & dual ghost bars!
+      lab.sceneOff.triggerAttack('light');
+      lab.sceneOn.triggerAttack('light');
+      for (let i = 0; i < 16; i++) { lab.sceneOff.step(1/60); lab.sceneOn.step(1/60); }
+      lab.sceneOff.triggerAttack('heavy');
+      lab.sceneOn.triggerAttack('heavy');
+      for (let i = 0; i < 11; i++) { lab.sceneOff.step(1/60); lab.sceneOn.step(1/60); }
+      lab.sceneOn.triggerLoot(240, '重击破甲 · 星陨斩!', '+240 星币 · 6f 顿帧实时解耦');
+      for (let i = 0; i < 2; i++) { lab.sceneOff.step(1/60); lab.sceneOn.step(1/60); }
     }""")
     page.wait_for_timeout(120)
     out = OUT / "lab-screenshot.png"

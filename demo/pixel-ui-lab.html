@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>像素动态 UI 实验室 · Pixel UI Lab</title>
+<title>像素动态 UI × 打击感实验室 · Pixel UI Lab</title>
 <style>
   :root {
     --bg: #0c0e1a; --panel: #161a2e; --panel2: #1f2540; --line: #323c63;
@@ -32,10 +32,10 @@
   .repo svg { width: 15px; height: 15px; fill: currentColor; }
   .repo b { color: var(--gold); }
   .repo span { color: var(--muted); font-weight: 500; }
-  .keys { display: flex; gap: 8px; font-size: 12.5px; color: var(--muted); align-items: center; flex-wrap: wrap; }
+  .keys { display: flex; gap: 7px; font-size: 12px; color: var(--muted); align-items: center; flex-wrap: wrap; }
   .key {
-    padding: 3px 8px; border-radius: 4px; background: var(--panel); border: 2px solid var(--line);
-    color: var(--text); font-weight: 800; min-width: 26px; text-align: center; transition: background 0.06s;
+    padding: 3px 7px; border-radius: 4px; background: var(--panel); border: 2px solid var(--line);
+    color: var(--text); font-weight: 800; min-width: 24px; text-align: center; transition: background 0.06s;
   }
   .key.lit { background: var(--gold); color: var(--bg); border-color: transparent; }
 
@@ -50,9 +50,10 @@
   .seg { display: inline-flex; background: var(--panel); border: 2px solid var(--line); border-radius: 6px; overflow: hidden; }
   .seg button {
     font: inherit; font-size: 12.5px; font-weight: 700; color: var(--muted);
-    background: transparent; border: 0; padding: 6px 11px; cursor: pointer;
+    background: transparent; border: 0; padding: 6px 10px; cursor: pointer;
   }
   .seg button.active { background: var(--gold); color: var(--bg); }
+
   .lane { position: relative; max-width: 100%; display: flex; flex-direction: column; gap: 5px; }
   .lane canvas {
     display: block; image-rendering: pixelated; border-radius: 6px;
@@ -66,23 +67,24 @@
   .pill.off { color: var(--red); }
   .pill.on { color: var(--green); }
 
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; }
+  .actions { display: flex; gap: 7px; flex-wrap: wrap; width: 100%; }
   .actions button {
-    font: inherit; font-weight: 800; font-size: 13.5px; color: var(--text);
+    font: inherit; font-weight: 800; font-size: 13px; color: var(--text);
     background: var(--panel); border: 2px solid var(--line); border-radius: 6px;
-    padding: 8px 13px; cursor: pointer; transition: transform 0.05s, border-color 0.1s;
+    padding: 7px 11px; cursor: pointer; transition: transform 0.05s, border-color 0.1s;
   }
   .actions button:hover { border-color: var(--cyan); }
   .actions button:active { transform: translateY(1px); }
-  .actions button span { color: var(--muted); font-weight: 600; margin-left: 5px; font-size: 11.5px; }
+  .actions button.hi { border-color: var(--gold); color: var(--gold); }
+  .actions button span { color: var(--muted); font-weight: 600; margin-left: 4px; font-size: 11px; }
 
-  aside { display: flex; flex-direction: column; gap: 12px; }
-  .card { background: var(--panel); border: 2px solid var(--line); border-radius: 10px; padding: 13px 14px; }
-  .card h2 { margin: 0 0 8px; font-size: 12.5px; letter-spacing: 0.9px; color: var(--cyan); text-transform: uppercase; }
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; padding: 4px 0; }
+  aside { display: flex; flex-direction: column; gap: 11px; }
+  .card { background: var(--panel); border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .card h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.9px; color: var(--cyan); text-transform: uppercase; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; padding: 3.5px 0; }
   .row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; }
-  .slider { padding: 5px 0; font-size: 12.5px; }
-  .slider .top { display: flex; justify-content: space-between; margin-bottom: 3px; color: var(--muted); }
+  .slider { padding: 4px 0; font-size: 12.5px; }
+  .slider .top { display: flex; justify-content: space-between; margin-bottom: 2px; color: var(--muted); }
   .slider .top b { color: var(--gold); }
   .slider input[type=range] { width: 100%; accent-color: var(--gold); }
   .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -91,25 +93,31 @@
     background: var(--panel2); color: var(--text); border: 1.5px solid var(--line); cursor: pointer;
   }
   .presets button:hover { border-color: var(--gold); color: var(--gold); }
-  .hint { font-size: 12px; color: var(--muted); line-height: 1.55; margin: 0; }
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .metric { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  .metric .k { font-size: 11px; color: var(--muted); }
+  .metric .v { font-size: 14px; font-weight: 900; color: var(--gold); margin-top: 2px; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0; }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
-    <h1>像素动态 UI 实验室 <small>Pixel UI Lab · 精致像素 × 飘逸弹簧 × 打击感联动</small></h1>
+    <h1>像素动态 UI × 打击感实验室 <small>Pixel UI × Hit Feel Lab</small></h1>
     <a class="repo" href="https://github.com/chaojijunquan/game-ui-guide" target="_blank" rel="noopener">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
       <b>chaojijunquan/game-ui-guide</b>
-      <span>源码 · 指南 · Agent Skills</span>
+      <span>源码 · 图文指南 · Agent Skills</span>
     </a>
   </div>
   <div class="keys">
-    <span class="key" data-k="j">J</span>重击
-    <span class="key" data-k="l">L</span>秘药
-    <span class="key" data-k="k">K</span>丝带圣物
-    <span class="key" data-k="i">I</span>背包级联
-    <span class="key" data-k="arrowright">←→</span>焦点游标
+    <span class="key" data-k="j">J</span>轻击
+    <span class="key" data-k="k">K</span>重击
+    <span class="key" data-k="l">L</span>终结
+    <span class="key" data-k="h">H</span>挨打
+    <span class="key" data-k="c">C</span>四连招
+    <span class="key" data-k="i">I</span>背包
+    <span class="key" data-k="arrowright">←→</span>游标
   </div>
 </header>
 
@@ -129,30 +137,45 @@
       </div>
       <div class="seg">
         <button id="btnSound" class="active">🔊 音效开</button>
+        <button id="btnBgm">🎵 BGM关</button>
       </div>
     </div>
 
     <div class="lane" id="laneOff">
-      <div class="pill off">OFF · 死板白盒 UI（无弹簧 / 无残影 / 震屏晃 HUD）</div>
+      <div class="pill off">OFF · 无打击感 + 死板白盒 UI（无刀光/无顿帧/无击退/无残影/震屏晃 HUD）</div>
       <canvas id="cvOff" width="640" height="360"></canvas>
     </div>
 
     <div class="lane" id="laneOn">
-      <div class="pill on">ON · 精致像素 + 飘逸弹簧 + 打击感联动</div>
+      <div class="pill on">ON · 七通道像素打击感 × 精致九宫飘逸 UI（顿帧实时解耦 + 双残影血条）</div>
       <canvas id="cvOn" width="640" height="360"></canvas>
     </div>
 
     <div class="actions">
-      <button id="actHit">⚔ 重击受创 <span>J · 顿帧6f+残影</span></button>
-      <button id="actHeal">🧪 饮用秘药 <span>L · 1f下沉+预览</span></button>
-      <button id="actLoot">✦ 传说丝带 <span>K · +350G 滚字</span></button>
-      <button id="actBag">🎒 开合背包 <span>I · 错峰级联</span></button>
-      <button id="actPrev">◀ 上格 <span>←</span></button>
-      <button id="actNext">▶ 下格 <span>→</span></button>
+      <button id="actLight">🗡 轻击 <span>J · 2f</span></button>
+      <button id="actHeavy">⚔ 重击 <span>K · 6f</span></button>
+      <button id="actFin" class="hi">⚡ 终结技 <span>L · 10f+黑边</span></button>
+      <button id="actCombo" class="hi">🔥 四连招 <span>C · J→J→K→L</span></button>
+      <button id="actHurt">💥 巨兽反击 <span>H · 5f受创</span></button>
+      <button id="actHeal">🧪 秘药 <span>O · +35HP</span></button>
+      <button id="actLoot">✦ 丝带 <span>P · +350G</span></button>
+      <button id="actBag">🎒 背包 <span>I · 错峰级联</span></button>
+      <button id="actPrev">◀ <span>←</span></button>
+      <button id="actNext">▶ <span>→</span></button>
     </div>
   </section>
 
   <aside>
+    <div class="card">
+      <h2>实时打击感 &amp; UI 遥测（ON）</h2>
+      <div class="metrics">
+        <div class="metric"><div class="k">上一击顿帧</div><div class="v" id="mHs">—</div></div>
+        <div class="metric"><div class="k">trauma / 1s顿帧</div><div class="v" id="mTr">0.00 / 0f</div></div>
+        <div class="metric"><div class="k">1s 闪光 (≤3)</div><div class="v" id="mFl">0</div></div>
+        <div class="metric"><div class="k">当前连击</div><div class="v" id="mCb">0 HIT</div></div>
+      </div>
+    </div>
+
     <div class="card">
       <h2>一键手感预设</h2>
       <div class="presets">
@@ -165,15 +188,15 @@
 
     <div class="card">
       <h2>通道开关（仅影响 ON 画面）</h2>
-      <label class="row"><span>二阶阻尼弹簧（开合/弹跳）</span><input type="checkbox" id="optSpring" checked /></label>
+      <label class="row"><span>七通道打击感（刀光/顿帧/击退/火花）</span><input type="checkbox" id="optHitfeel" checked /></label>
+      <label class="row"><span>双层滞后残影血条（玩家 + 巨兽）</span><input type="checkbox" id="optGhost" checked /></label>
+      <label class="row"><span>二阶阻尼弹簧（开合/连击/弹跳）</span><input type="checkbox" id="optSpring" checked /></label>
       <label class="row"><span>对角波纹错峰级联（≤180ms）</span><input type="checkbox" id="optCascade" checked /></label>
-      <label class="row"><span>丝滑追赶焦点游标</span><input type="checkbox" id="optGlide" checked /></label>
-      <label class="row"><span>双层滞后残影血条</span><input type="checkbox" id="optGhost" checked /></label>
-      <label class="row"><span>打击感微震 &amp; 顿帧真实时间解耦</span><input type="checkbox" id="optHitfeel" checked /></label>
+      <label class="row"><span>丝滑追赶焦点游标（Glide Cursor）</span><input type="checkbox" id="optGlide" checked /></label>
       <label class="row"><span>流光扫掠 &amp; 稀有悬浮呼吸</span><input type="checkbox" id="optShimmer" checked /></label>
       <label class="row"><span>严格整像素步进吸附</span><input type="checkbox" id="optSnap" /></label>
-      <label class="row"><span>安全区 &amp; 九宫格切线</span><input type="checkbox" id="optGuides" /></label>
-      <label class="row"><span>减少动态（Reduce Motion）</span><input type="checkbox" id="optReduce" /></label>
+      <label class="row"><span>安全区 &amp; 九宫格辅助线</span><input type="checkbox" id="optGuides" /></label>
+      <label class="row"><span>减少动态 &amp; 减闪（WCAG 无障碍）</span><input type="checkbox" id="optReduce" /></label>
     </div>
 
     <div class="card">
@@ -202,7 +225,7 @@
 
     <div class="card">
       <p class="hint">
-        提示：打开「背包」后连续按 <b>← / →</b> 观察流金游标惯性追赶与源点浮窗；再按 <b>J</b> 触发战斗 <b>6f 顿帧</b>，观察世界冻结瞬间血条残影如何按真实时间流畅推进且文字绝不抖动。
+        先按 <b>C</b> 体验骑士四连招（刀光、分级顿帧、撞墙反弹、首领残影血条与连击跳字），再按 <b>H</b> 看巨兽反击如何触发右侧受击红晕与骑士残影血条；按 <b>I</b> 展开错峰级联背包并用 <b>←/→</b> 滑动流金游标。
       </p>
     </div>
   </aside>
@@ -219,8 +242,11 @@
   const ctxOff = cvOff.getContext('2d');
   const ctxOn = cvOn.getContext('2d');
 
-  const sceneOff = new PixelUIScene({ deadMode: true, aspect: '16:9', theme: 'astral', bagOpen: true });
-  const sceneOn = new PixelUIScene({ deadMode: false, aspect: '16:9', theme: 'astral', bagOpen: true });
+  const sceneOff = new PixelUIScene({ deadMode: true, aspect: '16:9', theme: 'astral', bagOpen: false });
+  const sceneOn = new PixelUIScene({
+    deadMode: false, aspect: '16:9', theme: 'astral', bagOpen: false,
+    onAudio: (kind, tier) => sfx.play(kind, tier),
+  });
 
   let viewMode = 'compare';
 
@@ -228,6 +254,8 @@
     const aspect = viewMode === 'compare' ? '16:9' : viewMode;
     sceneOff.aspect = aspect;
     sceneOn.aspect = aspect;
+    sceneOff.syncSize();
+    sceneOn.syncSize();
     const { w, h } = sceneOn.getCanvasSize();
     cvOff.width = w; cvOff.height = h;
     cvOn.width = w; cvOn.height = h;
@@ -243,14 +271,22 @@
   }
 
   const actions = {
-    hit() { flashKey('j'); sfx.play('hit'); sceneOff.triggerHit(28, true); sceneOn.triggerHit(28, true); },
-    heal() { flashKey('l'); sfx.play('heal'); sceneOff.triggerHeal(35); sceneOn.triggerHeal(35); },
-    loot() { flashKey('k'); sfx.play('ribbon'); sceneOff.triggerLoot(350); sceneOn.triggerLoot(350); },
-    bag() { flashKey('i'); sfx.play('press'); sceneOff.toggleBag(); sceneOn.toggleBag(); },
-    move(d) { flashKey('arrowright'); sfx.play('cursor'); sceneOff.moveFocus(d); sceneOn.moveFocus(d); },
+    light() { flashKey('j'); sceneOff.triggerAttack('light'); sceneOn.triggerAttack('light'); },
+    heavy() { flashKey('k'); sceneOff.triggerAttack('heavy'); sceneOn.triggerAttack('heavy'); },
+    finisher() { flashKey('l'); sceneOff.triggerAttack('finisher'); sceneOn.triggerAttack('finisher'); },
+    combo() { flashKey('c'); sceneOff.triggerComboSequence(); sceneOn.triggerComboSequence(); },
+    hurt() { flashKey('h'); sceneOff.triggerEnemyAttack(); sceneOn.triggerEnemyAttack(); },
+    heal() { sceneOff.triggerHeal(35); sceneOn.triggerHeal(35); },
+    loot() { sceneOff.triggerLoot(350); sceneOn.triggerLoot(350); },
+    bag() { flashKey('i'); sceneOff.toggleBag(); sceneOn.toggleBag(); },
+    move(d) { flashKey('arrowright'); sceneOff.moveFocus(d); sceneOn.moveFocus(d); },
   };
 
-  document.getElementById('actHit').onclick = actions.hit;
+  document.getElementById('actLight').onclick = actions.light;
+  document.getElementById('actHeavy').onclick = actions.heavy;
+  document.getElementById('actFin').onclick = actions.finisher;
+  document.getElementById('actCombo').onclick = actions.combo;
+  document.getElementById('actHurt').onclick = actions.hurt;
   document.getElementById('actHeal').onclick = actions.heal;
   document.getElementById('actLoot').onclick = actions.loot;
   document.getElementById('actBag').onclick = actions.bag;
@@ -261,6 +297,12 @@
     sfx.muted = !sfx.muted;
     e.target.textContent = sfx.muted ? '🔇 音效关' : '🔊 音效开';
     e.target.classList.toggle('active', !sfx.muted);
+  };
+  document.getElementById('btnBgm').onclick = (e) => {
+    const next = !sfx.bgmOn;
+    sfx.setBgm(next);
+    e.target.textContent = next ? '🎵 BGM开' : '🎵 BGM关';
+    e.target.classList.toggle('active', next);
   };
 
   document.querySelectorAll('#modeSeg button').forEach((btn) => {
@@ -276,17 +318,17 @@
     btn.onclick = () => {
       document.querySelectorAll('#themeSeg button').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
-      sceneOn.themeId = btn.dataset.theme;
+      sceneOn.setTheme(btn.dataset.theme);
     };
   });
 
   function syncControls() {
     const patch = {
+      hitfeelLink: document.getElementById('optHitfeel').checked,
+      ghostBar: document.getElementById('optGhost').checked,
       spring: document.getElementById('optSpring').checked,
       cascade: document.getElementById('optCascade').checked,
       glideCursor: document.getElementById('optGlide').checked,
-      ghostBar: document.getElementById('optGhost').checked,
-      hitfeelLink: document.getElementById('optHitfeel').checked,
       shimmerFloat: document.getElementById('optShimmer').checked,
       pixelSnap: document.getElementById('optSnap').checked,
       showGuides: document.getElementById('optGuides').checked,
@@ -316,7 +358,7 @@
   document.querySelectorAll('.presets button').forEach((btn) => {
     btn.onclick = () => {
       const p = PRESETS[btn.dataset.preset];
-      sceneOn.themeId = p.theme;
+      sceneOn.setTheme(p.theme);
       document.querySelectorAll('#themeSeg button').forEach((b) => b.classList.toggle('active', b.dataset.theme === p.theme));
       document.getElementById('slOmega').value = p.omega;
       document.getElementById('slZeta').value = p.zeta;
@@ -325,16 +367,18 @@
       document.getElementById('optReduce').checked = p.reduce;
       document.getElementById('optSnap').checked = p.snap;
       syncControls();
-      actions.bag();
-      setTimeout(() => actions.bag(), 180);
     };
   });
 
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
-    if (k === 'j') actions.hit();
-    else if (k === 'l') actions.heal();
-    else if (k === 'k') actions.loot();
+    if (k === 'j') actions.light();
+    else if (k === 'k') actions.heavy();
+    else if (k === 'l') actions.finisher();
+    else if (k === 'c') actions.combo();
+    else if (k === 'h') actions.hurt();
+    else if (k === 'o') actions.heal();
+    else if (k === 'p') actions.loot();
     else if (k === 'i') actions.bag();
     else if (k === 'arrowright' || k === 'd') { e.preventDefault(); actions.move(1); }
     else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); actions.move(-1); }
@@ -342,14 +386,17 @@
     else if (k === 'arrowup' || k === 'w') { e.preventDefault(); actions.move(-4); }
   });
 
-  // Expose deterministic handle for automated Playwright screenshot & verification
   window.PIXEL_UI_LAB = { sceneOff, sceneOn, actions, syncControls, resizeCanvases };
 
   resizeCanvases();
   syncControls();
 
-  let last = performance.now();
-  let acc = 0;
+  const mHs = document.getElementById('mHs');
+  const mTr = document.getElementById('mTr');
+  const mFl = document.getElementById('mFl');
+  const mCb = document.getElementById('mCb');
+
+  let last = performance.now(), acc = 0;
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
@@ -361,6 +408,13 @@
     }
     if (viewMode === 'compare') sceneOff.render(ctxOff);
     sceneOn.render(ctxOn);
+
+    const a = sceneOn.arena;
+    const hs1s = a.hitstopLog.reduce((s, h) => s + h.n, 0);
+    mHs.textContent = a.stats.lastHitstop ? `${a.stats.lastHitstop}f (${Math.round(a.stats.lastHitstop * 16.67)}ms)` : '—';
+    mTr.textContent = `${a.trauma.toFixed(2)} / ${hs1s}f`;
+    mFl.textContent = `${a.flashLog.length} / 3`;
+    mCb.textContent = `${sceneOn.combo} HIT`;
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);

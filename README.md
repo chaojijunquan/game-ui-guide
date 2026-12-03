@@ -66,8 +66,8 @@
       <img src="images/gif05-responsive-safe-area.gif" alt="16:9 横屏、21:9 超宽屏与 9:16 手机竖屏安全区与九宫格同屏演示" width="100%">
     </td>
     <td width="50%" valign="top">
-      <b>⑥ 在线交互实验室：实时调参 + 三主题切换</b><br>
-      <sub>J / L / K / I / 方向键实操，实时对比双栏手感</sub><br><br>
+      <b>⑥ 在线交互实验室：实时调参 + 七通道战斗</b><br>
+      <sub>J/K/L 轻重终结 · C 四连招 · H 巨兽反击 · I 背包级联</sub><br><br>
       <a href="https://chaojijunquan.github.io/game-ui-guide/demo/pixel-ui-lab.html"><img src="images/lab-screenshot.png" alt="像素动态 UI 在线交互实验室界面截图" width="100%"></a>
     </td>
   </tr>
