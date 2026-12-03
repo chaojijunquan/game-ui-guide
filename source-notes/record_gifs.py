@@ -37,6 +37,8 @@ TARGETS = {
     "styles": "gif09-six-art-styles-morph.gif",
     "platforms": "gif10-poki-and-ios-flows.gif",
     "builder": "gif11-steamdeck-builder-radial.gif",
+    "skill_srpg": "gif12-skilltree-srpg-dialogue.gif",
+    "special_genres": "gif13-fighting-racing-vn-idle.gif",
 }
 
 
@@ -170,8 +172,10 @@ def record(names: list[str], with_lab: bool = True) -> None:
 
 
 if __name__ == "__main__":
-    selected = sys.argv[1:] or list(TARGETS)
+    raw_args = sys.argv[1:]
+    want_lab = len(raw_args) == 0 or "lab" in raw_args
+    selected = [a for a in raw_args if a != "lab"] if raw_args else list(TARGETS)
     unknown = [n for n in selected if n not in TARGETS]
     if unknown:
-        raise SystemExit(f"unknown scene(s): {unknown}; choose from {list(TARGETS)}")
-    record(selected, with_lab=(len(sys.argv) <= 1))
+        raise SystemExit(f"unknown scene(s): {unknown}; choose from {list(TARGETS)} or 'lab'")
+    record(selected, with_lab=want_lab)

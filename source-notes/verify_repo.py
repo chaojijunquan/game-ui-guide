@@ -95,6 +95,8 @@ def check_images() -> None:
         "gif09-six-art-styles-morph.gif",
         "gif10-poki-and-ios-flows.gif",
         "gif11-steamdeck-builder-radial.gif",
+        "gif12-skilltree-srpg-dialogue.gif",
+        "gif13-fighting-racing-vn-idle.gif",
         "lab-screenshot.png",
     ]
     for g in gifs:
@@ -124,7 +126,7 @@ def main() -> None:
         for e in errors:
             print("  -", e)
         sys.exit(1)
-    print("[PASS] All repository gates passed (0 BOM, pure LF scripts, 4 self-contained skills <=60 lines, byte-synced code, 0 broken links, 61 visual assets valid).")
+    print("[PASS] All repository gates passed (0 BOM, pure LF scripts, 4 self-contained skills <=60 lines, byte-synced code, 0 broken links, 63 visual assets valid: 48 diagrams + 14 GIFs + 1 lab screenshot).")
 
 
 if __name__ == "__main__":

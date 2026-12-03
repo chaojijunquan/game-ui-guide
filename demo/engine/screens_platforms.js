@@ -163,14 +163,14 @@
       divider: isLight ? 'rgba(58,38,24,0.26)' : 'rgba(243,201,105,0.28)',
       ctaFill: isLight
         ? '#166534'
-        : (fam === 'pop' ? '#ff3355' : (fam === 'juicy' ? '#ff7a29' : (fam === 'scifi' ? '#0e7490' : '#2ea043'))),
+        : (fam === 'pop' ? '#ff3355' : (fam === 'juicy' ? '#ff7a29' : (fam === 'scifi' ? '#0e7490' : (fam === 'gothic' ? '#8b2635' : (fam === 'anime' ? '#2563eb' : '#2ea043'))))),
       ctaHi: isLight
         ? '#22863a'
-        : (fam === 'pop' ? '#ff6b81' : (fam === 'juicy' ? '#ffb347' : (fam === 'scifi' ? '#3cf2ff' : '#7ef29d'))),
+        : (fam === 'pop' ? '#ff6b81' : (fam === 'juicy' ? '#ffb347' : (fam === 'scifi' ? '#3cf2ff' : (fam === 'gothic' ? '#e8b974' : (fam === 'anime' ? '#93c5fd' : '#7ef29d'))))),
       ctaText: '#ffffff',
       secFill: isLight
         ? '#92400e'
-        : (fam === 'pop' ? '#ffe600' : (fam === 'juicy' ? '#38bdf8' : (fam === 'scifi' ? '#ffaa2b' : (th.gold || '#ffd670')))),
+        : (fam === 'pop' ? '#ffe600' : (fam === 'juicy' ? '#38bdf8' : (fam === 'scifi' ? '#ffaa2b' : (fam === 'gothic' ? '#d4a657' : (fam === 'anime' ? '#38bdf8' : (th.gold || '#ffd670')))))),
       secText: isLight ? '#fffaf0' : '#0c0f1a',
       ghostFill: isLight ? '#dfd0b2' : (th.slotHi || '#273154'),
       ghostText: th.text || (isLight ? '#2b1e16' : '#f5f7ff'),
@@ -454,6 +454,25 @@
       ctx.strokeStyle = hi;
       ctx.lineWidth = 1.5;
       ctx.stroke();
+    } else if (fam === 'anime') {
+      const rad = Math.min(8, Math.floor(ih * 0.34));
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(ix, iy, iw, ih, rad) : ctx.rect(ix, iy, iw, ih);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = hi;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(ix + 4, iy + 2, Math.max(4, iw - 8), Math.max(2, Math.round(ih * 0.24)));
+    } else if (fam === 'gothic') {
+      ctx.fillStyle = th.outline;
+      ctx.fillRect(ix, iy, iw, ih);
+      ctx.fillStyle = fill;
+      ctx.fillRect(ix + 2, iy + 2, iw - 4, ih - 4);
+      ctx.strokeStyle = hi;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(ix + 3.5, iy + 3.5, Math.max(1, iw - 7), Math.max(1, ih - 7));
     } else {
       ctx.fillStyle = th.outline;
       ctx.fillRect(ix, iy, iw, ih);
@@ -1357,6 +1376,7 @@
         tabSpring: makeSpring(1, 30, 0.56),
         ultCharge: 0.86,
         wheelT: 0,
+        aimingSkill: true,
         toastText: '',
         toastTimer: 0,
       };
@@ -1395,9 +1415,19 @@
       const wheelH = portrait ? 132 : (compact ? 114 : 136);
       const skillWheel = { x: safe.x + safe.w - wheelW, y: safe.y + safe.h - wheelH, w: wheelW, h: wheelH };
 
+      const cancelW = portrait ? Math.min(126, safe.w) : 138;
+      const cancelH = portrait ? 40 : 26;
+      const dragCancel = {
+        x: safe.x + safe.w - cancelW,
+        y: wheelMinimap.y + wheelMinimap.h + 6,
+        w: cancelW,
+        h: cancelH,
+      };
+
       return {
         safe, sz, portrait, compact, dead: false, viewMode: 'wheel',
-        wheelHp, wheelMinimap, thumbstick, skillWheel,
+        aimingSkill: Boolean(st.aimingSkill),
+        wheelHp, wheelMinimap, dragCancel, thumbstick, skillWheel,
       };
     }
 
@@ -1496,6 +1526,13 @@
         return true;
       }
       if (actionId === 'gachaPull' || actionId === 'confirm') {
+        if (st.viewMode === 'wheel') {
+          st.aimingSkill = !st.aimingSkill;
+          st.toastText = st.aimingSkill ? '长按瞄准中 · 拖至右上「✕ 拖至此处取消」中止施法' : '已松手施放技能 · 按 [Enter/C] 再次预览瞄准取消';
+          st.toastTimer = 1.6;
+          playSfxSafe(scene, st.aimingSkill ? 'move' : 'confirm');
+          return true;
+        }
         st.viewMode = 'lobby';
         if (!st.gachaOpen) {
           st.gachaOpen = true;
@@ -1514,6 +1551,13 @@
         return true;
       }
       if (actionId === 'claimPass') {
+        if (st.viewMode === 'wheel') {
+          st.aimingSkill = !st.aimingSkill;
+          st.toastText = st.aimingSkill ? '长按瞄准中 · 拖至右上「✕ 拖至此处取消」中止施法' : '已取消施法预览 · 按 [C/Enter] 再次开启瞄准';
+          st.toastTimer = 1.6;
+          playSfxSafe(scene, 'move');
+          return true;
+        }
         st.viewMode = 'lobby';
         st.gachaOpen = false;
         st.passClaimed = !st.passClaimed;
@@ -1559,24 +1603,43 @@
       }
 
       if (L.viewMode === 'wheel') {
-        return [
+        const boxes = [
           makeBox('iosWheelHp', L.wheelHp.x, L.wheelHp.y, L.wheelHp.w, L.wheelHp.h, {
             role: 'hud', critical: true, focusable: false, zoneLabel: '左上紧凑血蓝条',
           }),
           makeBox('iosWheelMinimap', L.wheelMinimap.x, L.wheelMinimap.y, L.wheelMinimap.w, L.wheelMinimap.h, {
             role: 'hud', critical: true, focusable: false, zoneLabel: '右上雷达与延迟',
           }),
-          makeBox('iosThumbstick', L.thumbstick.x, L.thumbstick.y, L.thumbstick.w, L.thumbstick.h, {
+        ];
+        if (L.aimingSkill) {
+          boxes.push(makeBox('iosDragCancel', L.dragCancel.x, L.dragCancel.y, L.dragCancel.w, L.dragCancel.h, {
+            role: 'action', critical: true, focusable: true,
+            focusNeighbors: { down: 'iosSkillWheel', left: 'iosThumbstick', up: 'iosSkillWheel', right: 'iosThumbstick' },
+            zoneLabel: '拖至此处取消目标区',
+          }));
+          boxes.push(makeBox('iosThumbstick', L.thumbstick.x, L.thumbstick.y, L.thumbstick.w, L.thumbstick.h, {
+            role: 'action', critical: true, focusable: true,
+            focusNeighbors: { right: 'iosSkillWheel', left: 'iosSkillWheel', up: 'iosDragCancel', down: 'iosSkillWheel' },
+            zoneLabel: '左手浮动虚拟摇杆',
+          }));
+          boxes.push(makeBox('iosSkillWheel', L.skillWheel.x, L.skillWheel.y, L.skillWheel.w, L.skillWheel.h, {
+            role: 'action', critical: true, focusable: true,
+            focusNeighbors: { left: 'iosThumbstick', right: 'iosThumbstick', up: 'iosDragCancel', down: 'iosThumbstick' },
+            zoneLabel: '右手拇指四技能弧轮盘',
+          }));
+        } else {
+          boxes.push(makeBox('iosThumbstick', L.thumbstick.x, L.thumbstick.y, L.thumbstick.w, L.thumbstick.h, {
             role: 'action', critical: true, focusable: true,
             focusNeighbors: { right: 'iosSkillWheel', left: 'iosSkillWheel', up: 'iosSkillWheel', down: 'iosSkillWheel' },
             zoneLabel: '左手浮动虚拟摇杆',
-          }),
-          makeBox('iosSkillWheel', L.skillWheel.x, L.skillWheel.y, L.skillWheel.w, L.skillWheel.h, {
+          }));
+          boxes.push(makeBox('iosSkillWheel', L.skillWheel.x, L.skillWheel.y, L.skillWheel.w, L.skillWheel.h, {
             role: 'action', critical: true, focusable: true,
             focusNeighbors: { left: 'iosThumbstick', right: 'iosThumbstick', up: 'iosThumbstick', down: 'iosThumbstick' },
             zoneLabel: '右手拇指四技能弧轮盘',
-          }),
-        ];
+          }));
+        }
+        return boxes;
       }
 
       const boxes = [
@@ -1838,6 +1901,35 @@
           ctx.fillStyle = th.text;
           ctx.fillText(sk.label, ox, oy + orbR - 2);
         }
+
+        // 5) Top-Right Drag-to-Cancel Target Pill when aiming/holding a skill
+        if (L.aimingSkill && L.dragCancel) {
+          const dc = L.dragCancel;
+          const pulse = motion ? (0.72 + 0.28 * Math.sin(st.wheelT * 6.5)) : 0.92;
+          // Dashed drag-cancel guide line from Ult/Aimed skill orb toward cancel pill
+          const srcX = clamp(priX + Math.cos(Math.PI * 1.56) * arcR, sw.x + orbR + 4, sw.x + sw.w - orbR - 4);
+          const srcY = clamp(priY + Math.sin(Math.PI * 1.56) * arcR, sw.y + orbR + 4, sw.y + sw.h - orbR - 4);
+          ctx.save();
+          ctx.strokeStyle = th.isLight ? 'rgba(185,28,28,0.62)' : `rgba(255,107,122,${(0.55 * pulse).toFixed(3)})`;
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(srcX, srcY - orbR - 2);
+          ctx.lineTo(dc.x + dc.w * 0.5, dc.y + dc.h + 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          drawStyledButton(scene, ctx, dc.x, dc.y, dc.w, dc.h, {
+            fill: th.isLight ? '#b91c1c' : '#991b1b',
+            hi: '#ff8fa3',
+          });
+          ctx.textAlign = 'center';
+          ctx.font = `900 ${L.portrait ? 10 : 10.5}px ${FONT_STACK}`;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText('✕ 拖至此处取消', dc.x + dc.w / 2, dc.y + Math.round(dc.h * 0.5) + 4);
+        }
+
         ctx.restore();
         return;
       }
@@ -2139,11 +2231,17 @@
     { col: 1, row: 1 },
   ];
 
+  const SURVIVAL_RECIPES = [
+    { id: 'medkit', name: '营地急救包', icon: 'potion', col: '#7ef29d', reqText: '草药 2/2 · 绳索 1/1', matA: '草药', needA: 2, matB: '绳索', needB: 1 },
+    { id: 'ironaxe', name: '加固铁斧', icon: 'sword', col: '#66f0ff', reqText: '铁锭 3/3 · 木板 4/4', matA: '铁锭', needA: 3, matB: '木板', needB: 4 },
+    { id: 'flare', name: '营火信号弹', icon: 'lightning', col: '#ffd166', reqText: '火药 2/2 · 木板 2/2', matA: '火药', needA: 2, matB: '木板', needB: 2 },
+  ];
+
   function getBuilderState(scene) {
     const b = platBucket(scene);
     if (!b.builder) {
       b.builder = {
-        genre: 'td', // 'td' | 'radial'
+        genre: 'td', // 'td' | 'radial' | 'crate'
         selectedSlot: 0,
         priorityIdx: 0,
         resources: 240,
@@ -2165,6 +2263,28 @@
         ammoMax: 30,
         stamina: 0.78,
         lastCmd: '已就绪 · [→] 选扇区 · [Enter] 执行',
+        // Survival Split-Crate & Quick Craft state
+        packItems: [
+          { name: '木板', icon: 'scroll', count: 12, col: '#d4a373' },
+          { name: '铁锭', icon: 'wrench', count: 6, col: '#98c1ff' },
+          { name: '草药', icon: 'potion', count: 4, col: '#7ef29d' },
+          { name: '绳索', icon: 'feather', count: 5, col: '#ffd166' },
+          { name: '火药', icon: 'lightning', count: 3, col: '#ff758f' },
+          { name: '净水', icon: 'gem', count: 2, col: '#66f0ff' },
+        ],
+        crateItems: [
+          { name: '松木', icon: 'scroll', count: 16, col: '#d4a373' },
+          { name: '铁锭', icon: 'wrench', count: 8, col: '#98c1ff' },
+          { name: '草药', icon: 'potion', count: 6, col: '#7ef29d' },
+          { name: '齿轮', icon: 'turret', count: 4, col: '#c084fc' },
+          null,
+          null,
+        ],
+        crateIdx: 0,
+        recipeIdx: 0,
+        weightKg: 18.4,
+        weightMax: 35.0,
+        craftedCount: 0,
         toastText: '',
         toastTimer: 0,
       };
@@ -2186,6 +2306,12 @@
         const deadGrid = { x: tableW + 8, y: 4, w: sz.w - tableW - 12, h: sz.h - 8 };
         return { safe, sz, portrait, compact, dead: true, genre: 'td', deadTable, deadGrid };
       }
+      if (st.genre === 'crate') {
+        const dumpW = Math.min(sz.w - 16, 310);
+        const dumpH = Math.min(sz.h - 16, 252);
+        const deadCrate = { x: Math.round((sz.w - dumpW) / 2), y: Math.round((sz.h - dumpH) / 2), w: dumpW, h: dumpH };
+        return { safe, sz, portrait, compact, dead: true, genre: 'crate', deadCrate };
+      }
       const listW = Math.min(240, sz.w - 20);
       const listH = Math.min(230, sz.h - 20);
       const deadList = { x: Math.round((sz.w - listW) / 2), y: Math.round((sz.h - listH) / 2), w: listW, h: listH };
@@ -2193,6 +2319,38 @@
     }
 
     const gap = compact ? 6 : 8;
+
+    if (st.genre === 'crate') {
+      const topH = compact ? 26 : 28;
+      const crateTopBar = { x: safe.x, y: safe.y, w: safe.w, h: topH };
+      const midY = crateTopBar.y + crateTopBar.h + gap;
+      const midH = Math.max(120, safe.y + safe.h - midY);
+
+      if (portrait) {
+        const worldH = Math.round((midH - gap * 2) * 0.36);
+        const packH = Math.round((midH - gap * 2) * 0.34);
+        const craftH = midH - gap * 2 - worldH - packH;
+        const crateWorldBox = { x: safe.x, y: midY, w: safe.w, h: worldH };
+        const cratePlayerPack = { x: safe.x, y: crateWorldBox.y + worldH + gap, w: safe.w, h: packH };
+        const crateQuickCraft = { x: safe.x, y: cratePlayerPack.y + packH + gap, w: safe.w, h: craftH };
+        return {
+          safe, sz, portrait, compact, dead: false, genre: 'crate',
+          crateTopBar, cratePlayerPack, crateQuickCraft, crateWorldBox,
+        };
+      }
+
+      const leftW = Math.round((safe.w - gap) * 0.50);
+      const rightW = safe.w - gap - leftW;
+      const packH = Math.round((midH - gap) * 0.52);
+      const craftH = midH - gap - packH;
+      const cratePlayerPack = { x: safe.x, y: midY, w: leftW, h: packH };
+      const crateQuickCraft = { x: safe.x, y: cratePlayerPack.y + packH + gap, w: leftW, h: craftH };
+      const crateWorldBox = { x: safe.x + leftW + gap, y: midY, w: rightW, h: midH };
+      return {
+        safe, sz, portrait, compact, dead: false, genre: 'crate',
+        crateTopBar, cratePlayerPack, crateQuickCraft, crateWorldBox,
+      };
+    }
 
     if (st.genre === 'td') {
       const topH = compact ? 26 : 28;
@@ -2274,12 +2432,12 @@
 
   const builderScreen = {
     id: 'builder',
-    title: 'Steam 策略建造蓝图坞 & 射击八向轮盘',
+    title: 'Steam 塔防蓝图 / FPS八向轮盘 / 生存拆箱合成',
     actions: [
-      { id: 'toggleGenre', label: '切换建造 / 八向轮盘', key: 'Tab' },
-      { id: 'nextSlot', label: '切换蓝图 / 轮盘扇区', key: 'ArrowRight' },
-      { id: 'placeOrUse', label: '建造放置 / 执行指令', key: 'Enter' },
-      { id: 'cyclePriority', label: '切换炮塔索敌策略', key: 'p' },
+      { id: 'toggleGenre', label: '切塔防 / 轮盘 / 拆箱', key: 'Tab' },
+      { id: 'nextSlot', label: '切蓝图 / 扇区 / 格子', key: 'ArrowRight' },
+      { id: 'placeOrUse', label: '建造 / 触发 / 转移合成', key: 'Enter' },
+      { id: 'cyclePriority', label: '索敌策略 / 拆分堆叠', key: 'p' },
     ],
     init(scene) {
       getBuilderState(scene);
@@ -2304,8 +2462,15 @@
     triggerAction(scene, actionId) {
       const st = getBuilderState(scene);
       if (actionId === 'toggleGenre') {
-        st.genre = st.genre === 'td' ? 'radial' : 'td';
-        st.toastText = st.genre === 'td' ? '已切换：Steam 策略建造 / 塔防蓝图坞' : '已切换：射击 / 生存八向快捷轮盘';
+        const order = ['td', 'radial', 'crate'];
+        const nextIdx = (order.indexOf(st.genre) + 1) % order.length;
+        st.genre = order[nextIdx];
+        const msgs = {
+          td: '已切换：Steam 策略建造 / 塔防蓝图坞',
+          radial: '已切换：FPS 八向快捷轮盘 & 准星微弧',
+          crate: '已切换：生存双栏拆箱与快捷合成 (Split-Crate)',
+        };
+        st.toastText = msgs[st.genre];
         st.toastTimer = 1.5;
         playSfxSafe(scene, 'tab');
         return true;
@@ -2313,8 +2478,11 @@
       if (actionId === 'nextSlot' || actionId === 'next' || actionId === 'navRight') {
         if (st.genre === 'td') {
           st.selectedSlot = (st.selectedSlot + 1) % TD_BLUEPRINTS.length;
-        } else {
+        } else if (st.genre === 'radial') {
           st.radialIdx = (st.radialIdx + 1) % RADIAL_SECTORS.length;
+        } else {
+          st.crateIdx = (st.crateIdx + 1) % st.crateItems.length;
+          st.recipeIdx = (st.recipeIdx + 1) % SURVIVAL_RECIPES.length;
         }
         playSfxSafe(scene, 'move');
         return true;
@@ -2322,8 +2490,11 @@
       if (actionId === 'prev' || actionId === 'navLeft') {
         if (st.genre === 'td') {
           st.selectedSlot = (st.selectedSlot + TD_BLUEPRINTS.length - 1) % TD_BLUEPRINTS.length;
-        } else {
+        } else if (st.genre === 'radial') {
           st.radialIdx = (st.radialIdx + RADIAL_SECTORS.length - 1) % RADIAL_SECTORS.length;
+        } else {
+          st.crateIdx = (st.crateIdx + st.crateItems.length - 1) % st.crateItems.length;
+          st.recipeIdx = (st.recipeIdx + SURVIVAL_RECIPES.length - 1) % SURVIVAL_RECIPES.length;
         }
         playSfxSafe(scene, 'move');
         return true;
@@ -2345,7 +2516,7 @@
           st.toastText = `已部署「${bp.name}」(-${bp.cost}⚙) · 射程预览已更新`;
           st.toastTimer = 1.6;
           playSfxSafe(scene, 'equip');
-        } else {
+        } else if (st.genre === 'radial') {
           const sec = RADIAL_SECTORS[st.radialIdx];
           if (sec.id === 'rifle' || sec.id === 'shotgun') {
             st.ammo = st.ammo > 3 ? st.ammo - 3 : st.ammoMax;
@@ -2354,10 +2525,50 @@
           st.toastText = st.lastCmd;
           st.toastTimer = 1.6;
           playSfxSafe(scene, 'confirm');
+        } else {
+          // One-click transfer from crate + quick craft
+          const item = st.crateItems[st.crateIdx];
+          const rec = SURVIVAL_RECIPES[st.recipeIdx % SURVIVAL_RECIPES.length];
+          if (item && item.count > 0) {
+            const moved = Math.min(2, item.count);
+            item.count -= moved;
+            const packHit = st.packItems.find((p) => p.name === item.name);
+            if (packHit) packHit.count += moved;
+            else st.packItems[0].count += moved;
+            if (item.count <= 0) st.crateItems[st.crateIdx] = null;
+            st.weightKg = Math.min(st.weightMax - 1.2, Number((st.weightKg + 0.8).toFixed(1)));
+            st.craftedCount += 1;
+            st.toastText = `一键转移 ${item.name}×${moved} 并快捷合成「${rec.name}」!`;
+          } else {
+            st.craftedCount += 1;
+            st.toastText = `已快捷合成「${rec.name}」· 累计 ${st.craftedCount} 件`;
+          }
+          st.toastTimer = 1.7;
+          playSfxSafe(scene, 'equip');
         }
         return true;
       }
       if (actionId === 'cyclePriority') {
+        if (st.genre === 'crate') {
+          const item = st.crateItems[st.crateIdx];
+          if (item && item.count >= 2) {
+            const half = Math.floor(item.count / 2);
+            const rem = item.count - half;
+            const emptyIdx = st.crateItems.findIndex((x) => !x);
+            if (emptyIdx >= 0) {
+              item.count = rem;
+              st.crateItems[emptyIdx] = { name: item.name, icon: item.icon, count: half, col: item.col };
+              st.toastText = `已拆分堆叠：${item.name} → ×${rem} + ×${half}`;
+            } else {
+              st.toastText = `储物箱已满 · 先 [Enter] 转移部分物资`;
+            }
+          } else {
+            st.toastText = `当前格不足 2 件，[→] 切换可拆分堆叠格`;
+          }
+          st.toastTimer = 1.6;
+          playSfxSafe(scene, 'move');
+          return true;
+        }
         st.priorityIdx = (st.priorityIdx + 1) % TD_PRIORITIES.length;
         st.toastText = `炮塔索敌策略 → ${TD_PRIORITIES[st.priorityIdx]}`;
         st.toastTimer = 1.5;
@@ -2379,9 +2590,43 @@
             }),
           ];
         }
+        if (L.genre === 'crate') {
+          return [makeBox('builderDeadCrateDump', L.deadCrate.x, L.deadCrate.y, L.deadCrate.w, L.deadCrate.h, {
+            role: 'modal', critical: true, focusable: true, zoneLabel: '反例 · 无双栏单列文本仓库',
+          })];
+        }
         return [makeBox('builderDeadDropdown', L.deadList.x, L.deadList.y, L.deadList.w, L.deadList.h, {
           role: 'modal', critical: true, focusable: true, zoneLabel: '反例 · 挡准星纯文本下拉表',
         })];
+      }
+
+      if (L.genre === 'crate') {
+        return [
+          makeBox('crateTopBar', L.crateTopBar.x, L.crateTopBar.y, L.crateTopBar.w, L.crateTopBar.h, {
+            role: 'hud', critical: true, focusable: false, zoneLabel: '生存负重与操作顶条',
+          }),
+          makeBox('cratePlayerPack', L.cratePlayerPack.x, L.cratePlayerPack.y, L.cratePlayerPack.w, L.cratePlayerPack.h, {
+            role: 'panel', critical: true, focusable: true,
+            focusNeighbors: L.portrait
+              ? { up: 'crateWorldBox', down: 'crateQuickCraft', left: null, right: null }
+              : { down: 'crateQuickCraft', right: 'crateWorldBox', up: 'crateQuickCraft', left: 'crateWorldBox' },
+            zoneLabel: '左侧随身行囊格',
+          }),
+          makeBox('crateQuickCraft', L.crateQuickCraft.x, L.crateQuickCraft.y, L.crateQuickCraft.w, L.crateQuickCraft.h, {
+            role: 'action', critical: true, focusable: true,
+            focusNeighbors: L.portrait
+              ? { up: 'cratePlayerPack', down: 'crateWorldBox', left: null, right: null }
+              : { up: 'cratePlayerPack', right: 'crateWorldBox', down: 'cratePlayerPack', left: 'crateWorldBox' },
+            zoneLabel: '快捷合成与材料进度条',
+          }),
+          makeBox('crateWorldBox', L.crateWorldBox.x, L.crateWorldBox.y, L.crateWorldBox.w, L.crateWorldBox.h, {
+            role: 'panel', critical: true, focusable: true,
+            focusNeighbors: L.portrait
+              ? { down: 'cratePlayerPack', up: 'crateQuickCraft', left: null, right: null }
+              : { left: 'cratePlayerPack', right: 'crateQuickCraft', up: 'cratePlayerPack', down: 'crateQuickCraft' },
+            zoneLabel: '右侧野外补给箱与拆分',
+          }),
+        ];
       }
 
       if (L.genre === 'td') {
@@ -2469,6 +2714,27 @@
           ctx.font = `800 11px ${FONT_STACK}`;
           ctx.fillStyle = '#9ca3af';
           ctx.fillText('被挤压的战场', dg.x + dg.w / 2, dg.y + dg.h / 2);
+        } else if (L.genre === 'crate') {
+          const dc = L.deadCrate;
+          drawPanelSafe(scene, ctx, dc.x, dc.y, dc.w, dc.h, 'normal');
+          ctx.textAlign = 'left';
+          ctx.font = `900 11px ${FONT_STACK}`;
+          ctx.fillStyle = '#f87171';
+          ctx.fillText('单列文本仓库（无双栏对照 · 逐件拖拽）', dc.x + 10, dc.y + 20);
+          ctx.font = `500 10px ${FONT_STACK}`;
+          ctx.fillStyle = '#9ca3af';
+          const lines = [
+            '• 木板 x12 (手动输入数量转移)',
+            '• 铁锭 x6  (需切出界面查找配方)',
+            '• 草药 x4  (无材料满足度进度条)',
+            '• 绳索 x5  (无快捷合成栏)',
+            '• 松木 x16 (无法快捷半组拆分)',
+            '• 齿轮 x4  (背包与箱子来回切换)',
+          ];
+          for (let i = 0; i < lines.length; i++) {
+            const ly = dc.y + 44 + i * 24;
+            if (ly < dc.y + dc.h - 10) ctx.fillText(clipText(ctx, lines[i], dc.w - 20), dc.x + 10, ly);
+          }
         } else {
           const dl = L.deadList;
           drawPanelSafe(scene, ctx, dl.x, dl.y, dl.w, dl.h, 'normal');
@@ -2723,7 +2989,7 @@
           }
           if (isSel) drawGlideCursorSafe(scene, ctx, { x: sx, y: slotY, w: slotW, h: slotH });
         }
-      } else {
+      } else if (L.genre === 'radial') {
         // ==================== ON MODE: FPS / SURVIVAL 8-SECTOR RADIAL WHEEL ====================
         // 1) Top Compass Bearing Strip
         const cp = L.compass;
@@ -2795,7 +3061,7 @@
           ctx.fillText(sec.label, ix, iy + isz / 2 + 5);
         }
 
-        // Center Deadzone Ring with Active Sector Readout & [Enter] Trigger Hint
+        // Center Deadzone Ring with Crosshair Micro-Arcs (Ammo Left + Stamina Right) & [Enter] Trigger Hint
         const curSec = RADIAL_SECTORS[st.radialIdx];
         ctx.fillStyle = th.panelBg;
         ctx.beginPath();
@@ -2804,6 +3070,36 @@
         ctx.strokeStyle = acc.gold;
         ctx.lineWidth = 2;
         ctx.stroke();
+
+        // Crosshair Micro-Arcs hugging inner deadzone ring
+        const microR = innerR - 4;
+        if (microR >= 18) {
+          const ammoRatio = clamp(st.ammo / Math.max(1, st.ammoMax), 0, 1);
+          // Left micro-arc (Ammo)
+          ctx.strokeStyle = acc.divider;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(rcx, rcy, microR, Math.PI * 0.68, Math.PI * 1.32);
+          ctx.stroke();
+          ctx.strokeStyle = acc.cyan;
+          ctx.beginPath();
+          ctx.arc(rcx, rcy, microR, Math.PI * 1.32 - (Math.PI * 0.64) * ammoRatio, Math.PI * 1.32);
+          ctx.stroke();
+          // Right micro-arc (Stamina / Shield)
+          ctx.strokeStyle = acc.divider;
+          ctx.beginPath();
+          ctx.arc(rcx, rcy, microR, -Math.PI * 0.32, Math.PI * 0.32);
+          ctx.stroke();
+          ctx.strokeStyle = acc.up;
+          ctx.beginPath();
+          ctx.arc(rcx, rcy, microR, Math.PI * 0.32 - (Math.PI * 0.64) * st.stamina, Math.PI * 0.32);
+          ctx.stroke();
+        }
+        // Subtle 4 crosshair ticks around center label
+        ctx.fillStyle = acc.cyan;
+        ctx.fillRect(rcx - 1, rcy - innerR + 3, 2, 4);
+        ctx.fillRect(rcx - 1, rcy + innerR - 7, 2, 4);
+
         ctx.textAlign = 'center';
         ctx.font = `900 ${innerR >= 36 ? 12 : 10.5}px ${FONT_STACK}`;
         ctx.fillStyle = acc.gold;
@@ -2822,8 +3118,138 @@
         ctx.fillText(`${st.ammo}`, ab.x + 32, ab.y + 20);
         ctx.font = `700 10px ${FONT_STACK}`;
         ctx.fillStyle = th.muted;
-        ctx.fillText(`/ ${st.ammoMax}  · [Tab] 建造`, ab.x + 52, ab.y + 20);
+        ctx.fillText(`/ ${st.ammoMax}  · [Tab] 拆箱`, ab.x + 52, ab.y + 20);
         drawBarSafe(scene, ctx, ab.x + 32, ab.y + 26, ab.w - 42, 6, st.stamina, 0, 0, acc.up, '#ffffff');
+      } else if (L.genre === 'crate') {
+        // ==================== ON MODE: SURVIVAL SPLIT-CRATE & QUICK CRAFT ====================
+        // 1) Top Weight & Controls Bar
+        const tb = L.crateTopBar;
+        drawPanelSafe(scene, ctx, tb.x, tb.y, tb.w, tb.h, 'normal');
+        drawIconSafe(scene, ctx, 'chest', tb.x + 8, tb.y + Math.round((tb.h - 15) / 2), 15);
+        ctx.textAlign = 'left';
+        ctx.font = `900 ${L.portrait ? 9.5 : 11}px ${FONT_STACK}`;
+        ctx.fillStyle = acc.gold;
+        const headTxt = L.portrait
+          ? `生存拆箱 · ${st.weightKg.toFixed(1)}/${st.weightMax}kg · [Enter]转移`
+          : `生存双栏拆箱 · 负重 ${st.weightKg.toFixed(1)}/${st.weightMax}kg · [Enter] 转移/合成 · [P] 拆分`;
+        ctx.fillText(clipText(ctx, headTxt, tb.w - (L.portrait ? 28 : 118)), tb.x + 27, tb.y + Math.round(tb.h * 0.65));
+        if (!L.portrait) {
+          ctx.textAlign = 'right';
+          ctx.font = `800 9.5px ${FONT_STACK}`;
+          ctx.fillStyle = th.muted;
+          ctx.fillText('[Tab] 切塔防', tb.x + tb.w - 10, tb.y + Math.round(tb.h * 0.65));
+        }
+
+        // Helper to draw a 3x2 survival item grid inside a box
+        const drawItemGrid = (box, items, title, sub, activeIdx, showHints) => {
+          drawPanelSafe(scene, ctx, box.x, box.y, box.w, box.h, 'normal');
+          ctx.textAlign = 'left';
+          ctx.font = `900 ${L.compact ? 10.5 : 11.5}px ${FONT_STACK}`;
+          ctx.fillStyle = th.text;
+          ctx.fillText(title, box.x + 10, box.y + 18);
+          ctx.textAlign = 'right';
+          ctx.font = `800 9px ${FONT_STACK}`;
+          ctx.fillStyle = th.muted;
+          ctx.fillText(clipText(ctx, sub, box.w - 110), box.x + box.w - 10, box.y + 18);
+
+          const footReserve = showHints ? (L.compact ? 30 : 34) : 8;
+          const topOff = 24;
+          const pad = 8;
+          const gGap = 5;
+          const cols = 3, rows = 2;
+          const slotW = Math.floor((box.w - pad * 2 - gGap * (cols - 1)) / cols);
+          const slotH = Math.max(24, Math.floor((box.h - topOff - footReserve - gGap * (rows - 1)) / rows));
+
+          for (let i = 0; i < 6; i++) {
+            const r = Math.floor(i / cols), c = i % cols;
+            const sx = box.x + pad + c * (slotW + gGap);
+            const sy = box.y + topOff + r * (slotH + gGap);
+            const it = items[i];
+            const isSel = i === activeIdx;
+            drawSlotSafe(scene, ctx, sx, sy, slotW, slotH, {
+              rarityColor: it ? it.col : null,
+              selected: isSel,
+              targetHighlight: isSel && Boolean(it),
+            });
+            if (it) {
+              const isz = Math.min(20, slotH - 10, Math.floor(slotW * 0.34));
+              drawIconSafe(scene, ctx, it.icon, sx + 6, sy + Math.round((slotH - isz) / 2), isz);
+              ctx.textAlign = 'left';
+              ctx.font = `800 ${L.portrait ? 9 : 10}px ${FONT_STACK}`;
+              ctx.fillStyle = th.text;
+              ctx.fillText(clipText(ctx, it.name, slotW - isz - 12), sx + isz + 10, sy + Math.round(slotH * 0.44));
+              ctx.font = `900 9.5px ${FONT_STACK}`;
+              ctx.fillStyle = acc.gold;
+              ctx.fillText(`×${it.count}`, sx + isz + 10, sy + Math.round(slotH * 0.80));
+            } else {
+              ctx.textAlign = 'center';
+              ctx.font = `700 9px ${FONT_STACK}`;
+              ctx.fillStyle = th.muted;
+              ctx.fillText('空位', sx + slotW / 2, sy + Math.round(slotH * 0.6));
+            }
+            if (isSel) drawGlideCursorSafe(scene, ctx, { x: sx, y: sy, w: slotW, h: slotH });
+          }
+
+          if (showHints) {
+            const btnY = box.y + box.h - footReserve + 4;
+            const btnH = footReserve - 10;
+            const halfW = Math.floor((box.w - 22) / 2);
+            drawStyledButton(scene, ctx, box.x + 8, btnY, halfW, btnH, { fill: acc.ctaFill, hi: acc.ctaHi });
+            ctx.textAlign = 'center';
+            ctx.font = `900 ${L.portrait ? 9 : 10}px ${FONT_STACK}`;
+            ctx.fillStyle = acc.ctaText;
+            ctx.fillText(clipText(ctx, '[Enter] 转移/合成', halfW - 6), box.x + 8 + halfW / 2, btnY + Math.round(btnH * 0.66));
+
+            drawStyledButton(scene, ctx, box.x + 14 + halfW, btnY, halfW, btnH, { fill: acc.ghostFill, hi: acc.gold });
+            ctx.fillStyle = acc.gold;
+            ctx.fillText(clipText(ctx, '[P] 半组拆分', halfW - 6), box.x + 14 + halfW + halfW / 2, btnY + Math.round(btnH * 0.66));
+          }
+        };
+
+        // 2) Player Pack
+        drawItemGrid(L.cratePlayerPack, st.packItems, '随身行囊', `${st.weightKg.toFixed(1)}/${st.weightMax}kg`, -1, false);
+
+        // 3) World Storage Crate
+        drawItemGrid(L.crateWorldBox, st.crateItems, '野外补给箱 (Crate)', '[→] 切格 · 双栏直传', st.crateIdx, true);
+
+        // 4) Quick Craft Recipes with Material Progress Bars
+        const qc = L.crateQuickCraft;
+        drawPanelSafe(scene, ctx, qc.x, qc.y, qc.w, qc.h, 'normal');
+        ctx.textAlign = 'left';
+        ctx.font = `900 ${L.compact ? 10.5 : 11.5}px ${FONT_STACK}`;
+        ctx.fillStyle = acc.cyan;
+        ctx.fillText('快捷合成 (Quick Craft)', qc.x + 10, qc.y + 18);
+        ctx.textAlign = 'right';
+        ctx.font = `800 9px ${FONT_STACK}`;
+        ctx.fillStyle = acc.up;
+        ctx.fillText(`已合成 ${st.craftedCount} 件`, qc.x + qc.w - 10, qc.y + 18);
+
+        const showCount = (qc.h < 108) ? 2 : 3;
+        const rGap = 4;
+        const rTop = qc.y + 24;
+        const rH = Math.max(24, Math.floor((qc.h - 30 - rGap * (showCount - 1)) / showCount));
+        for (let i = 0; i < showCount; i++) {
+          const rec = SURVIVAL_RECIPES[(st.recipeIdx + i) % SURVIVAL_RECIPES.length];
+          const isSel = i === 0;
+          const ry = rTop + i * (rH + rGap);
+          drawSlotSafe(scene, ctx, qc.x + 8, ry, qc.w - 16, rH, {
+            rarityColor: rec.col,
+            selected: isSel,
+          });
+          const isz = Math.min(18, rH - 8);
+          drawIconSafe(scene, ctx, rec.icon, qc.x + 14, ry + Math.round((rH - isz) / 2), isz);
+          const rx = qc.x + 20 + isz;
+          const rw = qc.w - (rx - qc.x) - 66;
+          ctx.textAlign = 'left';
+          ctx.font = `900 9.5px ${FONT_STACK}`;
+          ctx.fillStyle = th.text;
+          ctx.fillText(clipText(ctx, `${rec.name} · ${rec.reqText}`, rw), rx, ry + Math.round(rH * 0.44));
+          drawBarSafe(scene, ctx, rx, ry + Math.round(rH * 0.60), Math.max(40, rw), 5, 1.0, 0, 0, acc.up, '#ffffff');
+          ctx.textAlign = 'right';
+          ctx.font = `900 9px ${FONT_STACK}`;
+          ctx.fillStyle = isSel ? acc.gold : acc.up;
+          ctx.fillText(isSel ? '★可合成' : '材料足', qc.x + qc.w - 14, ry + Math.round(rH * 0.62));
+        }
       }
 
       if (st.toastTimer > 0 && st.toastText) {

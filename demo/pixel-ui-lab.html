@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>全品类游戏 UI 交互实验室 · Pixel UI Lab v3.0</title>
+<title>全品类游戏 UI 交互实验室 · Pixel UI Lab v3.5</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230c0e1a'/%3E%3Crect x='2' y='2' width='12' height='12' fill='none' stroke='%23f3c969' stroke-width='2'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%235ce1e6'/%3E%3C/svg%3E" />
 <style>
   :root {
@@ -127,7 +127,7 @@
 <body>
 <header>
   <div class="brand">
-    <h1>全品类游戏 UI 交互实验室 <small>v3.0 · 10-Screen × 6-Style × Steam/iOS/Poki</small></h1>
+    <h1>全品类游戏 UI 交互实验室 <small>v3.5 · 12-Tab (22 Layouts) × 8-Style × Steam/iOS/Poki</small></h1>
     <a class="repo" href="https://github.com/chaojijunquan/game-ui-guide" target="_blank" rel="noopener">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
       <b>chaojijunquan/game-ui-guide</b>
@@ -135,32 +135,35 @@
     </a>
   </div>
   <div class="keys">
-    <span class="key" data-k="1">1-9/0</span>切十屏
+    <span class="key" data-k="1">1-9/0/-/=</span>切12屏
     <span class="key" data-k="j">J</span>轻击/挥剑
     <span class="key" data-k="k">K</span>重击/冲突
     <span class="key" data-k="l">L</span>终结
-    <span class="key" data-k="c">C</span>连招/领奖
-    <span class="key" data-k="enter">Enter</span>确认/穿戴
+    <span class="key" data-k="c">C</span>连招/倍率
+    <span class="key" data-k="enter">Enter</span>确认/充能
     <span class="key" data-k="arrowright">←→</span>游标
   </div>
 </header>
 
-<nav class="screen-nav-bar" aria-label="十大游戏生命周期与跨平台界面切换">
+<nav class="screen-nav-bar" aria-label="十二大游戏生命周期与全品类界面切换">
   <div class="screen-tabs" id="screenSeg">
     <button data-screen="title"><em>1</em>开始标题</button>
     <button data-screen="options"><em>2</em>选项设置</button>
     <button data-screen="charcreate"><em>3</em>角色创建</button>
     <button data-screen="overworld"><em>4</em>探索主界面</button>
     <button data-screen="paperdoll"><em>5</em>背包纸娃娃</button>
-    <button data-screen="combat" class="active"><em>6</em>多品类战斗</button>
-    <button data-screen="settlement"><em>7</em>分拍结算</button>
-    <button data-screen="poki"><em>8</em>Poki即玩</button>
-    <button data-screen="ioslobby"><em>9</em>iOS主城抽卡</button>
-    <button data-screen="builder"><em>0</em>建造与轮盘</button>
+    <button data-screen="progression"><em>6</em>养成与商店</button>
+    <button data-screen="combat" class="active"><em>7</em>多品类战斗</button>
+    <button data-screen="settlement"><em>8</em>分拍结算</button>
+    <button data-screen="poki"><em>9</em>Poki即玩</button>
+    <button data-screen="ioslobby"><em>0</em>iOS主城抽卡</button>
+    <button data-screen="builder"><em>-</em>建造与轮盘</button>
+    <button data-screen="genres"><em>=</em>格斗/竞速/VN/放置</button>
   </div>
   <div class="seg genre" id="genreSeg">
     <button data-genre="arpg" class="active">⚔ 动作 ARPG</button>
     <button data-genre="turncards">🃏 回合卡牌</button>
+    <button data-genre="srpg">♟ 战棋 SRPG</button>
   </div>
 </nav>
 
@@ -181,6 +184,8 @@
         <button data-theme="juicy">糖果圆角</button>
         <button data-theme="scifi">科幻全息</button>
         <button data-theme="cozy">手绘暖纸</button>
+        <button data-theme="obsidian">暗黑哥特</button>
+        <button data-theme="anime">二次元玻璃</button>
       </div>
       <div class="seg">
         <button id="btnSound" class="active">🔊 音效开</button>
@@ -272,6 +277,7 @@
 <script src="engine/screens_flow.js"></script>
 <script src="engine/screens_systems.js"></script>
 <script src="engine/screens_platforms.js"></script>
+<script src="engine/screens_genres.js"></script>
 <script>
 (() => {
   const { PixelUIScene, UISound } = window.PixelUILib;
@@ -361,6 +367,18 @@
         { id: 'sort', label: '📐 错峰重排/拼格', key: 'R', hi: true },
       ],
     },
+    progression: {
+      name: '养成与商店',
+      offPill: 'OFF · 无连线扁平误触技能按钮 / 无立绘与词条解释的拥挤纯文字商店墙',
+      onPill: 'ON · 三态星图技能树 + 680ms 长按充能防误触 ↔ 铁匠双栏商店 + NPC 立绘嵌套词条',
+      hint: '按 <b>Tab</b> 在「星图技能树（680ms Hold-to-Confirm）」与「铁匠商店 + NPC 对话嵌套词条」之间切换；按 <b>Enter</b> 充能解锁或交易，按 <b>G</b> 展开二级嵌套词条卡！',
+      actions: [
+        { id: 'toggleMode', label: '🔀 技能星图 ↔ 对话商店', key: 'Tab', hi: true },
+        { id: 'nextNode', label: '▶ 下一节点/商品', key: '→' },
+        { id: 'holdUnlock', label: '⚡ 680ms 充能 / 交易', key: 'Enter', hi: true },
+        { id: 'toggleGlossary', label: '📖 展开嵌套词条', key: 'G' },
+      ],
+    },
     combat_arpg: {
       name: '战斗 · ARPG',
       offPill: 'OFF · 无打击感 + 死板白盒 UI（无刀光/无顿帧/无击退/无残影/震屏晃 HUD）',
@@ -390,6 +408,19 @@
         { id: 'playCard', label: '🃏 打出选中卡牌', key: 'Enter', hi: true },
         { id: 'endTurn', label: '⏭ 结束回合', key: 'E', hi: true },
         { id: 'enemyAct', label: '💥 触发敌方行动', key: 'H' },
+      ],
+    },
+    combat_srpg: {
+      name: '战斗 · 战棋 SRPG',
+      offPill: 'OFF · 无移动/攻击色块高亮、无战前命中/反击预测条与地形高差标注',
+      onPill: 'ON · 顶部战前交锋预测条 + 7×5 蓝移红攻高差地形格 + 地形卡 + 四键指令与悔棋',
+      hint: '按 <b>←/→</b> 切换战术落位格，顶部<b>战前交锋预测条</b>与左下地形高差卡同步刷新；按 <b>Enter</b> 执行突击并触发双残影血条，按 <b>U</b> 一键悔棋回退站位与血量！',
+      actions: [
+        { id: 'prev', label: '◀ 上一战术格', key: '←' },
+        { id: 'next', label: '▶ 下一战术格', key: '→' },
+        { id: 'nextCmd', label: '🧭 切换战术指令', key: 'Tab' },
+        { id: 'confirm', label: '⚔ 执行战棋行动', key: 'Enter', hi: true },
+        { id: 'undo', label: '↩ 悔棋撤回', key: 'U', hi: true },
       ],
     },
     settlement: {
@@ -430,19 +461,35 @@
     builder: {
       name: '建造与轮盘',
       offPill: 'OFF · 45% 不透明灰表格死死遮住建造网格 / 原始纯文字下拉菜单',
-      onPill: 'ON · Steam 策略建造蓝图坞（3×3 网格虚影 + 射程圈 + 检查器）↔ 八向快捷轮盘',
-      hint: '建议切到 <b>SteamDeck 16:10</b> 体验掌机可读性；按 <b>Tab</b> 切换「策略塔防蓝图坞」与「FPS/生存八向快捷轮盘」，按 <b>→</b> 切换蓝图/扇区，按 <b>Enter</b> 建造或触发指令！',
+      onPill: 'ON · 策略建造蓝图坞 ↔ FPS 八向快捷轮盘 ↔ 生存双栏拆箱与快捷合成（三模无缝切换）',
+      hint: '按 <b>Tab</b> 在「策略塔防蓝图坞 → FPS 八向轮盘 → 生存双栏拆箱与快捷合成」三模循环；按 <b>→</b> 切槽位，按 <b>Enter</b> 建造/触发/转移合成！',
       actions: [
-        { id: 'toggleGenre', label: '🔀 建造坞 ↔ 八向轮盘', key: 'Tab', hi: true },
-        { id: 'nextSlot', label: '▶ 下一个蓝图/扇区', key: '→' },
-        { id: 'placeOrUse', label: '🔧 建造 / 触发轮盘', key: 'Enter', hi: true },
-        { id: 'cyclePriority', label: '🎯 切换索敌优先级', key: 'P' },
+        { id: 'toggleGenre', label: '🔀 建造 ↔ 轮盘 ↔ 拆箱', key: 'Tab', hi: true },
+        { id: 'nextSlot', label: '▶ 下一个槽位/扇区', key: '→' },
+        { id: 'placeOrUse', label: '🔧 建造/触发/合成', key: 'Enter', hi: true },
+        { id: 'cyclePriority', label: '🎯 策略 / 拆分堆叠', key: 'P' },
+      ],
+    },
+    genres: {
+      name: '格斗/竞速/VN/放置',
+      offPill: 'OFF · 单侧不对称血条 / 满屏纯文字车速 / 遮脸对话框 / 无倍率单点清单',
+      onPill: 'ON · 格斗对称残影气槽 · 竞速弧形转速氮气 · 视觉小说净屏赏图 · 放置 ×1/×10/×100/MAX',
+      hint: '按 <b>Tab</b> 切换 4 大专项品类（格斗 / 竞速 / 视觉小说 / 放置增量）；按 <b>Enter</b> 触发核心反馈，按 <b>C</b> 切换连击/分支/批量倍率，按 <b>H</b> 体验帧优势/净屏赏图/离线结算！',
+      actions: [
+        { id: 'nextGenre', label: '🔀 切 4 大专项品类', key: 'Tab', hi: true },
+        { id: 'actPrimary', label: '⚡ 主交互（出招/氮气/推进/购买）', key: 'Enter', hi: true },
+        { id: 'actSecondary', label: '✨ 次交互（超杀/分段/分支/倍率）', key: 'C' },
+        { id: 'toggleClean', label: '👁 帧数/小地图/净屏/离线', key: 'H' },
       ],
     },
   };
 
   function getMetaKey() {
-    if (currentScreen === 'combat') return currentGenre === 'turncards' ? 'combat_turncards' : 'combat_arpg';
+    if (currentScreen === 'combat') {
+      if (currentGenre === 'turncards') return 'combat_turncards';
+      if (currentGenre === 'srpg') return 'combat_srpg';
+      return 'combat_arpg';
+    }
     return currentScreen;
   }
 
@@ -478,7 +525,7 @@
   }
 
   function setScreen(id) {
-    const valid = ['title', 'options', 'charcreate', 'overworld', 'paperdoll', 'combat', 'settlement', 'poki', 'ioslobby', 'builder'];
+    const valid = ['title', 'options', 'charcreate', 'overworld', 'paperdoll', 'progression', 'combat', 'settlement', 'poki', 'ioslobby', 'builder', 'genres'];
     if (!valid.includes(id)) return;
     currentScreen = id;
     document.querySelectorAll('#screenSeg button').forEach((b) => b.classList.toggle('active', b.dataset.screen === id));
@@ -488,7 +535,7 @@
   }
 
   function setCombatGenre(genre) {
-    currentGenre = genre === 'turncards' ? 'turncards' : 'arpg';
+    currentGenre = (genre === 'turncards' || genre === 'srpg') ? genre : 'arpg';
     document.querySelectorAll('#genreSeg button').forEach((b) => b.classList.toggle('active', b.dataset.genre === currentGenre));
     sceneOff.setCombatGenre(currentGenre);
     sceneOn.setCombatGenre(currentGenre);
@@ -604,7 +651,7 @@
   const PRESETS = {
     floaty: { theme: 'astral', omega: 26, zeta: 0.58, stagger: 22, ghost: 180, reduce: false, snap: false },
     snappy: { theme: 'minimal', omega: 40, zeta: 0.88, stagger: 14, ghost: 140, reduce: false, snap: false },
-    obsidian: { theme: 'scifi', omega: 30, zeta: 0.70, stagger: 18, ghost: 200, reduce: false, snap: true },
+    obsidian: { theme: 'obsidian', omega: 30, zeta: 0.70, stagger: 18, ghost: 200, reduce: false, snap: true },
     accessible: { theme: 'cozy', omega: 32, zeta: 0.85, stagger: 0, ghost: 120, reduce: true, snap: false },
   };
   document.querySelectorAll('.presets button').forEach((btn) => {
@@ -622,7 +669,7 @@
     };
   });
 
-  const SCREEN_ORDER = ['title', 'options', 'charcreate', 'overworld', 'paperdoll', 'combat', 'settlement', 'poki', 'ioslobby', 'builder'];
+  const SCREEN_ORDER = ['title', 'options', 'charcreate', 'overworld', 'paperdoll', 'progression', 'combat', 'settlement', 'poki', 'ioslobby', 'builder', 'genres'];
   window.addEventListener('keydown', (e) => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     const k = e.key.toLowerCase();
@@ -631,11 +678,9 @@
       setScreen(SCREEN_ORDER[Number(k) - 1]);
       return;
     }
-    if (k === '0') {
-      flashKey('1');
-      setScreen(SCREEN_ORDER[9]);
-      return;
-    }
+    if (k === '0') { flashKey('1'); setScreen(SCREEN_ORDER[9]); return; }
+    if (k === '-') { flashKey('1'); setScreen(SCREEN_ORDER[10]); return; }
+    if (k === '=') { flashKey('1'); setScreen(SCREEN_ORDER[11]); return; }
     if (currentScreen === 'title') {
       if (k === 'arrowdown' || k === 's') { e.preventDefault(); triggerBoth('navDown'); }
       else if (k === 'arrowup' || k === 'w') { e.preventDefault(); triggerBoth('navUp'); }
@@ -664,6 +709,11 @@
       else if (k === 'enter') { e.preventDefault(); triggerBoth('equip'); }
       else if (k === 'tab') { e.preventDefault(); triggerBoth('filter'); }
       else if (k === 'r') triggerBoth('sort');
+    } else if (currentScreen === 'progression') {
+      if (k === 'tab') { e.preventDefault(); triggerBoth('toggleMode'); }
+      else if (k === 'arrowright' || k === 'd') { e.preventDefault(); triggerBoth('nextNode'); }
+      else if (k === 'enter' || k === ' ') { e.preventDefault(); triggerBoth('holdUnlock'); }
+      else if (k === 'g') triggerBoth('toggleGlossary');
     } else if (currentScreen === 'settlement') {
       if (k === ' ' || k === 'enter') { e.preventDefault(); triggerBoth('skipOrNext'); }
       else if (k === 'r') triggerBoth('replay');
@@ -683,6 +733,17 @@
       else if (k === 'arrowright' || k === 'd') { e.preventDefault(); triggerBoth('nextSlot'); }
       else if (k === 'enter' || k === ' ') { e.preventDefault(); triggerBoth('placeOrUse'); }
       else if (k === 'p') triggerBoth('cyclePriority');
+    } else if (currentScreen === 'genres') {
+      if (k === 'tab') { e.preventDefault(); triggerBoth('nextGenre'); }
+      else if (k === 'enter' || k === ' ') { e.preventDefault(); triggerBoth('actPrimary'); }
+      else if (k === 'c') { flashKey('c'); triggerBoth('actSecondary'); }
+      else if (k === 'h') triggerBoth('toggleClean');
+    } else if (currentScreen === 'combat' && currentGenre === 'srpg') {
+      if (k === 'arrowleft' || k === 'a') { e.preventDefault(); triggerBoth('prev'); }
+      else if (k === 'arrowright' || k === 'd') { e.preventDefault(); triggerBoth('next'); }
+      else if (k === 'tab') { e.preventDefault(); triggerBoth('nextCmd'); }
+      else if (k === 'enter' || k === ' ' || k === 'j' || k === 'k') { e.preventDefault(); triggerBoth('confirm'); }
+      else if (k === 'u' || k === 'r') triggerBoth('undo');
     } else if (currentScreen === 'combat' && currentGenre === 'turncards') {
       if (k === 'arrowleft' || k === 'a') { e.preventDefault(); triggerBoth('prevCard'); }
       else if (k === 'arrowright' || k === 'd') { e.preventDefault(); triggerBoth('nextCard'); }

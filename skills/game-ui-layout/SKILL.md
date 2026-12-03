@@ -1,42 +1,43 @@
 ---
 name: game-ui-layout
 description: >-
-  输出覆盖 90%+ 现代游戏的 15 大全平台界面可执行布局蓝图（黄金区划比例、组件树、状态流转、键鼠/手柄/触屏/16:10/9:16 适配与避坑）：
-  含 RPG 10 屏核心链 + Poki 即玩循环、iOS 五栏主城/抽卡/双轨通行证、手游摇杆技能轮盘、城建塔防蓝图坞、FPS 八向轮盘与专项品类配方。
+  输出覆盖 90%+ 市面 16 大品类与全平台的 19 组界面可执行布局蓝图（黄金区划、组件树、状态机、多端/输入适配、动效与避坑），
+  自带零依赖 generate_blueprint.py 一键生成 0 重叠、非对称安全区、焦点闭环的 widgets.json 与规格卡。
   定方案用 game-ui-brief；写代码用 game-ui-add；评测打分用 game-ui-eval。
 ---
 
-# 全平台·15 大游戏界面布局与交互蓝图（v3.0）
+# 全平台·16 品类·19 组界面布局蓝图与生成器（v3.5）
 
-将 `game-ui-brief` 定好的任务卡，拆解为**可直接画线框与写容器树**的界面蓝图。每屏提供 7 项规格：**定位 / 区划比例 / 组件树 / 状态流转 / 多端与输入适配 / 动效时序 / 避坑红线**。
+将 `game-ui-brief` 任务卡拆解为**可直接编码与 `ui_probe.py` 自动验收**的界面蓝图与确定性布局坐标。
 
 参考蓝图（按需查阅对应屏号）：
 - 屏 01–05（标题 / 设置中枢 / 创角 / 探索 HUD / 4 品类战斗）：[`references/screens-01-to-05.md`](references/screens-01-to-05.md)
 - 屏 06–10（3 范式背包+纸娃娃+差值 / 技能树锻造 / 商店对话任务 / 4 拍结算 / 5 层路由栈）：[`references/screens-06-to-10.md`](references/screens-06-to-10.md)
-- 屏 11–15（Poki 即玩循环 / iOS 主城·抽卡·通行证 / 手游摇杆轮盘 / 城建塔防蓝图坞 / FPS 轮盘与专项品类）：[`references/screens-11-to-15-platforms-genres.md`](references/screens-11-to-15-platforms-genres.md)
+- 屏 11–15（Poki 即玩 / iOS 主城·抽卡·通行证 / 手游摇杆轮盘 / 城建塔防蓝图坞 / FPS 轮盘）：[`references/screens-11-to-15-platforms-genres.md`](references/screens-11-to-15-platforms-genres.md)
+- 屏 16–19（星图长按技能树 / 立绘嵌套词条+商店 / SRPG 战报+生存拆箱 / 格斗·竞速·VN·放置七段蓝图）：[`references/screens-16-to-19-specialized-genres.md`](references/screens-16-to-19-specialized-genres.md)
+
+## 一行命令生成确定性布局与 `widgets.json`
+
+```bash
+python scripts/generate_blueprint.py --list
+python scripts/generate_blueprint.py --screen fighting --platform steam --aspect 16:9 --style pop --out-manifest fighting.json --out-md fighting.md
+python scripts/generate_blueprint.py --genre srpg --platform steam-deck --style minimal --out-manifest srpg_deck.json
+```
+
+脚本内置零越界、零重叠、非对称 iOS 灵动岛（顶 ≥ `4.5%`/底 ≥ `3.1%`）、Deck 行高 ≥ `18px`、探索 ≤ `12%` / Poki `< 7%` 与焦点环闭环校验，产出清单可直接喂给 `game-ui-eval` 的 `ui_probe.py`。
 
 ## 执行步骤
 
-1. **锁定目标屏与五端视口矩阵**
-   - 明确目标视口：`Steam 16:9` (1920×1080)、`Steam Deck 16:10` (1280×800)、`超宽 21:9` (2560×1080)、`iOS 竖屏 9:16`（顶部灵动岛 ≥ `4.5%`、底部 Home 条 ≥ `3.1%` 非对称安全区）与 `Poki Web` iframe。
-   - 核对输入组合：KBM（悬停/拖拽/热键）+ 手柄（D-pad 网格/肩键切页/焦点记忆）+ 触屏（`≥ 44×44pt` 热区，拇指自然弧区）。
-
-2. **按屏套用黄金区划与零重叠数学不变量**
-   - 读取对应参考蓝图，所有顶层容器严格落在非对称安全区 `[safe.x, safe.x+safe.w] × [safe.y, safe.y+safe.h]` 内（底边一律用 `safe.y + safe.h` 算，**严禁写 `h - safe.y`**）。
-   - **零重叠与占比硬线**：同层任意两顶层面板交集面积必须 `=== 0`；探索 HUD ≤ `12%`，Poki 局内 HUD `< 7%`（上限 `< 10%`）。
-
-3. **补齐状态机、伦理护栏与焦点闭环**
-   - 画出关键交互状态流（脏数据守卫、`650–850ms` Hold-to-Confirm、结算二段跳过 + `280–350ms` 冷却锁、Poki 等权诚实领取、触控技能拖拽取消区）。
-   - 为所有 `focusable` 控件声明闭环 `focusNeighbors`，确保 `ui_probe.py` 审计零死路、零陷阱。
-
-4. **输出单屏布局规格卡**（可直接移交 `game-ui-add` 编码与 `game-ui-eval` 审计）
+1. **锁定视口矩阵与输入组合**：明确 `Steam 16:9`、`Steam Deck 16:10`、`超宽 21:9`、`iOS 竖屏 9:16`（非对称挖孔）与 `Poki Web`；核对 KBM / 手柄 / 触屏（`≥ 44pt` 热区）。
+2. **查阅对应蓝图并生成初稿**：读上述参考文档确认 7 段规格，必要时跑 `scripts/generate_blueprint.py` 导出精确安全区矩形与 `widgets.json`。
+3. **严守核心数学不变量**：所有底边一律用 `safe.y + safe.h` 推导（**严禁 `h - safe.y`**）；顶层面板两两交集 `=== 0`；全部 `focusable` 控件声明闭环 `focusNeighbors`。
+4. **按七段卡交付给 `game-ui-add` 与 `game-ui-eval`**：
 
 ```markdown
-### 界面蓝图：{屏号与名称}（归属层：L0–L4 · 平台：{Steam/Deck/iOS/Poki}）
-- 区划比例：横屏(16:9/16:10/21:9) {左/中/右占比} · 竖屏(9:16 非对称安全区) {上/中/下占比} · 占屏预算
+### 界面蓝图：{屏号与名称}（层：L0–L4 · 平台：{Steam/Deck/iOS/Poki} · 风格：{8选1}）
+- 区划比例：横屏(16:9/16:10/21:9) / 竖屏(9:16 非对称安全区) / 占屏预算
 - 组件树：{SafeRoot -> 顶层面板 -> 子控件与锚点}
-- 状态流转：{核心状态机与防误触/伦理护栏}
-- 输入与热区：KBM / 手柄(焦点拓扑) / 触屏(≥44pt 热区与拇指弧)
-- 动效与时序：{风格对应弹簧档位、级联 ≤180ms、二段跳过或拖拽取消}
-- 避坑核对：{本屏 2–3 条红线}
+- 状态流转：{脏数据 / 650–850ms 长按 / 280–350ms 跳过锁 / 拖拽取消}
+- 多端与输入：KBM / 手柄(焦点闭环) / 触屏(≥44pt 热区)
+- 动效时序 & 避坑红线：{弹簧档位、级联 ≤180ms、2–3 条本屏红线}
 ```

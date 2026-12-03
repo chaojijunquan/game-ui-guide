@@ -1,8 +1,8 @@
-# 游戏 UI 制作指南（v3.0 通用全平台多美术风格实战手册）
+# 游戏 UI 制作指南（v3.5 全品类满贯实战手册）
 
-> 2026-12 v3.0 升级版。面向独立游戏开发者与 AI 编程助手的**全市场通用游戏 UI 工程教科书**——覆盖 **10 大全生命周期界面 × 8 大现代美术风格 Token × Steam PC / Steam Deck (`16:10`) / iOS 灵动岛 / Poki 网页全生态 × 16 大游戏品类（90%+ 市面游戏）**，并贯通精致像素双层工艺、二阶飘逸弹簧、打击感顿帧解耦、跨输入焦点记忆与 `U1–U10` 客观取证验收。
+> 2026-12 v3.5 满贯版。面向独立游戏开发者与 AI 编程助手的**全市场通用游戏 UI 工程教科书**——覆盖 **12 大交互页签（22 种实机可玩布局，100% 覆盖 16 大品类）× 全部 8 套实时程序化美术风格 × Steam PC / Steam Deck (`16:10`) / iOS 灵动岛 / Poki 网页全生态**，配备可执行蓝图生成器 `generate_blueprint.py` 与 `U1–U10` 客观取证验收门禁。
 >
-> 在线动手试玩 **10 屏 × 6 美术风格 × 5 平台视口**交互实验室：[**▶ 在线试玩 Game UI Lab v3.0**](https://chaojijunquan.github.io/game-ui-guide/)（[本地源码](demo/pixel-ui-lab.html)）
+> 在线动手试玩 **12 页签（22 种布局）× 8 套美术风格 × 5 平台视口**交互实验室：[**▶ 在线试玩 Game UI Lab v3.5**](https://chaojijunquan.github.io/game-ui-guide/)（[本地源码](demo/pixel-ui-lab.html)）
 
 <img src="images/gif00-hero-showcase.gif" alt="游戏 UI v3.0 全生命周期演示：标题菜单、创角与纸娃娃换装、探索与多品类战斗、顿帧解耦残影血条、四拍结算与多平台风格切换" width="100%">
 
@@ -264,6 +264,8 @@ RPG、刷宝与肉鸽类游戏里，玩家有 `25%–40%` 的总时长花在「�
   <img alt="图 11：界面 7 技能星图合成台与界面 8 对话嵌套词条、任务手帐蓝图" src="images/diagrams/light/fig11-skilltree-dialogue-journal.png" width="100%">
 </picture>
 
+<img src="images/gif12-skilltree-srpg-dialogue.gif" alt="技能星图 680ms 长按充能确认、NPC 立绘嵌套词条铁匠商店与战棋 SRPG 战前预测实机演示" width="100%">
+
 ### 6.1 界面 7 · 技能星图与合成台（Skill Tree & Crafting）
 
 - **黄金区划**：技能星图采用 `70%` 可平移缩放画布 + 右侧 `30%` 节点详情/前置说明卡；合成台采用左 `35%` 配方树 + 中 `35%` 预览与材料缺口（绿够/红缺）+ 右 `30%` 成品属性卡。
@@ -474,7 +476,7 @@ python skills/game-ui-eval/scripts/ui_probe.py rec.gif --fps 60 --out probe_out
 | 阶段 | Skill | 核心输入 → 输出 | 对应目录 |
 |---:|---|---|---|
 | **1. 立项定预算** | **`game-ui-brief`** | 模糊需求（「做高级点/像大作」）→ 品类选型 + 10 屏流转表 + 量化施工卡与红线 | [`skills/game-ui-brief/`](skills/game-ui-brief/) |
-| **2. 画结构蓝图** | **`game-ui-layout`** | 施工卡 → 10 大界面黄金区划、组件树、3 背包/纸娃娃/4 战斗范式与多端重排蓝图 | [`skills/game-ui-layout/`](skills/game-ui-layout/) |
+| **2. 画结构蓝图** | **`game-ui-layout`** | 施工卡 → 19 大界面蓝图（含 [`screens-16-to-19-specialized-genres.md`](skills/game-ui-layout/references/screens-16-to-19-specialized-genres.md)）+ 运行 [`generate_blueprint.py`](skills/game-ui-layout/scripts/generate_blueprint.py) 一键生成零重叠 `widgets.json` | [`skills/game-ui-layout/`](skills/game-ui-layout/) |
 | **3. 写架构落地** | **`game-ui-add`** | 布局蓝图 → 接入 `UIDirector` / `UIScreenRouter` / 9-Slice / 弹簧 / 残影条 / 四拍结算 | [`skills/game-ui-add/`](skills/game-ui-add/) |
 | **4. 取证验收** | **`game-ui-eval`** | 多分辨率截图 + 60fps 录屏 → `ui_probe.py` 客观证据 + `U1–U10` 评分与 P0/P1/P2 返工清单 | [`skills/game-ui-eval/`](skills/game-ui-eval/) |
 
@@ -489,11 +491,11 @@ python skills/game-ui-eval/scripts/ui_probe.py rec.gif --fps 60 --out probe_out
 - [⑤ Steam PC / Steam Deck · iOS 灵动岛 · Poki 网页全平台流程契约](source-notes/research/05-steam-ios-poki-platform-flows.md)（Deck Verified、`59pt/34pt` 非对称硬件安全区、`44pt` 触控与 Poki SDK 生命周期）
 - [⑥ 覆盖 90%+ 市面游戏的 16 大品类 UI 布局总矩阵](source-notes/research/06-universal-90pct-genre-layout-matrix.md)（16 类屏幕流图、HUD 占比预算、输入拓扑与风格推荐）
 
-### 10.4 在线 10 屏 × 6 风格 × 5 平台交互实验室
+### 10.4 在线 12 页签（22 种实机布局）× 8 风格 × 5 平台交互实验室
 
-想要一键实测「6 套程序化美术皮肤实时变脸」「Steam Deck `16:10` 与 iOS 灵动岛 `9:16` 非对称净空」「Poki 0-Click 即玩与 2× 合规激励」「iOS 五栏主城/抽卡/通行证/扇形轮盘」「策略建造蓝图坞与 FPS 八向轮盘」，直接点击下方截图进入在线实验室：
+想要一键实测「**全部 8 套程序化美术皮肤实时变脸**」「Steam Deck `16:10` 与 iOS 灵动岛 `9:16` 非对称净空」「技能星图 `680ms` 长按充能确认 + NPC 对话嵌套词条商店」「战棋 SRPG 战前预测与悔棋」「Poki 0-Click 即玩与 2× 激励」「iOS 五栏主城/抽卡/通行证/横屏扇形轮盘 + 拖曳取消区」「策略建造蓝图坞 / FPS 八向轮盘 / 生存双栏拆箱合成」以及「格斗 / 竞速 / 视觉小说 / 放置增量（`×1/×10/×100/MAX`）」，直接点击下方截图进入在线实验室：
 
-<a href="https://chaojijunquan.github.io/game-ui-guide/demo/pixel-ui-lab.html"><img src="images/lab-screenshot.png" alt="Game UI Lab v3.0 十屏六风格五平台交互实验室截图" width="100%"></a>
+<a href="https://chaojijunquan.github.io/game-ui-guide/demo/pixel-ui-lab.html"><img src="images/lab-screenshot.png" alt="Game UI Lab v3.5 十二页签二十二种布局八风格五平台交互实验室截图" width="100%"></a>
 
 ---
 
@@ -501,7 +503,7 @@ python skills/game-ui-eval/scripts/ui_probe.py rec.gif --fps 60 --out probe_out
 
 前面十章打好了**跨风格通用的骨架**（界面栈、视觉动线、焦点记忆、零重叠几何、弹簧物理），而真正决定一款游戏「一眼识别度」的，是挂在这套骨架上的**视觉风格 Token（Art-Style Skin Tokens）**。
 
-本仓库总结了覆盖 **90%+ 市面主流游戏**的八大 UI 美术语言，并在在线实验室中内置了前 6 套可一键切换的程序化渲染皮肤：
+本仓库总结了覆盖 **90%+ 市面主流游戏**的八大 UI 美术语言，且**全部 8 套程序化渲染皮肤（含暗黑哥特锻铁与二次元玻璃态）均已内置于在线实验室中支持一键实时换肤**：
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/dark/fig19-eight-art-style-tokens.png">
@@ -598,13 +600,17 @@ python skills/game-ui-eval/scripts/ui_probe.py rec.gif --fps 60 --out probe_out
 - **FPS / 英雄射击 / 生存八向快捷轮盘（8-Sector Radial Wheel）**：
   - 顶部紧凑指南针方位条（`NW 315°` + 敌情标记）+ 左下极简弹药微条，中心保持准星微弧状态；
   - 长按快捷键唤出 **8 扇区径向轮盘**（正好契合手柄右摇杆八向肌肉记忆），激活扇区以二阶弹簧外扩 `+7px`；**中心 `35%` 直径设为取消死区**，并提供「松开触发 / 按 R3 确认」双模式防误饮稀有回复品。
+- **生存双栏拆箱与快捷合成（Survival Split-Crate & Quick Craft）**：
+  - 左侧玩家随身背包 + 快捷合成配方列表（自动聚合箱内与背包材料并以红/绿进度条示缺），右侧场景储物箱支持一键转移、`[P]` 堆叠拆分，横竖屏均严格零重叠。
 
-### 13.2 现代 90%+ 市面 16 大品类速查选型矩阵
+### 13.2 现代 90%+ 市面 16 大品类速查选型矩阵与可执行蓝图生成器
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/dark/fig24-sixteen-genre-coverage-map.png">
   <img alt="图 24：现代 90%+ 市面游戏 16 大品类 UI 布局速查选型矩阵" src="images/diagrams/light/fig24-sixteen-genre-coverage-map.png" width="100%">
 </picture>
+
+<img src="images/gif13-fighting-racing-vn-idle.gif" alt="格斗双残影气槽、竞速转速表、视觉小说立绘分支与放置增量四类专项布局实机演示" width="100%">
 
 | # | 游戏品类 | 推荐 HUD 占比 | 核心不可替代 UI 骨架 | 首选美术风格 | 主力平台适配重点 |
 |---:|---|---:|---|---|---|
@@ -625,5 +631,16 @@ python skills/game-ui-eval/scripts/ui_probe.py rec.gif --fps 60 --out probe_out
 | 15 | **Poki 网页即玩** | `< 8%` | `0-Click` 实时首屏 + 纯图标顶栏 + 合规 2× 激励 | 糖果圆角 (`juicy`) | Web 双端 · SDK `gameplayStart/Stop` |
 | 16 | **放置 / 数值增量** | `18%–24%` | 顶大数倍增产速 (`1.24M/s`) + 折叠升级列表 | 糖果圆角 / 极简 | 单手竖屏 · 批量买 `×1 / ×10 / MAX` |
 
-全部 16 大品类的完整屏幕流转图与细节参数见 [`source-notes/research/06-universal-90pct-genre-layout-matrix.md`](source-notes/research/06-universal-90pct-genre-layout-matrix.md)。
+全部 16 大品类的完整屏幕流转图见 [`source-notes/research/06-universal-90pct-genre-layout-matrix.md`](source-notes/research/06-universal-90pct-genre-layout-matrix.md)，专项高频品类（技能星图、对话商店、战棋预测、生存拆箱、格斗、竞速、视觉小说、放置增量）的七段式工程蓝图见 [`skills/game-ui-layout/references/screens-16-to-19-specialized-genres.md`](skills/game-ui-layout/references/screens-16-to-19-specialized-genres.md)。
+
+你可以直接用仓库自带的可执行脚本 [`skills/game-ui-layout/scripts/generate_blueprint.py`](skills/game-ui-layout/scripts/generate_blueprint.py) 按任意「16 品类 × 8 美术风格 × 5 平台」组合一键生成零重叠布局说明与可直接送入 `ui_probe.py` 验收的 `widgets.json`：
+
+```bash
+# 查看全部 16 大品类与 19+ 标准界面 ID
+python skills/game-ui-layout/scripts/generate_blueprint.py --list
+
+# 示例：生成 Steam Deck 16:10 极简战术风格的战棋 SRPG 布局蓝图与机检 manifest
+python skills/game-ui-layout/scripts/generate_blueprint.py --screen combat_srpg --platform steam-deck --aspect 16:10 --style minimal --out-manifest srpg_widgets.json --out-md srpg_blueprint.md
+```
+
 

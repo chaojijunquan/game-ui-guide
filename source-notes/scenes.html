@@ -28,6 +28,7 @@
 <script src="../demo/engine/screens_flow.js"></script>
 <script src="../demo/engine/screens_systems.js"></script>
 <script src="../demo/engine/screens_platforms.js"></script>
+<script src="../demo/engine/screens_genres.js"></script>
 <script>
 (() => {
   const { PixelUIScene } = window.PixelUILib;
@@ -415,6 +416,92 @@
       126: () => s.triggerScreenAction('nextSlot'),
       142: () => s.triggerScreenAction('placeOrUse'),
       158: () => s.triggerScreenAction('nextSlot'),
+    };
+    tickFn = () => {
+      if (events[frame]) events[frame]();
+      for (let k = 0; k < stepPerFrame; k++) s.step(1 / 60);
+      s.render(lane.ctx);
+    };
+  } else if (name === 'skill_srpg') {
+    // v3.5 NEW: Skill Tree 680ms Hold-to-Confirm (obsidian) -> Dialogue Shop + 2-level Nested Glossary (anime)
+    //           -> Tactical SRPG Forecast + Undo (obsidian) -> Survival Split-Crate & Quick Craft (cozy)
+    totalFrames = 232;
+    const lane = makeLane(672, 378, '⑥-A 星图技能树 · 暗黑哥特 (Gothic) + 680ms 长按充能防误触', 'gold');
+    stage.appendChild(lane.box);
+    const s = new PixelUIScene({ deadMode: false, aspect: '16:9', theme: 'obsidian', screen: 'progression' });
+    const events = {
+      0: () => { s.setTheme('obsidian'); s.setScreen('progression'); lane.tagEl.textContent = '⑥-A 星图技能树 · 暗黑哥特 (Gothic) + 680ms 长按充能防误触'; },
+      12: () => s.triggerScreenAction('holdUnlock'),
+      58: () => {
+        s.setTheme('anime');
+        s.triggerScreenAction('toggleMode');
+        lane.tagEl.textContent = '⑥-B 铁匠商店与嵌套词条 · 二次元玻璃 (Anime Glass) 二级词条卡';
+      },
+      70: () => s.triggerScreenAction('toggleGlossary'),
+      84: () => s.triggerScreenAction('toggleGlossary'),
+      98: () => s.triggerScreenAction('holdUnlock'),
+      116: () => {
+        s.setTheme('obsidian');
+        s.setScreen('combat');
+        s.setCombatGenre('srpg');
+        lane.tagEl.textContent = '⑦-C 战棋 SRPG · 战前交锋预测条 + 高差地形格 + 突击与一键悔棋';
+      },
+      128: () => s.triggerScreenAction('next'),
+      140: () => s.triggerScreenAction('confirm'),
+      158: () => s.triggerScreenAction('undo'),
+      174: () => {
+        s.setTheme('cozy');
+        s.setScreen('builder');
+        s.triggerScreenAction('toggleGenre');
+        s.triggerScreenAction('toggleGenre');
+        lane.tagEl.textContent = '⑪-C 生存双栏拆箱 · 手绘暖纸 (Cozy) 快速转移/半组拆分/快捷合成';
+      },
+      190: () => s.triggerScreenAction('nextSlot'),
+      204: () => s.triggerScreenAction('placeOrUse'),
+      216: () => s.triggerScreenAction('cyclePriority'),
+    };
+    tickFn = () => {
+      if (events[frame]) events[frame]();
+      for (let k = 0; k < stepPerFrame; k++) s.step(1 / 60);
+      s.render(lane.ctx);
+    };
+  } else if (name === 'special_genres') {
+    // v3.5 NEW: 4 Specialized Genres tour: Fighting (pop) -> Racing (scifi) -> Visual Novel (anime) -> Idle Incremental (juicy)
+    totalFrames = 236;
+    const lane = makeLane(672, 378, '⑫-A 格斗 Fighting · 对称残影双血条 + 气槽 + 帧优势训练条', 'on');
+    stage.appendChild(lane.box);
+    const s = new PixelUIScene({ deadMode: false, aspect: '16:9', theme: 'pop', screen: 'genres' });
+    const events = {
+      0: () => { s.setTheme('pop'); s.setScreen('genres'); lane.tagEl.textContent = '⑫-A 格斗 Fighting · 波普斜切对称残影双血条 + 超杀气槽 + 帧优势'; },
+      12: () => s.triggerScreenAction('actPrimary'),
+      24: () => s.triggerScreenAction('actPrimary'),
+      36: () => s.triggerScreenAction('actSecondary'),
+      44: () => s.triggerScreenAction('toggleClean'),
+      60: () => {
+        s.setTheme('scifi');
+        s.triggerScreenAction('nextGenre');
+        lane.tagEl.textContent = '⑫-B 竞速 Racing · 科幻全息 >75% 净视野 + 弧形转速表 + 氮气与分段差';
+      },
+      74: () => s.triggerScreenAction('actPrimary'),
+      92: () => s.triggerScreenAction('actSecondary'),
+      118: () => {
+        s.setTheme('anime');
+        s.triggerScreenAction('nextGenre');
+        lane.tagEl.textContent = '⑫-C 视觉小说 VN · 二次元玻璃双立绘焦点 + 分支选项 + [H] 隐藏UI赏CG';
+      },
+      130: () => s.triggerScreenAction('actPrimary'),
+      142: () => s.triggerScreenAction('actSecondary'),
+      154: () => s.triggerScreenAction('toggleClean'),
+      166: () => s.triggerScreenAction('toggleClean'),
+      178: () => {
+        s.setTheme('juicy');
+        s.triggerScreenAction('nextGenre');
+        lane.tagEl.textContent = '⑫-D 放置增量 Idle · 等宽大数字 + ×1/×10/×100/MAX 批量购入与离线结算';
+      },
+      190: () => s.triggerScreenAction('actSecondary'),
+      200: () => s.triggerScreenAction('actSecondary'),
+      210: () => s.triggerScreenAction('actSecondary'),
+      220: () => s.triggerScreenAction('actPrimary'),
     };
     tickFn = () => {
       if (events[frame]) events[frame]();

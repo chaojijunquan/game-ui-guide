@@ -86,14 +86,24 @@
       isLight: true, bgMode: 'atelier',
     },
     obsidian: {
-      id: 'obsidian', name: '暗金石刻', styleFamily: 'pixel',
-      outline: '#09080c', borderHi: '#edd093', borderMid: '#b58947', borderLo: '#573e20', jewel: '#d95d67',
-      panelBg: '#1d1b24', panelTile: '#23202c', slotBg: '#131118', slotHi: '#342f40',
-      text: '#f2e8d2', muted: '#b2a6b5',
+      id: 'obsidian', name: '暗黑哥特', styleFamily: 'gothic',
+      outline: '#09080c', borderHi: '#edd093', borderMid: '#b58947', borderLo: '#4a351b', jewel: '#d95d67',
+      panelBg: '#1a1822', panelTile: '#23202d', slotBg: '#121018', slotHi: '#302b3d',
+      text: '#f2e8d2', muted: '#b5a8b8',
       hp: '#d64556', hpHi: '#f08692', bossHp: '#c93b4b', bossHpHi: '#eb7a87',
       ghost: '#f2c179', heal: '#6fd18b', mp: '#5b9de0', mpHi: '#a9d0f5',
       gold: '#e8bd68', cursor: '#f2cf7e', ribbonBg: '#2b1c26', ribbonEdge: '#c99c54',
       isLight: false, bgMode: 'obsidian',
+    },
+    anime: {
+      id: 'anime', name: '二次元玻璃', styleFamily: 'anime',
+      outline: '#080c1a', borderHi: '#8ff2ff', borderMid: '#56c8f5', borderLo: '#263866', jewel: '#ffd670',
+      panelBg: '#141c33', panelTile: '#1b2645', slotBg: '#0e1426', slotHi: '#24335c',
+      text: '#f4f7ff', muted: '#a6bce0',
+      hp: '#ff5d84', hpHi: '#ff9fb8', bossHp: '#f0436f', bossHpHi: '#ff8aa8',
+      ghost: '#ffd670', heal: '#62f0a8', mp: '#5ee6ff', mpHi: '#bdf7ff',
+      gold: '#ffd670', cursor: '#7df2ff', ribbonBg: '#1b2447', ribbonEdge: '#7df2ff',
+      isLight: false, bgMode: 'astral',
     },
     atelier: {
       id: 'atelier', name: '晴空暖木', styleFamily: 'pixel',
@@ -1552,6 +1562,30 @@
         note: '', noteTimer: 0,
       };
 
+      // Tactical SRPG Combat State (Screen 7 'combat' sub-mode 'srpg')
+      this.srpgState = {
+        cols: 7, rows: 5,
+        knight: { c: 2, r: 2, hp: 96, maxHp: 96, ghostHp: 96, hold: 0 },
+        boss: { c: 4, r: 2, hp: 120, maxHp: 120, ghostHp: 120, hold: 0 },
+        targets: [
+          { c: 3, r: 2, label: '高地突击', terrain: '石阶高地', elev: 'ΔH+2', dodge: '+15%', hit: 92, crit: 24, dmg: 64, counter: 12 },
+          { c: 4, r: 1, label: '侧翼包抄', terrain: '残垣石墙', elev: 'ΔH+1', dodge: '+10%', hit: 96, crit: 32, dmg: 58, counter: 8 },
+          { c: 3, r: 3, label: '低地牵制', terrain: '浅滩石径', elev: 'ΔH 0', dodge: '+5%', hit: 85, crit: 16, dmg: 48, counter: 18 },
+          { c: 2, r: 1, label: '高台警戒', terrain: '守望箭台', elev: 'ΔH+3', dodge: '+25%', hit: 88, crit: 20, dmg: 42, counter: 0 },
+        ],
+        commands: [
+          { id: 'attack', label: '⚔攻击' },
+          { id: 'skill', label: '✦战技' },
+          { id: 'wait', label: '🛡待命' },
+          { id: 'undo', label: '↩悔棋' },
+        ],
+        targetIdx: 0,
+        cmdIdx: 0,
+        history: [],
+        strikeFlash: 0,
+        note: '', noteTimer: 0,
+      };
+
       // Player Knight HUD Ghost Bar
       this.hpMax = 100; this.hp = 96; this.hpGhost = 96; this.hpHealPreview = 96;
       this.ghostHoldRemain = 0; this.hpFlashFrames = 0;
@@ -1658,7 +1692,7 @@
     }
 
     setScreen(id) {
-      const valid = ['title', 'options', 'charcreate', 'overworld', 'paperdoll', 'combat', 'settlement', 'poki', 'ioslobby', 'builder'];
+      const valid = ['title', 'options', 'charcreate', 'overworld', 'paperdoll', 'progression', 'combat', 'settlement', 'poki', 'ioslobby', 'builder', 'genres'];
       const target = valid.includes(id) ? id : 'combat';
       this.screen = target;
       this._glideInit = false;
@@ -1674,7 +1708,7 @@
     }
 
     setCombatGenre(genre) {
-      this.combatGenre = genre === 'turncards' ? 'turncards' : 'arpg';
+      this.combatGenre = (genre === 'turncards' || genre === 'srpg') ? genre : 'arpg';
       this._glideInit = false;
       this._glideTarget = null;
       this.playSfx('tab');
@@ -1688,6 +1722,10 @@
       }
       if (this.combatGenre === 'turncards') {
         this._triggerTurnAction(actionId);
+        return;
+      }
+      if (this.combatGenre === 'srpg') {
+        this._triggerSrpgAction(actionId);
         return;
       }
       if (actionId === 'light') this.triggerAttack('light');
@@ -1881,6 +1919,16 @@
           // Segmented holographic energy cells
           ctx.fillStyle = th.outline;
           for (let sx = ix + 8; sx < ix + iw - 2; sx += 8) ctx.fillRect(sx, iy, 1, ih);
+        } else if (fam === 'gothic') {
+          ctx.strokeStyle = th.borderMid;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(ix - 1.5, iy - 1.5, iw + 3, ih + 3);
+        } else if (fam === 'anime' && fw > 2) {
+          ctx.fillStyle = 'rgba(255,255,255,0.28)';
+          ctx.fillRect(ix, iy, fw, 1);
+          ctx.strokeStyle = 'rgba(143, 242, 255, 0.55)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(ix - 0.5, iy - 0.5, iw + 1, ih + 1);
         }
       }
       ctx.restore();
@@ -1959,6 +2007,36 @@
         ctx.lineWidth = 2;
         this._strokeRoundedRect(ctx, fx, fy, fw, fh, 6);
         ctx.setLineDash([]);
+      } else if (fam === 'gothic') {
+        ctx.strokeStyle = th.borderHi;
+        ctx.lineWidth = 1.6;
+        const corners = [
+          [fx, fy, 1, 1], [fx + fw, fy, -1, 1],
+          [fx, fy + fh, 1, -1], [fx + fw, fy + fh, -1, -1],
+        ];
+        for (const [cx0, cy0, dx, dy] of corners) {
+          ctx.beginPath();
+          ctx.moveTo(cx0, cy0 + dy * leg); ctx.lineTo(cx0, cy0); ctx.lineTo(cx0 + dx * leg, cy0);
+          ctx.stroke();
+          // Gothic diamond corner stud
+          ctx.fillStyle = th.jewel;
+          ctx.beginPath();
+          ctx.moveTo(cx0, cy0 - 3); ctx.lineTo(cx0 + 3, cy0); ctx.lineTo(cx0, cy0 + 3); ctx.lineTo(cx0 - 3, cy0);
+          ctx.closePath(); ctx.fill();
+        }
+      } else if (fam === 'anime') {
+        const gr = ctx.createLinearGradient(fx, fy, fx + fw, fy + fh);
+        gr.addColorStop(0, th.borderHi);
+        gr.addColorStop(1, th.jewel);
+        ctx.strokeStyle = gr;
+        ctx.lineWidth = 1.8;
+        this._strokeRoundedRect(ctx, fx, fy, fw, fh, 4);
+        // 4-point star sparkles on top-left & bottom-right
+        ctx.fillStyle = '#ffffff';
+        for (const [sx0, sy0] of [[fx, fy], [fx + fw, fy + fh]]) {
+          ctx.fillRect(sx0 - 4, sy0 - 0.5, 8, 1.5);
+          ctx.fillRect(sx0 - 0.5, sy0 - 4, 1.5, 8);
+        }
       } else {
         const drawCorner = (x0, y0, dx, dy) => {
           ctx.fillStyle = th.outline;
@@ -2708,6 +2786,134 @@
       }
     }
 
+    _computeSrpgLayout() {
+      const { w, h } = this.getCanvasSize();
+      const safe = this.getSafeRect();
+      const portrait = this.aspect === '9:16';
+      const compact = !portrait && h <= 330;
+
+      if (portrait) {
+        const forecastBar = { x: safe.x, y: safe.y, w: safe.w, h: 60 };
+        const commandMenu = { x: safe.x, y: safe.y + safe.h - 46, w: safe.w, h: 46 };
+        const terrainCard = { x: safe.x, y: commandMenu.y - 52, w: safe.w, h: 46 };
+        const midTop = forecastBar.y + forecastBar.h + 6;
+        const midBot = terrainCard.y - 6;
+        const midH = Math.max(80, midBot - midTop);
+        const cell = Math.max(14, Math.min(Math.floor((safe.w - 14) / 7), Math.floor((midH - 14) / 5)));
+        const gw = cell * 7 + 12, gh = cell * 5 + 12;
+        const tacticalGrid = {
+          x: Math.round(safe.x + (safe.w - gw) / 2),
+          y: Math.round(midTop + (midH - gh) / 2),
+          w: gw, h: gh, cell,
+        };
+        return { w, h, safe, portrait, compact, forecastBar, tacticalGrid, terrainCard, commandMenu };
+      }
+
+      const forecastH = compact ? 44 : 50;
+      const forecastBar = { x: safe.x, y: safe.y, w: safe.w, h: forecastH };
+      const botH = compact ? 52 : 56;
+      const botY = safe.y + safe.h - botH;
+      const terW = Math.floor((safe.w - 10) * 0.44);
+      const terrainCard = { x: safe.x, y: botY, w: terW, h: botH };
+      const commandMenu = { x: terrainCard.x + terW + 10, y: botY, w: safe.w - terW - 10, h: botH };
+      const midTop = forecastBar.y + forecastBar.h + 6;
+      const midBot = botY - 6;
+      const midH = Math.max(80, midBot - midTop);
+      const cell = Math.max(16, Math.min(Math.floor((safe.w - 16) / 7), Math.floor((midH - 12) / 5)));
+      const gw = cell * 7 + 12, gh = cell * 5 + 12;
+      const tacticalGrid = {
+        x: Math.round(safe.x + (safe.w - gw) / 2),
+        y: Math.round(midTop + (midH - gh) / 2),
+        w: gw, h: gh, cell,
+      };
+      return { w, h, safe, portrait, compact, forecastBar, tacticalGrid, terrainCard, commandMenu };
+    }
+
+    _triggerSrpgAction(actionId) {
+      const st = this.srpgState;
+      const { w, h } = this.getCanvasSize();
+      if (actionId === 'prev' || actionId === 'prevCard' || actionId === 'navLeft') {
+        st.targetIdx = (st.targetIdx - 1 + st.targets.length) % st.targets.length;
+        this.playSfx('move');
+        return;
+      }
+      if (actionId === 'next' || actionId === 'nextCard' || actionId === 'navRight') {
+        st.targetIdx = (st.targetIdx + 1) % st.targets.length;
+        this.playSfx('move');
+        return;
+      }
+      if (actionId === 'nextCmd' || actionId === 'tab') {
+        st.cmdIdx = (st.cmdIdx + 1) % st.commands.length;
+        this.playSfx('tab');
+        return;
+      }
+      if (actionId === 'undo') {
+        if (st.history.length > 0) {
+          const snap = st.history.pop();
+          st.knight.c = snap.kc; st.knight.r = snap.kr;
+          st.knight.hp = snap.khp; st.knight.ghostHp = snap.khp;
+          st.boss.hp = snap.bhp; st.boss.ghostHp = snap.bhp;
+          st.targetIdx = snap.targetIdx;
+          st.note = '↩ 已悔棋：撤回上一步战棋位移与战果';
+          st.noteTimer = 1.6;
+          this.playSfx('skip');
+        } else {
+          st.knight.c = 2; st.knight.r = 2;
+          st.knight.hp = st.knight.maxHp; st.knight.ghostHp = st.knight.maxHp;
+          st.boss.hp = st.boss.maxHp; st.boss.ghostHp = st.boss.maxHp;
+          st.note = '已复位至初始战棋回合';
+          st.noteTimer = 1.4;
+          this.playSfx('tab');
+        }
+        return;
+      }
+      if (actionId === 'confirm' || actionId === 'light' || actionId === 'heavy' || actionId === 'finisher') {
+        const cmd = st.commands[st.cmdIdx];
+        if (actionId === 'confirm' && cmd && cmd.id === 'undo') {
+          this._triggerSrpgAction('undo');
+          return;
+        }
+        const t = st.targets[st.targetIdx];
+        st.history.push({
+          kc: st.knight.c, kr: st.knight.r,
+          khp: st.knight.hp, bhp: st.boss.hp, targetIdx: st.targetIdx,
+        });
+        if (st.history.length > 8) st.history.shift();
+        st.knight.c = t.c; st.knight.r = t.r;
+        if (actionId === 'confirm' && cmd && cmd.id === 'wait') {
+          st.knight.hp = Math.min(st.knight.maxHp, st.knight.hp + 12);
+          st.knight.ghostHp = Math.max(st.knight.ghostHp, st.knight.hp);
+          st.note = `🛡 待命警戒（${t.terrain} · 闪避${t.dodge}）`;
+          st.noteTimer = 1.6;
+          this.playSfx('heal');
+          return;
+        }
+        const isSkill = actionId === 'heavy' || actionId === 'finisher' || (cmd && cmd.id === 'skill');
+        const dealt = isSkill ? Math.round(t.dmg * 1.25) : t.dmg;
+        if (st.boss.hp <= 0) {
+          st.boss.hp = st.boss.maxHp; st.boss.ghostHp = st.boss.maxHp;
+        }
+        st.boss.hp = Math.max(0, st.boss.hp - dealt);
+        st.boss.hold = (!this.deadMode && this.config.ghostBar) ? this.config.ghostHoldMs / 1000 : 0;
+        if (this.deadMode) st.boss.ghostHp = st.boss.hp;
+        if (t.counter > 0 && st.boss.hp > 0) {
+          st.knight.hp = Math.max(8, st.knight.hp - t.counter);
+          st.knight.hold = (!this.deadMode && this.config.ghostBar) ? this.config.ghostHoldMs / 1000 : 0;
+          if (this.deadMode) st.knight.ghostHp = st.knight.hp;
+        }
+        st.strikeFlash = 0.25;
+        this.profile.pose = 'slash';
+        this.profile.poseTimer = 0.35;
+        this.playSfx('hit', isSkill ? 'heavy' : 'light');
+        this._spawnDamage(`-${dealt}`, isSkill ? '#ffe27a' : '#ffd166', isSkill, w * 0.56, h * 0.44);
+        if (t.counter > 0 && st.boss.hp > 0) {
+          this._spawnDamage(`-${t.counter}`, '#ff6b7a', false, w * 0.42, h * 0.48);
+        }
+        st.note = `${isSkill ? '✦战技' : '⚔攻击'} 命中 ${dealt}（按 U 可悔棋）`;
+        st.noteTimer = 1.8;
+      }
+    }
+
     // Export active visible UI boxes for automated zero-overlap playtest verification
     getActiveLayoutBoxes() {
       if (this.screen !== 'combat') {
@@ -2716,6 +2922,15 @@
           return def.getLayoutBoxes(this) || [];
         }
         return [];
+      }
+      if (this.combatGenre === 'srpg') {
+        const S = this._computeSrpgLayout();
+        return [
+          { id: 'forecastBar', ...S.forecastBar, role: 'hud', critical: true, focusable: false, focusNeighbors: null, zoneLabel: '1 战前交锋预测条' },
+          { id: 'tacticalGrid', x: S.tacticalGrid.x, y: S.tacticalGrid.y, w: S.tacticalGrid.w, h: S.tacticalGrid.h, role: 'panel', critical: true, focusable: true, focusNeighbors: { down: 'commandMenu', right: 'commandMenu' }, zoneLabel: '2 7×5 战术地形棋盘' },
+          { id: 'terrainCard', ...S.terrainCard, role: 'hud', critical: true, focusable: false, focusNeighbors: null, zoneLabel: '3 地形高差与闪避' },
+          { id: 'commandMenu', ...S.commandMenu, role: 'action', critical: true, focusable: true, focusNeighbors: { up: 'tacticalGrid', left: 'tacticalGrid' }, zoneLabel: '4 战术指令与悔棋' },
+        ];
       }
       if (this.combatGenre === 'turncards') {
         const T = this._computeTurnLayout();
@@ -2847,6 +3062,21 @@
 
       // 2) Step UIDirector on unscaled realDt!
       const instant = !this._effectiveMotion() || !this.config.spring;
+      if (this.combatGenre === 'srpg') {
+        const st = this.srpgState;
+        if (st.strikeFlash > 0) st.strikeFlash = Math.max(0, st.strikeFlash - realDt);
+        if (st.noteTimer > 0) st.noteTimer = Math.max(0, st.noteTimer - realDt);
+        for (const u of [st.knight, st.boss]) {
+          if (u.hold > 1e-3) u.hold = Math.max(0, u.hold - realDt);
+          else if (u.ghostHp > u.hp) {
+            if (!this._effectiveMotion() || !this.config.ghostBar) u.ghostHp = u.hp;
+            else {
+              u.ghostHp += (u.hp - u.ghostHp) * (1 - Math.exp(-8.5 * realDt));
+              if (Math.abs(u.ghostHp - u.hp) <= 0.25) u.ghostHp = u.hp;
+            }
+          }
+        }
+      }
       if (this.combatGenre === 'turncards') {
         const ts = this.turnState;
         for (let i = 0; i < ts.cards.length; i++) {
@@ -2985,6 +3215,14 @@
         return;
       }
 
+      if (this.combatGenre === 'srpg') {
+        this._renderSrpgCombat(ctx, th);
+        if (this.config.showZoneOverlay) this._renderZoneOverlay(ctx);
+        else if (this.config.showGuides) this._renderSafeGuideOnly(ctx);
+        this._renderPlatformChrome(ctx);
+        return;
+      }
+
       if (this.combatGenre === 'turncards') {
         this._renderTurnCardsCombat(ctx, th);
         if (this.config.showZoneOverlay) this._renderZoneOverlay(ctx);
@@ -3097,6 +3335,182 @@
 
       ctx.restore();
       this._renderPlatformChrome(ctx);
+      ctx.restore();
+    }
+
+    _renderSrpgCombat(ctx, th) {
+      const S = this._computeSrpgLayout();
+      const st = this.srpgState;
+      const t = st.targets[st.targetIdx];
+      const { portrait, compact } = S;
+      const predKnightHp = Math.max(0, st.knight.hp - (st.boss.hp > t.dmg ? t.counter : 0));
+      const predBossHp = Math.max(0, st.boss.hp - t.dmg);
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      this.drawWorldBackdrop(ctx, 'sanctum');
+
+      // 1) Top Combat Forecast Bar
+      const fb = S.forecastBar;
+      this.drawPanel(ctx, fb.x, fb.y, fb.w, fb.h, 'normal');
+      if (this.deadMode) {
+        ctx.fillStyle = '#a4aab8';
+        ctx.font = '700 11px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('战棋模式（无战前命中/反击预测）', fb.x + fb.w / 2, fb.y + Math.round(fb.h * 0.58));
+      } else if (portrait) {
+        ctx.font = '900 10px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = th.text;
+        ctx.fillText(`星辉骑士 ${st.knight.hp}→${predKnightHp}`, fb.x + 10, fb.y + 18);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = th.isLight ? '#b91c1c' : '#ff6b85';
+        ctx.fillText(`铁甲统领 ${st.boss.hp}→${predBossHp}`, fb.x + fb.w - 10, fb.y + 18);
+        const bw = Math.floor((fb.w - 30) / 2);
+        this.drawBar(ctx, fb.x + 10, fb.y + 24, bw, 8, st.knight.hp / st.knight.maxHp, st.knight.ghostHp / st.knight.maxHp, 0, th.hp, th.hpHi);
+        this.drawBar(ctx, fb.x + fb.w - 10 - bw, fb.y + 24, bw, 8, st.boss.hp / st.boss.maxHp, st.boss.ghostHp / st.boss.maxHp, 0, th.bossHp, th.bossHpHi);
+        ctx.font = '800 9.5px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = th.gold;
+        ctx.fillText(`命中 ${t.hit}% · 暴击 ${t.crit}% · ${t.counter > 0 ? '[可反击]' : '[无反击]'}`, fb.x + fb.w / 2, fb.y + fb.h - 9);
+      } else {
+        const half = Math.floor((fb.w - 44) / 2);
+        const barW = Math.min(132, half - 18);
+        ctx.font = '900 11px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = th.text;
+        ctx.fillText(`星辉骑士 HP ${st.knight.hp}→${predKnightHp} · 命中${t.hit}% · 暴击${t.crit}%`, fb.x + 12, fb.y + (compact ? 17 : 19));
+        ctx.textAlign = 'right';
+        ctx.fillStyle = th.isLight ? '#b91c1c' : '#ff6b85';
+        ctx.fillText(`铁甲统领 HP ${st.boss.hp}→${predBossHp} ${t.counter > 0 ? '[可反击]' : '[安全]'}`, fb.x + fb.w - 12, fb.y + (compact ? 17 : 19));
+        ctx.textAlign = 'center';
+        ctx.fillStyle = th.gold;
+        ctx.font = '900 12px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText('⚔', fb.x + fb.w / 2, fb.y + Math.round(fb.h * 0.62));
+        this.drawBar(ctx, fb.x + 12, fb.y + fb.h - 17, barW, 8, st.knight.hp / st.knight.maxHp, st.knight.ghostHp / st.knight.maxHp, 0, th.hp, th.hpHi);
+        this.drawBar(ctx, fb.x + fb.w - 12 - barW, fb.y + fb.h - 17, barW, 8, st.boss.hp / st.boss.maxHp, st.boss.ghostHp / st.boss.maxHp, 0, th.bossHp, th.bossHpHi);
+        if (st.noteTimer > 0) {
+          ctx.font = '800 10px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+          ctx.fillStyle = th.heal;
+          ctx.fillText(st.note, fb.x + fb.w / 2, fb.y + fb.h - 9);
+        }
+      }
+
+      // 2) Tactical 7x5 Terrain Grid
+      const gr = S.tacticalGrid;
+      this.drawPanel(ctx, gr.x, gr.y, gr.w, gr.h, 'normal');
+      const gx0 = gr.x + 6, gy0 = gr.y + 6, cell = gr.cell;
+      const elevMap = [
+        [0, 1, 2, 1, 0, 0, 1],
+        [0, 2, 3, 2, 1, 0, 0],
+        [0, 1, 2, 2, 1, 0, 0],
+        [0, 0, 1, 0, 1, 1, 0],
+        [0, 0, 0, 0, 0, 1, 2],
+      ];
+      let targetRect = null;
+      for (let r = 0; r < st.rows; r++) {
+        for (let c = 0; c < st.cols; c++) {
+          const tx = gx0 + c * cell, ty = gy0 + r * cell;
+          const elev = elevMap[r][c];
+          const distK = Math.abs(c - st.knight.c) + Math.abs(r - st.knight.r);
+          const isMove = !this.deadMode && distK <= 2 && !(c === st.boss.c && r === st.boss.r);
+          const isAtk = !this.deadMode && distK === 3 || (!this.deadMode && c === st.boss.c && r === st.boss.r);
+          const isTarget = c === t.c && r === t.r;
+
+          ctx.fillStyle = this.deadMode
+            ? ((r + c) % 2 === 0 ? '#474c59' : '#3d414d')
+            : (th.isLight
+              ? (elev >= 2 ? '#dfd0b2' : (elev === 1 ? '#ebe0c7' : '#f4ead5'))
+              : (elev >= 2 ? '#243154' : (elev === 1 ? '#1b2440' : '#13192d')));
+          ctx.fillRect(tx + 1, ty + 1, cell - 2, cell - 2);
+
+          if (isMove) {
+            ctx.fillStyle = 'rgba(65, 166, 246, 0.28)';
+            ctx.fillRect(tx + 1, ty + 1, cell - 2, cell - 2);
+          }
+          if (isAtk) {
+            ctx.fillStyle = 'rgba(255, 93, 120, 0.30)';
+            ctx.fillRect(tx + 1, ty + 1, cell - 2, cell - 2);
+          }
+          ctx.strokeStyle = this.deadMode ? '#686e7d' : (isTarget ? th.gold : (th.isLight ? 'rgba(58,38,24,0.22)' : 'rgba(159,180,214,0.22)'));
+          ctx.lineWidth = isTarget ? 2 : 1;
+          ctx.strokeRect(tx + 1.5, ty + 1.5, cell - 3, cell - 3);
+
+          if (!this.deadMode && elev >= 2 && cell >= 26) {
+            ctx.font = '800 8px "Noto Sans SC", sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillStyle = th.isLight ? th.borderLo : '#a6bce0';
+            ctx.fillText(`+${elev}`, tx + cell - 3, ty + 10);
+          }
+          if (isTarget) targetRect = { x: tx + 1, y: ty + 1, w: cell - 2, h: cell - 2 };
+        }
+      }
+
+      // Draw Knight & Armored Commander sprites on grid
+      const kcx = gx0 + st.knight.c * cell + cell / 2;
+      const kcy = gy0 + st.knight.r * cell + cell / 2;
+      const bcx = gx0 + st.boss.c * cell + cell / 2;
+      const bcy = gy0 + st.boss.r * cell + cell / 2;
+      const pScale = cell >= 36 ? 2 : 1;
+      this.drawPaperdoll(ctx, kcx, kcy, pScale);
+      const bossIconSz = Math.min(cell - 6, 26);
+      this.drawIcon(ctx, 'skull', bcx - bossIconSz / 2, bcy - bossIconSz / 2, bossIconSz);
+      if (st.strikeFlash > 0 && !this.deadMode) {
+        ctx.strokeStyle = '#ffe27a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(kcx, kcy); ctx.lineTo(bcx, bcy); ctx.stroke();
+      }
+      if (targetRect && !this.deadMode) {
+        ctx.strokeStyle = th.gold;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(targetRect.x + 1, targetRect.y + 1, targetRect.w - 2, targetRect.h - 2);
+      }
+
+      // 3) Bottom-Left Terrain Info Card
+      const tc = S.terrainCard;
+      this.drawPanel(ctx, tc.x, tc.y, tc.w, tc.h, 'normal');
+      this.drawIcon(ctx, 'map', tc.x + 10, tc.y + Math.round((tc.h - 22) / 2), 22);
+      ctx.textAlign = 'left';
+      ctx.font = `900 ${portrait ? 10.5 : 11.5}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+      ctx.fillStyle = this.deadMode ? '#a4aab8' : th.text;
+      ctx.fillText(`${t.terrain} ${t.elev} · 闪避${t.dodge}`, tc.x + 38, tc.y + Math.round(tc.h * 0.42));
+      ctx.font = `700 ${portrait ? 9.5 : 10.5}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+      ctx.fillStyle = this.deadMode ? '#848a99' : (th.isLight ? th.borderLo : th.gold);
+      ctx.fillText(`战术位：${t.label} · 预计伤害 ${t.dmg}`, tc.x + 38, tc.y + tc.h - 10);
+
+      // 4) Bottom-Right Tactical Command Menu
+      const cm = S.commandMenu;
+      this.drawPanel(ctx, cm.x, cm.y, cm.w, cm.h, 'normal');
+      const cGap = 6;
+      const btnW = Math.floor((cm.w - 16 - cGap * 3) / 4);
+      const btnH = cm.h - 14;
+      let selCmdRect = null;
+      for (let i = 0; i < st.commands.length; i++) {
+        const bx = cm.x + 8 + i * (btnW + cGap);
+        const by = cm.y + 7;
+        const isSel = i === st.cmdIdx;
+        this.drawSlot(ctx, bx, by, btnW, btnH, { selected: isSel });
+        ctx.font = `800 ${portrait ? 10 : 11}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = this.deadMode ? '#a4aab8' : (isSel ? th.gold : th.text);
+        ctx.fillText(st.commands[i].label, bx + btnW / 2, by + Math.round(btnH * 0.62));
+        if (isSel) selCmdRect = { x: bx, y: by, w: btnW, h: btnH };
+      }
+      if (selCmdRect) this.drawGlideCursor(ctx, selCmdRect);
+
+      // Pooled damage numbers
+      for (const d of this.damagePool) {
+        if (!d.active) continue;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, d.life / 0.28);
+        ctx.translate(this._snap(d.x), this._snap(d.y));
+        ctx.scale(d.scale.value, d.scale.value);
+        ctx.font = `900 ${d.isCrit ? 18 : 14}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 4; ctx.strokeStyle = '#090b14'; ctx.strokeText(d.text, 0, 0);
+        ctx.fillStyle = d.color; ctx.fillText(d.text, 0, 0);
+        ctx.restore();
+      }
       ctx.restore();
     }
 
@@ -3646,6 +4060,88 @@
             for (const [cx0, cy0] of [[6, 6], [iw - 6, 6], [6, ih - 6], [iw - 6, ih - 6]]) {
               g.beginPath(); g.arc(cx0, cy0, 1.7, 0, Math.PI * 2); g.fill();
             }
+          }
+        }
+        return;
+      }
+
+      if (fam === 'gothic') {
+        // Dark forged-iron double bevel + antique brass hairline + gothic diamond corner studs
+        const cut = Math.min(isSlot ? 3 : 5, Math.floor(Math.min(iw, ih) * 0.18));
+        g.beginPath();
+        g.moveTo(cut, 1); g.lineTo(iw - cut, 1); g.lineTo(iw - 1, cut);
+        g.lineTo(iw - 1, ih - cut); g.lineTo(iw - cut, ih - 1);
+        g.lineTo(cut, ih - 1); g.lineTo(1, ih - cut); g.lineTo(1, cut);
+        g.closePath();
+        g.fillStyle = bg;
+        g.fill();
+        // Subtle hammered iron texture flecks
+        g.fillStyle = tile;
+        for (let y = 5; y < ih - 5; y += 5) {
+          for (let x = (y % 10 === 0 ? 5 : 9); x < iw - 5; x += 10) g.fillRect(x, y, 2, 1);
+        }
+        // Forged iron outer bevel
+        g.strokeStyle = th.outline;
+        g.lineWidth = 2.5;
+        g.stroke();
+        g.strokeStyle = '#3c3648';
+        g.lineWidth = 1.2;
+        g.strokeRect(2.5, 2.5, Math.max(2, iw - 5), Math.max(2, ih - 5));
+        // Antique brass inner hairline
+        if (iw >= 18 && ih >= 18) {
+          g.strokeStyle = th.borderMid;
+          g.lineWidth = 1;
+          g.strokeRect(4.5, 4.5, Math.max(2, iw - 9), Math.max(2, ih - 9));
+          // Gothic diamond filigree corner studs
+          const studs = [[5, 5], [iw - 5, 5], [5, ih - 5], [iw - 5, ih - 5]];
+          for (const [sx0, sy0] of studs) {
+            g.fillStyle = th.borderHi;
+            g.beginPath();
+            g.moveTo(sx0, sy0 - 3); g.lineTo(sx0 + 3, sy0); g.lineTo(sx0, sy0 + 3); g.lineTo(sx0 - 3, sy0);
+            g.closePath(); g.fill();
+            if (!isSlot) {
+              g.fillStyle = th.jewel;
+              g.fillRect(sx0 - 0.8, sy0 - 0.8, 1.6, 1.6);
+            }
+          }
+        }
+        return;
+      }
+
+      if (fam === 'anime') {
+        // Translucent frosted dark-indigo glass + cyan-to-gold top hairline + 4-point star corner accents
+        const rad = Math.min(isSlot ? 4 : 7, Math.floor(Math.min(iw, ih) * 0.22));
+        this._traceRoundedRect(g, 1, 1, iw - 2, ih - 2, rad);
+        g.fillStyle = isSlot ? 'rgba(14, 20, 38, 0.90)' : 'rgba(20, 28, 51, 0.92)';
+        g.fill();
+        g.save();
+        g.clip();
+        // Diagonal subtle frosted glass reflection
+        const sheen = g.createLinearGradient(0, 0, iw, ih);
+        sheen.addColorStop(0, 'rgba(143, 242, 255, 0.12)');
+        sheen.addColorStop(0.45, 'rgba(255, 255, 255, 0.03)');
+        sheen.addColorStop(1, 'rgba(255, 214, 112, 0.08)');
+        g.fillStyle = sheen;
+        g.fillRect(0, 0, iw, ih);
+        // Top luminous cyan-to-gold hairline gradient strip
+        const topGrad = g.createLinearGradient(4, 0, iw - 4, 0);
+        topGrad.addColorStop(0, th.borderHi);
+        topGrad.addColorStop(0.55, th.borderMid);
+        topGrad.addColorStop(1, th.jewel);
+        g.fillStyle = topGrad;
+        g.fillRect(rad, 1, Math.max(4, iw - rad * 2), isSlot ? 1.5 : 2.5);
+        g.restore();
+        // Crisp glass border
+        this._traceRoundedRect(g, 1, 1, iw - 2, ih - 2, rad);
+        g.strokeStyle = 'rgba(143, 242, 255, 0.42)';
+        g.lineWidth = 1.2;
+        g.stroke();
+        // 4-point diamond star accents at top-left & bottom-right corners
+        if (!isSlot && iw >= 28 && ih >= 22) {
+          for (const [sx0, sy0, col] of [[7, 7, th.borderHi], [iw - 7, ih - 7, th.jewel]]) {
+            g.fillStyle = col;
+            g.fillRect(sx0 - 3, sy0 - 0.5, 6, 1.2);
+            g.fillRect(sx0 - 0.5, sy0 - 3, 1.2, 6);
           }
         }
       }
