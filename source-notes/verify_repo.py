@@ -92,6 +92,9 @@ def check_images() -> None:
         "gif06-settlement-paced-reveal.gif",
         "gif07-spring-cascade-cursor.gif",
         "gif08-responsive-safe-area.gif",
+        "gif09-six-art-styles-morph.gif",
+        "gif10-poki-and-ios-flows.gif",
+        "gif11-steamdeck-builder-radial.gif",
         "lab-screenshot.png",
     ]
     for g in gifs:
@@ -106,8 +109,8 @@ def check_images() -> None:
     for theme in ("light", "dark"):
         d = ROOT / "images" / "diagrams" / theme
         pngs = sorted(d.glob("fig*.png")) if d.exists() else []
-        if len(pngs) != 18:
-            errors.append(f"[DIAGRAM] Expected 18 PNGs in images/diagrams/{theme}, got {len(pngs)}")
+        if len(pngs) != 24:
+            errors.append(f"[DIAGRAM] Expected 24 PNGs in images/diagrams/{theme}, got {len(pngs)}")
 
 
 def main() -> None:
@@ -121,7 +124,7 @@ def main() -> None:
         for e in errors:
             print("  -", e)
         sys.exit(1)
-    print("[PASS] All repository gates passed (0 BOM, pure LF scripts, 4 self-contained skills <=60 lines, byte-synced code, 0 broken links, 46 visual assets valid).")
+    print("[PASS] All repository gates passed (0 BOM, pure LF scripts, 4 self-contained skills <=60 lines, byte-synced code, 0 broken links, 61 visual assets valid).")
 
 
 if __name__ == "__main__":

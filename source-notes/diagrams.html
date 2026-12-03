@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<title>Game UI Guide v2.0 · 18 张浅/深双主题架构图解</title>
+<title>Game UI Guide v3.0 · 24 张浅/深双主题架构图解</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; padding: 16px; font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif; }
@@ -1352,6 +1352,549 @@
 
       svg += `</svg>`;
       return header('图 18 · U1–U10 十维客观评测雷达与六条一票否决红线', '把布局遮挡、纸娃娃差值、焦点记忆、分拍跳过与像素动效全部纳入 ui_probe.py 客观取证，杜绝拍脑袋打分') + svg;
+    },
+
+    /* ==================== FIG 19 ==================== */
+    fig19() {
+      let svg = `<svg viewBox="0 0 908 395">`;
+      const styles = [
+        {
+          name: '1. 像素奇幻', en: 'HD Pixel Ornate', ref: 'Sea of Stars / Stoneshard',
+          spec: '9-Slice 锁角 · 1px 斜切', spring: 'ω=26 ζ=0.58', col: C.gold,
+          draw(x, y, w, h) {
+            let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#171b30" stroke="#e8b84b" stroke-width="2.5"/>`;
+            s += `<rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" fill="none" stroke="#fff0b8" stroke-width="1"/>`;
+            [[x,y],[x+w-8,y],[x,y+h-8],[x+w-8,y+h-8]].forEach(([cx,cy]) => {
+              s += `<rect x="${cx}" y="${cy}" width="8" height="8" fill="#e8b84b" stroke="#0b0d18" stroke-width="1"/>`;
+            });
+            s += `<text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" fill="#f7f9ff" font-size="11" font-weight="900">NEAREST 九宫</text>`;
+            return s;
+          }
+        },
+        {
+          name: '2. 极简战术', en: 'Minimalist Tactical', ref: 'Into the Breach / 明日方舟',
+          spec: '45° 切角 · 1.5px 细线', spring: 'ω=40 ζ=0.88', col: C.cyan,
+          draw(x, y, w, h) {
+            const cut = 10;
+            const pts = `${x+cut},${y} ${x+w},${y} ${x+w},${y+h-cut} ${x+w-cut},${y+h} ${x},${y+h} ${x},${y+cut}`;
+            let s = `<polygon points="${pts}" fill="#121926" stroke="#38d9f5" stroke-width="1.6"/>`;
+            s += `<line x1="${x+14}" y1="${y+8}" x2="${x+36}" y2="${y+8}" stroke="#38d9f5" stroke-width="2"/>`;
+            s += `<text x="${x+w/2}" y="${y+h/2+5}" text-anchor="middle" fill="#eaf6ff" font-size="11" font-weight="800">45° CHAMFER</text>`;
+            return s;
+          }
+        },
+        {
+          name: '3. 波普斜切', en: 'Kinetic Comic Pop', ref: 'Persona 5 / Balatro',
+          spec: '-4° 平行四边形 · 硬黑影', spring: 'ω=36 ζ=0.55', col: C.red,
+          draw(x, y, w, h) {
+            const sk = 7;
+            const shPts = `${x+sk+4},${y+4} ${x+w+4},${y+4} ${x+w-sk+4},${y+h+4} ${x+4},${y+h+4}`;
+            const fgPts = `${x+sk},${y} ${x+w},${y} ${x+w-sk},${y+h} ${x},${y+h}`;
+            let s = `<polygon points="${shPts}" fill="#0a0c14"/>`;
+            s += `<polygon points="${fgPts}" fill="#ff3355" stroke="#0d1018" stroke-width="2.4"/>`;
+            s += `<text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" fill="#ffe600" font-size="11.5" font-weight="900">POP! SKEW -4°</text>`;
+            return s;
+          }
+        },
+        {
+          name: '4. 糖果圆角', en: 'Juicy Casual Pill', ref: 'Poki / Clash Royale',
+          spec: '16px 圆角 · 3D 唇 · 高光', spring: 'ω=30 ζ=0.52', col: C.green,
+          draw(x, y, w, h) {
+            let s = `<rect x="${x}" y="${y+4}" width="${w}" height="${h-2}" rx="14" fill="#1b7a3d"/>`;
+            s += `<rect x="${x}" y="${y}" width="${w}" height="${h-4}" rx="14" fill="#32cf68" stroke="#145c2d" stroke-width="2"/>`;
+            s += `<rect x="${x+12}" y="${y+5}" width="${w-24}" height="6" rx="3" fill="#ffffff" opacity="0.45"/>`;
+            s += `<text x="${x+w/2}" y="${y+h/2+3}" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="900">▶ PLAY 3D 唇</text>`;
+            return s;
+          }
+        },
+        {
+          name: '5. 科幻全息', en: 'Sci-Fi Hologram', ref: 'Dead Space / Apex',
+          spec: '霓虹括号 · 扫描线 · 分格', spring: 'ω=38 ζ=0.82', col: C.cyan,
+          draw(x, y, w, h) {
+            let s = `<rect x="${x+2}" y="${y+2}" width="${w-4}" height="${h-4}" fill="#0b1a29" stroke="#3cf2ff" stroke-opacity="0.4"/>`;
+            for (let sy = y + 8; sy < y + h - 4; sy += 6) {
+              s += `<line x1="${x+4}" y1="${sy}" x2="${x+w-4}" y2="${sy}" stroke="#3cf2ff" stroke-opacity="0.14"/>`;
+            }
+            s += `<path d="M${x},${y+12} L${x},${y} L${x+14},${y} M${x+w-14},${y} L${x+w},${y} L${x+w},${y+12} M${x},${y+h-12} L${x},${y+h} L${x+14},${y+h} M${x+w-14},${y+h} L${x+w},${y+h} L${x+w},${y+h-12}" fill="none" stroke="#3cf2ff" stroke-width="2.4"/>`;
+            s += `<text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" fill="#3cf2ff" font-size="11" font-weight="900">[ HOLO HUD ]</text>`;
+            return s;
+          }
+        },
+        {
+          name: '6. 手绘暖纸', en: 'Cozy Paper Craft', ref: '动物森友会 / 灵魂摆渡人',
+          spec: '羊皮纸底 · 缝线 · 火漆点', spring: 'ω=24 ζ=0.65', col: C.gold,
+          draw(x, y, w, h) {
+            let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="#f6efe0" stroke="#5a3b24" stroke-width="2.2"/>`;
+            s += `<rect x="${x+5}" y="${y+5}" width="${w-10}" height="${h-10}" rx="6" fill="none" stroke="#a67c52" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+            s += `<circle cx="${x+w-10}" cy="${y+10}" r="4.5" fill="#c94b3b"/>`;
+            s += `<text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" fill="#3a2618" font-size="11" font-weight="900">暖纸缝线 · 温润</text>`;
+            return s;
+          }
+        },
+        {
+          name: '7. 暗黑哥特', en: 'Dark Gothic Metal', ref: '艾尔登法环 / 暗黑 IV',
+          spec: '锻铁暗框 · 细金蚀纹 · 衬线', spring: 'ω=32 ζ=0.85', col: C.red,
+          draw(x, y, w, h) {
+            let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#121012" stroke="#8a6c40" stroke-width="2"/>`;
+            s += `<line x1="${x+10}" y1="${y+7}" x2="${x+w-10}" y2="${y+7}" stroke="#c29b59" stroke-width="1"/>`;
+            s += `<line x1="${x+10}" y1="${y+h-7}" x2="${x+w-10}" y2="${y+h-7}" stroke="#c29b59" stroke-width="1"/>`;
+            s += `<polygon points="${x+w/2},${y+3} ${x+w/2+5},${y+7} ${x+w/2},${y+11} ${x+w/2-5},${y+7}" fill="#d6ae66"/>`;
+            s += `<text x="${x+w/2}" y="${y+h/2+5}" text-anchor="middle" fill="#e6dcc6" font-size="11" font-weight="800">锻铁暗金 · 肃穆</text>`;
+            return s;
+          }
+        },
+        {
+          name: '8. 二次元玻璃', en: 'Anime Flagship Glass', ref: '原神 / 星穹铁道',
+          spec: '毛玻璃 · 0.5px 顶光 · 菱标', spring: 'ω=32 ζ=0.72', col: C.purple,
+          draw(x, y, w, h) {
+            let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#1f2540" fill-opacity="0.92" stroke="#b8a8ff" stroke-width="1.4"/>`;
+            s += `<line x1="${x+10}" y1="${y+1.5}" x2="${x+w-10}" y2="${y+1.5}" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.4"/>`;
+            s += `<polygon points="${x+16},${y+h/2} ${x+22},${y+h/2-6} ${x+28},${y+h/2} ${x+22},${y+h/2+6}" fill="#f5cc6a"/>`;
+            s += `<text x="${x+w/2+8}" y="${y+h/2+4}" text-anchor="middle" fill="#f3f6ff" font-size="11" font-weight="800">玻璃态 · 细菱标</text>`;
+            return s;
+          }
+        },
+      ];
+
+      styles.forEach((st, idx) => {
+        const col = idx % 4;
+        const row = Math.floor(idx / 4);
+        const x = 8 + col * 226;
+        const y = 8 + row * 192;
+        const w = 214, h = 180;
+        svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${C.card}" stroke="${st.col}" stroke-width="1.8"/>`;
+        svg += `<text x="${x + 12}" y="${y + 23}" fill="${st.col}" font-size="13" font-weight="900">${st.name}</text>`;
+        svg += `<text x="${x + w - 10}" y="${y + 23}" text-anchor="end" fill="${C.muted}" font-size="9.5">${st.spring}</text>`;
+        svg += `<text x="${x + 12}" y="${y + 39}" fill="${C.muted}" font-size="10">${st.en}</text>`;
+        // Live mini token sample box
+        svg += st.draw(x + 16, y + 48, w - 32, 62);
+        // Specs
+        svg += `<text x="${x + 12}" y="${y + 134}" fill="${C.text}" font-size="10.5" font-weight="800">${st.spec}</text>`;
+        svg += `<text x="${x + 12}" y="${y + 154}" fill="${C.muted}" font-size="10">代表：${st.ref}</text>`;
+        svg += `<text x="${x + 12}" y="${y + 170}" fill="${C.green}" font-size="9.5" font-weight="700">✓ 文字对比度 ≥ 5.5:1</text>`;
+      });
+
+      svg += `</svg>`;
+      return header('图 19 · 八大现代游戏 UI 美术风格与几何 / 材质 / 动效 Token 图谱', '覆盖 90%+ 市面主流游戏美术语言：同一套架构底座，按风格切换角几何、描边、投影与二阶弹簧阻尼参数') + svg;
+    },
+
+    /* ==================== FIG 20 ==================== */
+    fig20() {
+      let svg = `<svg viewBox="0 0 908 355">`;
+      const plats = [
+        {
+          title: '1. Steam PC 桌面端', sub: '16:9 / 21:9 · 键鼠 + 手柄', col: C.cyan,
+          safe: '对称安全区 4%–5% · 超宽弹窗限宽',
+          rules: ['探索常驻 HUD ≤ 12%', '键鼠/手柄字形 1f 热切换', 'D-Pad 强连通焦点记忆', '支持 100%–200% UI 缩放'],
+          draw(x, y, w, h) {
+            let s = `<rect x="${x+10}" y="${y+16}" width="${w-20}" height="${h-32}" rx="4" fill="${C.bg}" stroke="${C.cyan}" stroke-width="1.6"/>`;
+            s += `<rect x="${x+16}" y="${y+22}" width="${w-32}" height="${h-44}" fill="none" stroke="${C.cyan}" stroke-dasharray="3 2"/>`;
+            s += `<rect x="${x+20}" y="${y+26}" width="36" height="10" rx="2" fill="${C.red}"/>`;
+            s += `<rect x="${x+w-56}" y="${y+26}" width="36" height="10" rx="2" fill="${C.gold}"/>`;
+            s += `<rect x="${x+44}" y="${y+44}" width="${w-88}" height="34" rx="3" fill="${C.card2}" stroke="${C.cyan}"/>`;
+            s += `<text x="${x+w/2}" y="${y+65}" text-anchor="middle" fill="${C.text}" font-size="9.5" font-weight="800">21:9 限宽居中</text>`;
+            return s;
+          }
+        },
+        {
+          title: '2. Steam Deck 掌机', sub: '16:10 (1280×800) Verified', col: C.gold,
+          safe: '安全区 4% · 最小清晰字号 ≥12–14px',
+          rules: ['关键交互控件高 ≥ 18px', '100% 原生手柄按键图标', '零强制鼠标悬停小字说明', '16:10 额外纵向空间零拉伸'],
+          draw(x, y, w, h) {
+            // Handheld silhouette
+            let s = `<rect x="${x+6}" y="${y+14}" width="${w-12}" height="${h-28}" rx="12" fill="${C.card2}" stroke="${C.gold}" stroke-width="1.8"/>`;
+            s += `<rect x="${x+28}" y="${y+20}" width="${w-56}" height="${h-40}" rx="3" fill="${C.bg}" stroke="${C.gold}"/>`;
+            s += `<circle cx="${x+17}" cy="${y+42}" r="6" fill="${C.muted}"/>`;
+            s += `<circle cx="${x+w-17}" cy="${y+42}" r="6" fill="${C.muted}"/>`;
+            s += `<text x="${x+w/2}" y="${y+52}" text-anchor="middle" fill="${C.gold}" font-size="10" font-weight="900">1280×800</text>`;
+            s += `<text x="${x+w/2}" y="${y+68}" text-anchor="middle" fill="${C.text}" font-size="9">[LB/RB] + 大字清晰</text>`;
+            return s;
+          }
+        },
+        {
+          title: '3. iOS 灵动岛手游', sub: '9:16 竖屏 / 19.5:9 横屏', col: C.purple,
+          safe: '非对称：顶 ≥59pt(4.5%) / 底 ≥34pt',
+          rules: ['顶部彻底避开灵动岛药丸', '底部避让 Home 指示条', '交互热区 ≥ 44×44pt', '高频按钮落底部拇指扇区'],
+          draw(x, y, w, h) {
+            const px = x + (w - 64) / 2, py = y + 6, pw = 64, ph = h - 12;
+            let s = `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="10" fill="${C.bg}" stroke="${C.purple}" stroke-width="1.8"/>`;
+            // Dynamic Island
+            s += `<rect x="${px+19}" y="${py+4}" width="26" height="6" rx="3" fill="#05070c"/>`;
+            // Asymmetric safe box
+            s += `<rect x="${px+5}" y="${py+15}" width="${pw-10}" height="${ph-26}" fill="none" stroke="${C.cyan}" stroke-dasharray="3 2"/>`;
+            s += `<text x="${px+pw/2}" y="${py+50}" text-anchor="middle" fill="${C.purple}" font-size="9" font-weight="900">非对称</text>`;
+            s += `<text x="${px+pw/2}" y="${py+63}" text-anchor="middle" fill="${C.text}" font-size="8.5">安全区</text>`;
+            // Home indicator
+            s += `<rect x="${px+18}" y="${py+ph-6}" width="28" height="2.5" rx="1.2" fill="${C.muted}"/>`;
+            return s;
+          }
+        },
+        {
+          title: '4. Poki 网页即玩', sub: 'Web Instant · 桌面/移动双端', col: C.green,
+          safe: '0-Click 首屏 · 局内 HUD < 10%',
+          rules: ['打开即见实时可玩场景', '纯图标顶栏实现零翻译', '合规 2× 激励 + 显眼普领', 'SDK gameplayStart/Stop 同步'],
+          draw(x, y, w, h) {
+            let s = `<rect x="${x+10}" y="${y+14}" width="${w-20}" height="${h-28}" rx="6" fill="${C.bg}" stroke="${C.green}" stroke-width="1.8"/>`;
+            // Browser top bar
+            s += `<rect x="${x+10}" y="${y+14}" width="${w-20}" height="12" rx="3" fill="${C.card2}"/>`;
+            // Giant play pill
+            s += `<rect x="${x+44}" y="${y+44}" width="${w-88}" height="28" rx="14" fill="${C.green}"/>`;
+            s += `<text x="${x+w/2}" y="${y+62}" text-anchor="middle" fill="${C.onAccent}" font-size="11" font-weight="900">▶ PLAY</text>`;
+            return s;
+          }
+        },
+      ];
+
+      plats.forEach((p, idx) => {
+        const x = 8 + idx * 226;
+        const w = 214, h = 338;
+        svg += `<rect x="${x}" y="8" width="${w}" height="${h}" rx="10" fill="${C.card}" stroke="${p.col}" stroke-width="2"/>`;
+        svg += `<text x="${x + 12}" y="32" fill="${p.col}" font-size="13.5" font-weight="900">${p.title}</text>`;
+        svg += `<text x="${x + 12}" y="49" fill="${C.muted}" font-size="10">${p.sub}</text>`;
+        // Wireframe container
+        svg += p.draw(x + 8, 56, w - 16, 114);
+        // Safe badge
+        svg += `<rect x="${x + 10}" y="178" width="${w - 20}" height="26" rx="5" fill="${C.card2}" stroke="${p.col}" stroke-width="1.2"/>`;
+        svg += `<text x="${x + w / 2}" y="195" text-anchor="middle" fill="${p.col}" font-size="9.5" font-weight="900">${p.safe}</text>`;
+        // Rules list
+        p.rules.forEach((r, i) => {
+          svg += `<text x="${x + 12}" y="${228 + i * 27}" fill="${C.text}" font-size="10.8">• ${r}</text>`;
+        });
+      });
+
+      svg += `</svg>`;
+      return header('图 20 · 三大终端生态全平台契约：Steam PC / Steam Deck · iOS 灵动岛 · Poki 网页', '从硬件刘海/Home 条非对称内缩、Deck 掌机大字底线到网页 0-Click 即玩，一套响应式引擎覆盖全主流发行渠道') + svg;
+    },
+
+    /* ==================== FIG 21 ==================== */
+    fig21() {
+      let svg = `<svg viewBox="0 0 908 345">`;
+      // 3 Stages horizontally
+      const stages = [
+        {
+          x: 8, title: '阶段 1 · 0-Click 实时首屏', col: C.green,
+          bullets: ['后台角色已在实时跑/跳演示', '大号悬浮 ▶ PLAY 居中即点即玩', '右上仅纯图标：静音 / 皮肤 / 榜单', '零注册墙、零长段文字教程'],
+          draw(mx, my, mw, mh) {
+            let s = `<rect x="${mx}" y="${my}" width="${mw}" height="${mh}" rx="6" fill="${C.bg}" stroke="${C.green}"/>`;
+            s += `<rect x="${mx+mw-54}" y="${my+8}" width="20" height="16" rx="4" fill="${C.card2}" stroke="${C.line}"/>`;
+            s += `<rect x="${mx+mw-28}" y="${my+8}" width="20" height="16" rx="4" fill="${C.card2}" stroke="${C.line}"/>`;
+            s += `<text x="${mx+mw/2}" y="${my+34}" text-anchor="middle" fill="${C.gold}" font-size="11.5" font-weight="900">STAR DASH</text>`;
+            s += `<rect x="${mx+60}" y="${my+46}" width="${mw-120}" height="32" rx="16" fill="${C.green}"/>`;
+            s += `<text x="${mx+mw/2}" y="${my+66}" text-anchor="middle" fill="${C.onAccent}" font-size="12" font-weight="900">▶ PLAY</text>`;
+            s += `<text x="${mx+mw/2}" y="${my+96}" text-anchor="middle" fill="${C.muted}" font-size="9.5">首触任意键即开始 gameplayStart()</text>`;
+            return s;
+          }
+        },
+        {
+          x: 314, title: '阶段 2 · 极简局内 HUD (<8%)', col: C.cyan,
+          bullets: ['顶部仅分数 + 3 心生命 + 暂停图标', '100% 纯图标免去多语言翻译阻塞', '中央 92% 画面完全让给躲避与反馈', '失焦/切标签页自动暂停并静音'],
+          draw(mx, my, mw, mh) {
+            let s = `<rect x="${mx}" y="${my}" width="${mw}" height="${mh}" rx="6" fill="${C.bg}" stroke="${C.cyan}"/>`;
+            s += `<rect x="${mx+8}" y="${my+8}" width="78" height="20" rx="10" fill="${C.card}" stroke="${C.gold}"/>`;
+            s += `<text x="${mx+47}" y="${my+22}" text-anchor="middle" fill="${C.gold}" font-size="10" font-weight="900">★ 1,420</text>`;
+            s += `<rect x="${mx+mw-64}" y="${my+8}" width="26" height="20" rx="5" fill="${C.redBg}" stroke="${C.red}"/>`;
+            s += `<text x="${mx+mw-51}" y="${my+22}" text-anchor="middle" fill="${C.red}" font-size="9.5" font-weight="900">♥♥♥</text>`;
+            s += `<rect x="${mx+mw-32}" y="${my+8}" width="24" height="20" rx="5" fill="${C.card2}" stroke="${C.line}"/>`;
+            s += `<text x="${mx+mw-20}" y="${my+22}" text-anchor="middle" fill="${C.text}" font-size="10" font-weight="900">II</text>`;
+            s += `<text x="${mx+mw/2}" y="${my+68}" text-anchor="middle" fill="${C.cyan}" font-size="11" font-weight="800">92%+ 纯净高速游玩视野</text>`;
+            return s;
+          }
+        },
+        {
+          x: 620, title: '阶段 3 · 秒重开 & 合规 2× 激励', col: C.gold,
+          bullets: ['皮肤解锁进度条拉动下一局留存', '高亮 [▶ 2× 广告双倍] 明确标识', '并列清晰 [普通领取 / ↻ 重开] 零陷阱', '绝不伪造关闭键或强弹无提示插屏'],
+          draw(mx, my, mw, mh) {
+            let s = `<rect x="${mx}" y="${my}" width="${mw}" height="${mh}" rx="6" fill="${C.bg}" stroke="${C.gold}"/>`;
+            s += `<text x="${mx+mw/2}" y="${my+22}" text-anchor="middle" fill="${C.gold}" font-size="11" font-weight="900">新纪录 1,420 · 皮肤 80%</text>`;
+            s += `<rect x="${mx+24}" y="${my+30}" width="${mw-48}" height="8" rx="4" fill="${C.card2}"/>`;
+            s += `<rect x="${mx+24}" y="${my+30}" width="${(mw-48)*0.8}" height="8" rx="4" fill="${C.purple}"/>`;
+            // Ethical side-by-side buttons
+            s += `<rect x="${mx+12}" y="${my+48}" width="114" height="28" rx="6" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="1.8"/>`;
+            s += `<text x="${mx+69}" y="${my+66}" text-anchor="middle" fill="${C.gold}" font-size="10" font-weight="900">▶ 2× 激励 (+160)</text>`;
+            s += `<rect x="${mx+134}" y="${my+48}" width="114" height="28" rx="6" fill="${C.greenBg}" stroke="${C.green}" stroke-width="1.8"/>`;
+            s += `<text x="${mx+191}" y="${my+66}" text-anchor="middle" fill="${C.green}" font-size="10" font-weight="900">↻ 直接重开 (+80)</text>`;
+            s += `<text x="${mx+mw/2}" y="${my+96}" text-anchor="middle" fill="${C.muted}" font-size="9.5">零暗黑模式：两键同级清晰零重叠</text>`;
+            return s;
+          }
+        },
+      ];
+
+      stages.forEach((st, i) => {
+        svg += `<rect x="${st.x}" y="8" width="280" height="252" rx="10" fill="${C.card}" stroke="${st.col}" stroke-width="2"/>`;
+        svg += `<text x="${st.x + 12}" y="32" fill="${st.col}" font-size="13" font-weight="900">${st.title}</text>`;
+        svg += st.draw(st.x + 10, 44, 260, 106);
+        st.bullets.forEach((b, bi) => {
+          svg += `<text x="${st.x + 12}" y="${172 + bi * 21}" fill="${C.text}" font-size="10.5">• ${b}</text>`;
+        });
+        if (i < 2) {
+          svg += arrow(st.x + 282, 128, st.x + 304, 128, C.gold, 2.4);
+        }
+      });
+
+      // Bottom SDK Lifecycle Ribbon
+      svg += `<rect x="8" y="274" width="892" height="62" rx="9" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="1.8"/>`;
+      svg += `<text x="24" y="298" fill="${C.gold}" font-size="12.5" font-weight="900">Poki / CrazyGames SDK 生命周期与静音硬契约：</text>`;
+      svg += `<text x="24" y="320" fill="${C.text}" font-size="11.2">gameLoadingFinished() → 玩家首触 gameplayStart() → 结算/暂停 gameplayStop() → 静音后调用 commercialBreak() / 玩家主动点 rewardedBreak()</text>`;
+
+      svg += `</svg>`;
+      return header('图 21 · Poki / 网页即点即玩微循环：0-Click 首屏、极简局内与合规 2× 激励', '用 3 秒开局零摩擦与纯图标跨语言设计拉高网页留存，用并列透明的 2× 激励与直接重开守住玩家信任') + svg;
+    },
+
+    /* ==================== FIG 22 ==================== */
+    fig22() {
+      let svg = `<svg viewBox="0 0 908 360">`;
+      // Left: iOS 9:16 Portrait Lobby + Battle Pass + Gacha + 5-Tab Dock
+      svg += `<rect x="8" y="8" width="440" height="344" rx="10" fill="${C.card}" stroke="${C.purple}" stroke-width="2"/>`;
+      svg += `<text x="22" y="32" fill="${C.purple}" font-size="13.5" font-weight="900">A · iOS 9:16 竖屏五栏主城、双轨通行证与抽卡</text>`;
+
+      // Phone frame on left side of panel
+      const px = 22, py = 46, pw = 178, ph = 294;
+      svg += `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="18" fill="${C.bg}" stroke="${C.line}" stroke-width="2"/>`;
+      // Dynamic Island
+      svg += `<rect x="${px + 60}" y="${py + 6}" width="58" height="11" rx="5.5" fill="#05070c"/>`;
+      // Safe inset dashed
+      svg += `<rect x="${px + 8}" y="${py + 22}" width="${pw - 16}" height="${ph - 36}" fill="none" stroke="${C.cyan}" stroke-dasharray="3 2"/>`;
+      // Top stamina & dual currency
+      svg += `<rect x="${px + 12}" y="${py + 26}" width="${pw - 24}" height="22" rx="4" fill="${C.card}" stroke="${C.gold}"/>`;
+      svg += `<text x="${px + pw / 2}" y="${py + 41}" text-anchor="middle" fill="${C.gold}" font-size="9" font-weight="900">体力 118 · 金币12k · 钻1.6k</text>`;
+      // Center hero + gacha / battle pass cards
+      svg += `<rect x="${px + 12}" y="${py + 54}" width="${pw - 24}" height="92" rx="6" fill="${C.purpleBg}" stroke="${C.purple}"/>`;
+      svg += `<text x="${px + pw / 2}" y="${py + 82}" text-anchor="middle" fill="${C.purple}" font-size="10.5" font-weight="900">主城角色纸娃娃 / 抽卡五连</text>`;
+      svg += `<text x="${px + pw / 2}" y="${py + 102}" text-anchor="middle" fill="${C.text}" font-size="9">金光错峰翻牌 + 一键跳过</text>`;
+      svg += `<rect x="${px + 34}" y="${py + 114}" width="${pw - 68}" height="22" rx="5" fill="${C.goldBg}" stroke="${C.gold}"/>`;
+      svg += `<text x="${px + pw / 2}" y="${py + 129}" text-anchor="middle" fill="${C.gold}" font-size="9.5" font-weight="900">★ 祈愿召唤 ×10</text>`;
+      // Dual-track battle pass
+      svg += `<rect x="${px + 12}" y="${py + 152}" width="${pw - 24}" height="60" rx="6" fill="${C.card}" stroke="${C.cyan}"/>`;
+      svg += `<text x="${px + 20}" y="${py + 170}" fill="${C.cyan}" font-size="9.5" font-weight="900">双轨通行证 Lv.14</text>`;
+      svg += `<rect x="${px + 20}" y="${py + 178}" width="138" height="10" rx="3" fill="${C.greenBg}" stroke="${C.green}"/>`;
+      svg += `<rect x="${px + 20}" y="${py + 193}" width="138" height="10" rx="3" fill="${C.goldBg}" stroke="${C.gold}"/>`;
+      // Bottom 5-Tab Thumb Dock with elevated center CTA
+      svg += `<rect x="${px + 12}" y="${py + 230}" width="${pw - 24}" height="38" rx="6" fill="${C.card2}" stroke="${C.line}"/>`;
+      ['商店', '角色', '出战', '圣物', '通行'].forEach((tb, ti) => {
+        const tx = px + 15 + ti * 30;
+        const isMain = ti === 2;
+        svg += `<rect x="${tx}" y="${isMain ? py + 220 : py + 235}" width="28" height="${isMain ? 44 : 28}" rx="5" fill="${isMain ? C.red : C.card}" stroke="${isMain ? C.gold : C.line}" stroke-width="${isMain ? 1.8 : 1}"/>`;
+        svg += `<text x="${tx + 14}" y="${isMain ? py + 246 : py + 253}" text-anchor="middle" fill="${isMain ? '#ffffff' : C.text}" font-size="8.5" font-weight="900">${tb}</text>`;
+      });
+      // Home Indicator
+      svg += `<rect x="${px + 54}" y="${py + ph - 8}" width="70" height="3.5" rx="2" fill="${C.muted}"/>`;
+
+      // Right notes inside Panel A
+      const notesA = [
+        ['非对称硬件净空', '顶 ≥59pt 避灵动岛\n底 ≥34pt 避 Home 条'],
+        ['五栏拇指导航坞', '居中抬高主 CTA 出战键\n单键热区 ≥ 44×44pt'],
+        ['双轨通行证 & 抽卡', '免费/进阶双轨一键领奖\n抽卡错峰翻牌必配跳过'],
+        ['反模式：红点焦虑墙', '禁止满屏红点遮挡主视觉\n或紧贴刘海无法点击'],
+      ];
+      notesA.forEach(([h, d], i) => {
+        const ny = 58 + i * 70;
+        svg += `<text x="214" y="${ny}" fill="${i === 3 ? C.red : C.gold}" font-size="11.5" font-weight="900">${h}</text>`;
+        d.split('\n').forEach((ln, li) => {
+          svg += `<text x="214" y="${ny + 18 + li * 16}" fill="${C.text}" font-size="10.5">${ln}</text>`;
+        });
+      });
+
+      // Right: Mobile Landscape Action Virtual Thumbstick + Thumb-Arc Skill Wheel
+      svg += `<rect x="460" y="8" width="440" height="344" rx="10" fill="${C.card}" stroke="${C.cyan}" stroke-width="2"/>`;
+      svg += `<text x="474" y="32" fill="${C.cyan}" font-size="13.5" font-weight="900">B · 移动端横屏（19.5:9）虚拟摇杆 × 扇形技能轮盘</text>`;
+
+      // Landscape Phone Frame
+      const lx = 476, ly = 48, lw = 408, lh = 194;
+      svg += `<rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="18" fill="${C.bg}" stroke="${C.line}" stroke-width="2"/>`;
+      // Left Dynamic Island pill (landscape)
+      svg += `<rect x="${lx + 6}" y="${ly + 66}" width="10" height="62" rx="5" fill="#05070c"/>`;
+      // Safe inset
+      svg += `<rect x="${lx + 24}" y="${ly + 10}" width="${lw - 40}" height="${lh - 22}" fill="none" stroke="${C.cyan}" stroke-dasharray="3 2"/>`;
+      // Top-left compact HP/MP & Top-right minimap
+      svg += `<rect x="${lx + 30}" y="${ly + 16}" width="110" height="26" rx="4" fill="${C.redBg}" stroke="${C.red}"/>`;
+      svg += `<text x="${lx + 85}" y="${ly + 33}" text-anchor="middle" fill="${C.red}" font-size="9.5" font-weight="900">HP / MP</text>`;
+      svg += `<rect x="${lx + lw - 94}" y="${ly + 16}" width="72" height="36" rx="4" fill="${C.cyanBg}" stroke="${C.cyan}"/>`;
+      svg += `<text x="${lx + lw - 58}" y="${ly + 38}" text-anchor="middle" fill="${C.cyan}" font-size="9.5" font-weight="900">小地图 28ms</text>`;
+      // Drag-to-cancel top-right zone
+      svg += `<rect x="${lx + lw - 124}" y="${ly + 56}" width="100" height="20" rx="10" fill="${C.redBg}" stroke="${C.red}" stroke-dasharray="3 2"/>`;
+      svg += `<text x="${lx + lw - 74}" y="${ly + 70}" text-anchor="middle" fill="${C.red}" font-size="9" font-weight="900">✕ 拖至此取消施法</text>`;
+
+      // Bottom-left Floating Virtual Thumbstick
+      svg += `<circle cx="${lx + 88}" cy="${ly + lh - 66}" r="32" fill="${C.card}" fill-opacity="0.7" stroke="${C.cyan}" stroke-width="2"/>`;
+      svg += `<circle cx="${lx + 97}" cy="${ly + lh - 73}" r="13" fill="${C.cyan}" opacity="0.85"/>`;
+      svg += `<text x="${lx + 88}" y="${ly + lh - 19}" text-anchor="middle" fill="${C.muted}" font-size="9">左拇指浮动摇杆 (死区15%)</text>`;
+
+      // Bottom-right Thumb-Arc Skill Wheel
+      const ax = lx + lw - 62, ay = ly + lh - 44;
+      svg += `<circle cx="${ax}" cy="${ay}" r="22" fill="${C.goldBg}" stroke="${C.gold}" stroke-width="2.4"/>`;
+      svg += `<text x="${ax}" y="${ay + 4}" text-anchor="middle" fill="${C.gold}" font-size="10.5" font-weight="900">普攻</text>`;
+      const skills = [
+        [ax - 54, ay + 2, 'S1', C.cyan],
+        [ax - 44, ay - 36, 'S2', C.purple],
+        [ax - 6, ay - 48, '大招', C.red],
+      ];
+      skills.forEach(([sx, sy, lbl, sc]) => {
+        svg += `<circle cx="${sx}" cy="${sy}" r="15" fill="${C.card2}" stroke="${sc}" stroke-width="2"/>`;
+        svg += `<text x="${sx}" y="${sy + 4}" text-anchor="middle" fill="${sc}" font-size="9" font-weight="900">${lbl}</text>`;
+      });
+
+      // Bottom takeaways inside Panel B
+      const notesB = [
+        '1. 浮动摇杆跟随左拇指首次落点，杜绝「搓偏滑出圆圈」断移动',
+        '2. 右拇指按自然弧线排布「大普攻 + 3 技能扇弧」，最小直径 ≥ 44pt',
+        '3. 指向性技能拖向右上红色「取消区」即可零消耗撤回施法',
+      ];
+      notesB.forEach((n, i) => {
+        svg += `<text x="476" y="${274 + i * 24}" fill="${C.text}" font-size="11">${n}</text>`;
+      });
+
+      svg += `</svg>`;
+      return header('图 22 · iOS 手游双生态蓝图：竖屏五栏拇指主城 × 横屏浮动摇杆与扇形技能轮盘', '严格遵守 Apple HIG 灵动岛/Home 条非对称净空与 44pt 触控底线，兼顾商业化主城留存与动作竞技搓招精准度') + svg;
+    },
+
+    /* ==================== FIG 23 ==================== */
+    fig23() {
+      let svg = `<svg viewBox="0 0 908 350">`;
+      // Left: Strategy Builder / Tower Defense Dock
+      svg += `<rect x="8" y="8" width="440" height="334" rx="10" fill="${C.card}" stroke="${C.gold}" stroke-width="2"/>`;
+      svg += `<text x="22" y="32" fill="${C.gold}" font-size="13.5" font-weight="900">A · Steam 策略建造 / 塔防蓝图坞架构</text>`;
+
+      // Mockup viewport
+      const bx = 22, by = 44, bw = 412, bh = 210;
+      svg += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="${C.bg}" stroke="${C.line}"/>`;
+      // Top slim resource & wave ticker
+      svg += `<rect x="${bx + 8}" y="${by + 8}" width="${bw - 16}" height="22" rx="4" fill="${C.card2}" stroke="${C.gold}"/>`;
+      svg += `<text x="${bx + 18}" y="${by + 23}" fill="${C.gold}" font-size="10" font-weight="900">矿石 240 (+18/s)  ·  电力 82%  ·  波次 7/15</text>`;
+
+      // Open grid battlefield + 3x3 ghost + dotted range circle
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) {
+        svg += `<rect x="${bx + 14 + c * 36}" y="${by + 38 + r * 26}" width="32" height="22" fill="${C.card}" fill-opacity="0.45" stroke="${C.grid}"/>`;
+      }
+      // Range circle & valid green ghost
+      svg += `<circle cx="${bx + 138}" cy="${by + 88}" r="42" fill="${C.greenBg}" fill-opacity="0.35" stroke="${C.green}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+      svg += `<rect x="${bx + 122}" y="${by + 74}" width="32" height="26" rx="3" fill="${C.greenBg}" stroke="${C.green}" stroke-width="2"/>`;
+      svg += `<text x="${bx + 138}" y="${by + 91}" text-anchor="middle" fill="${C.green}" font-size="9.5" font-weight="900">合法✓</text>`;
+
+      // Right compact Entity Inspector
+      svg += `<rect x="${bx + 276}" y="${by + 38}" width="128" height="106" rx="5" fill="${C.card}" stroke="${C.cyan}" stroke-width="1.6"/>`;
+      svg += `<text x="${bx + 284}" y="${by + 56}" fill="${C.cyan}" font-size="10.5" font-weight="900">星能炮塔 Lv.2</text>`;
+      svg += `<text x="${bx + 284}" y="${by + 74}" fill="${C.text}" font-size="9.5">DPS 48 → 72 (+24▲)</text>`;
+      svg += `<text x="${bx + 284}" y="${by + 91}" fill="${C.muted}" font-size="9.5">策略：[P] 首领优先</text>`;
+      svg += `<rect x="${bx + 284}" y="${by + 104}" width="112" height="28" rx="4" fill="${C.goldBg}" stroke="${C.gold}"/>`;
+      svg += `<text x="${bx + 340}" y="${by + 122}" text-anchor="middle" fill="${C.gold}" font-size="10" font-weight="900">[Enter] 升级 120矿</text>`;
+
+      // Bottom Categorized Blueprint Dock
+      svg += `<rect x="${bx + 8}" y="${by + 154}" width="${bw - 16}" height="48" rx="5" fill="${C.card2}" stroke="${C.line}"/>`;
+      svg += `<text x="${bx + 16}" y="${by + 170}" fill="${C.muted}" font-size="9.5" font-weight="800">分类：资源 | 防御* | 科技 | 装饰</text>`;
+      ['[1] 激光塔', '[2] 冰冻塔', '[3] 能量壁', '[4] 采矿机'].forEach((bl, bi) => {
+        svg += `<rect x="${bx + 16 + bi * 96}" y="${by + 176}" width="90" height="20" rx="3" fill="${bi === 0 ? C.goldBg : C.card}" stroke="${bi === 0 ? C.gold : C.line}"/>`;
+        svg += `<text x="${bx + 61 + bi * 96}" y="${by + 190}" text-anchor="middle" fill="${bi === 0 ? C.gold : C.text}" font-size="9.5" font-weight="800">${bl}</text>`;
+      });
+
+      ['• 顶栏显示净产速 (+18/s)，避免玩家手算经济曲线', '• 放置预影强制同步「绿/红合法格 + 虚线射程圈」', '• 9:16 竖屏自动重排为：顶条 → 网格 → 检视卡 → 蓝图坞'].forEach((t, i) => {
+        svg += `<text x="22" y="${278 + i * 21}" fill="${C.text}" font-size="10.8">${t}</text>`;
+      });
+
+      // Right: FPS / Survival 8-Sector Radial Wheel
+      svg += `<rect x="460" y="8" width="440" height="334" rx="10" fill="${C.card}" stroke="${C.cyan}" stroke-width="2"/>`;
+      svg += `<text x="474" y="32" fill="${C.cyan}" font-size="13.5" font-weight="900">B · FPS / 生存八向快捷轮盘（8-Sector Radial）</text>`;
+
+      const rx = 474, ry = 44, rw = 412, rh = 210;
+      svg += `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="6" fill="${C.bg}" stroke="${C.line}"/>`;
+      // Top Compass Bearing Strip
+      svg += `<rect x="${rx + 86}" y="${ry + 8}" width="240" height="20" rx="4" fill="${C.card2}" stroke="${C.cyan}"/>`;
+      svg += `<text x="${rx + 206}" y="${ry + 22}" text-anchor="middle" fill="${C.cyan}" font-size="9.5" font-weight="900">W 270° ··· NW 315° (敌情) ··· N 0°</text>`;
+      // Bottom-left ammo micro-bar
+      svg += `<rect x="${rx + 10}" y="${ry + rh - 34}" width="84" height="24" rx="4" fill="${C.card}" stroke="${C.gold}"/>`;
+      svg += `<text x="${rx + 52}" y="${ry + rh - 18}" text-anchor="middle" fill="${C.gold}" font-size="10" font-weight="900">弹药 24/30</text>`;
+
+      // Center 8-Sector Radial Wheel
+      const wcx = rx + 206, wcy = ry + 116, rOut = 74, rIn = 26;
+      const sectors = ['步枪', '散弹', '医疗', '护盾', '标记', '建造', '投掷', '撤退'];
+      sectors.forEach((lbl, si) => {
+        const a1 = -Math.PI / 2 - Math.PI / 8 + si * (Math.PI / 4);
+        const a2 = a1 + Math.PI / 4;
+        const aMid = (a1 + a2) / 2;
+        const isAct = si === 2; // 医疗 active expanded
+        const ro = isAct ? rOut + 7 : rOut;
+        const x1 = wcx + Math.cos(a1) * rIn, y1 = wcy + Math.sin(a1) * rIn;
+        const x2 = wcx + Math.cos(a1) * ro, y2 = wcy + Math.sin(a1) * ro;
+        const x3 = wcx + Math.cos(a2) * ro, y3 = wcy + Math.sin(a2) * ro;
+        const x4 = wcx + Math.cos(a2) * rIn, y4 = wcy + Math.sin(a2) * rIn;
+        const d = `M${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} A${ro},${ro} 0 0,1 ${x3.toFixed(1)},${y3.toFixed(1)} L${x4.toFixed(1)},${y4.toFixed(1)} A${rIn},${rIn} 0 0,0 ${x1.toFixed(1)},${y1.toFixed(1)} Z`;
+        svg += `<path d="${d}" fill="${isAct ? C.goldBg : C.card}" stroke="${isAct ? C.gold : C.line}" stroke-width="${isAct ? 2.2 : 1.3}"/>`;
+        const tx = wcx + Math.cos(aMid) * ((rIn + ro) / 2);
+        const ty = wcy + Math.sin(aMid) * ((rIn + ro) / 2) + 4;
+        svg += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" fill="${isAct ? C.gold : C.text}" font-size="10" font-weight="${isAct ? 900 : 700}">${lbl}</text>`;
+      });
+      svg += `<circle cx="${wcx}" cy="${wcy}" r="${rIn - 2}" fill="${C.bg}" stroke="${C.muted}" stroke-dasharray="3 2"/>`;
+      svg += `<text x="${wcx}" y="${wcy + 3}" text-anchor="middle" fill="${C.muted}" font-size="8.5" font-weight="800">取消区</text>`;
+
+      ['• 8 扇区正好匹配手柄右摇杆肌肉记忆，破局热键短缺', '• 中心 35% 死区为取消区，防松手误饮稀有药水', '• 选中扇区外扩 +7px 弹簧放大，并支持 R3 确认模式'].forEach((t, i) => {
+        svg += `<text x="474" y="${278 + i * 21}" fill="${C.text}" font-size="10.8">${t}</text>`;
+      });
+
+      svg += `</svg>`;
+      return header('图 23 · Steam 策略建造 / 塔防蓝图坞 × FPS / 生存八向快捷轮盘架构', '补齐主机与 PC 策略、工厂建造、塔防及射击/狩猎生存类最核心的两套高密度交互范式') + svg;
+    },
+
+    /* ==================== FIG 24 ==================== */
+    fig24() {
+      let svg = `<svg viewBox="0 0 908 425">`;
+      const rows = [
+        {
+          g1: '动作', g2: '与竞技', col: C.red, bg: C.redBg,
+          items: [
+            ['1. 实时 ARPG', '≤10% · 残影条', '像素 / 哥特 · Steam/Deck'],
+            ['2. FPS / 英雄射击', '准星微弧 + 8向轮盘', '科幻 / 战术 · PC/主机'],
+            ['3. 格斗 Fighting', '顶双镜血槽 + 底气槽', '波普 / 街机 · 60fps 硬帧'],
+            ['4. 赛车 / 体育', '右下极速表 + 左上圈数', '极简 / 科幻 · 低遮挡'],
+          ]
+        },
+        {
+          g1: 'RPG', g2: '与策略', col: C.gold, bg: C.goldBg,
+          items: [
+            ['5. 回合 JRPG', '顶 CTB 轴 + 弱点破盾', '像素 / 波普 · 全平台'],
+            ['6. 战棋 SRPG', '战前预测卡 + ΔH 地形', '极简 / 像素 · PC/Deck'],
+            ['7. 策略建造 / 塔防', '顶产速条 + 底蓝图坞', '极简 / 暖纸 · Steam'],
+            ['8. 卡牌肉鸽', '底扇形手牌 + 头顶意图', '波普 / 像素 · PC/iOS'],
+          ]
+        },
+        {
+          g1: '大世界', g2: '与模拟', col: C.cyan, bg: C.cyanBg,
+          items: [
+            ['9. 生存建造', '生理环 + 左侧配方树', '暖纸 / 科幻 · PC/主机'],
+            ['10. 模拟经营 Cozy', '右上时钟 + 底 12 槽', '暖纸 / 像素 · 全平台'],
+            ['11. 银河城 / 平台', '极简血格 + 房间小图', '像素 / 哥特 · 整像素'],
+            ['12. 视觉小说 / 推理', '底对话框 + 证据手帐', '暖纸 / 玻璃 · 读字优先'],
+          ]
+        },
+        {
+          g1: '移动与', g2: '轻度生态', col: C.purple, bg: C.purpleBg,
+          items: [
+            ['13. MOBA / 手游动作', '左浮摇杆 + 右扇技能轮', '玻璃 / 科幻 · iOS 横屏'],
+            ['14. 二次元抽卡长线', '五栏主城 + 双轨通行证', '玻璃 / 极简 · 9:16/横'],
+            ['15. Poki 网页即玩', '0-Click + 纯图标 <8%', '糖果圆角 · Web 即玩'],
+            ['16. 放置 / 数值增量', '顶大数倍增 + 折叠升级', '糖果 / 极简 · 单手竖屏'],
+          ]
+        },
+      ];
+
+      rows.forEach((r, ri) => {
+        const y = 8 + ri * 102;
+        // Left row group badge
+        svg += `<rect x="8" y="${y}" width="88" height="90" rx="8" fill="${r.bg}" stroke="${r.col}" stroke-width="2"/>`;
+        svg += `<text x="52" y="${y + 40}" text-anchor="middle" fill="${r.col}" font-size="13" font-weight="900">${r.g1}</text>`;
+        svg += `<text x="52" y="${y + 60}" text-anchor="middle" fill="${r.col}" font-size="13" font-weight="900">${r.g2}</text>`;
+
+        // 4 Genre cards in row
+        r.items.forEach(([nm, hud, meta], ci) => {
+          const cx = 106 + ci * 200;
+          svg += `<rect x="${cx}" y="${y}" width="192" height="90" rx="8" fill="${C.card}" stroke="${C.line}" stroke-width="1.6"/>`;
+          svg += `<rect x="${cx}" y="${y}" width="192" height="5" rx="2" fill="${r.col}"/>`;
+          svg += `<text x="${cx + 12}" y="${y + 27}" fill="${C.text}" font-size="12.5" font-weight="900">${nm}</text>`;
+          svg += `<text x="${cx + 12}" y="${y + 52}" fill="${r.col}" font-size="11" font-weight="800">${hud}</text>`;
+          svg += `<text x="${cx + 12}" y="${y + 74}" fill="${C.muted}" font-size="10">${meta}</text>`;
+        });
+      });
+
+      svg += `</svg>`;
+      return header('图 24 · 现代 90%+ 市面游戏 16 大品类 UI 布局速查选型矩阵', '按四大品类簇一键锁定核心 HUD 结构、首选视觉风格与主力发行平台（Steam / Steam Deck / iOS / Poki）') + svg;
     },
   };
 

@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """
-ui_probe.py —— 全游戏 UI 品质与动态手感客观取证工具 v2.0（配合 game-ui-eval U1–U10）
+ui_probe.py —— 全平台·多风格游戏 UI 品质与动态手感客观取证工具 v3.0（配合 game-ui-eval U1–U10）
 
-完全向后兼容 v1 CLI 参数，支持两类取证模式（可单独或同时运行）：
-  模式 A（多分辨率布局、安全区、零重叠、探索 HUD 占比 ≤12%、WCAG 对比度、焦点拓扑/陷阱、结算跳过审计）：
-    python ui_probe.py --screens shots/ --manifest widgets.json --safe-margin 0.04 --out ui_probe_out
-    python ui_probe.py --screens shot_16x9.png shot_9x16.png --safe-margin 0.04
+100% 向后兼容 v1/v2 CLI 参数，新增 --platform auto|steam|steam-deck|ios-portrait|ios-landscape|poki-web：
+  模式 A（多平台布局、非对称安全区、零重叠、探索/Poki HUD 占比、WCAG 对比度、焦点拓扑/陷阱、Deck 字高、iOS 热区、结算跳过与 Poki 伦理审计）：
+    python ui_probe.py --screens shots/ --manifest widgets.json --platform auto --safe-margin 0.04 --out ui_probe_out
+    python ui_probe.py --screens ios.png --manifest widgets.json --platform ios-portrait --out ui_probe_out
+    python ui_probe.py --screens deck.png --manifest widgets.json --platform steam-deck --out ui_probe_out
+    python ui_probe.py --screens poki.png --manifest widgets.json --platform poki-web --out ui_probe_out
 
   模式 B（60fps 交互录屏 / GIF 逐帧弹簧收敛、首帧响应与闪光频率取证）：
     python ui_probe.py rec.gif --fps 60 --out ui_probe_out
     python ui_probe.py rec.mp4 --around 1.8 --span 24 --roi 0,0,640,360
 
 输出产物：
-  - layout_report.md / audit_<name>.png ：安全区、重叠、HUD 占比、对比度、焦点拓扑、结算跳过与 U1–U10 摘要
+  - layout_report.md / audit_<name>.png ：多平台安全区、重叠、HUD 占比、对比度、焦点拓扑、结算跳过、伦理领取与 U1–U10 摘要
   - motion_timeline.csv / events.md / sheet_*.png ：逐帧运动能量、闪光频率、弹簧过冲候选与带帧号拼图
   - u1_u10_summary.json ：U1–U10 机器可读自动化证据摘要（AI 封顶 4.5）
 
@@ -29,6 +31,8 @@ from typing import Any
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+
+PLATFORM_CHOICES = ("auto", "steam", "steam-deck", "ios-portrait", "ios-landscape", "poki-web")
 
 
 def _load_font(size: int = 13) -> ImageFont.ImageFont:
@@ -96,7 +100,7 @@ def compute_hud_occupancy_pct(widgets: list[dict[str, Any]], width: int, height:
     mask = np.zeros((height, width), dtype=bool)
     for wg in widgets:
         role = str(wg.get("role", "widget")).lower()
-        if role in ("background", "backdrop", "world", "canvas") or wg.get("excludeFromOccupancy", False):
+        if role in ("background", "backdrop", "world", "canvas", "modal") or wg.get("excludeFromOccupancy", False):
             continue
         rx, ry, rw, rh = extract_rect(wg)
         x0, y0 = max(0, rx), max(0, ry)
@@ -151,7 +155,6 @@ def check_focus_graph(widgets: list[dict[str, Any]], initial_focus: str | None =
 
     start = str(initial_focus) if (initial_focus and str(initial_focus) in ids) else str(focusables[0]["id"])
 
-    # Forward BFS from start
     reachable = {start}
     queue = [start]
     while queue:
@@ -162,7 +165,6 @@ def check_focus_graph(widgets: list[dict[str, Any]], initial_focus: str | None =
                 queue.append(nxt)
     unreachable = sorted(ids - reachable)
 
-    # Reverse BFS to start: any reachable node that cannot return to start is a trap (dead-end or sink sub-cycle)
     can_return = {start}
     rqueue = [start]
     while rqueue:
@@ -184,11 +186,39 @@ def check_focus_graph(widgets: list[dict[str, Any]], initial_focus: str | None =
     }
 
 
-def _parse_max_occupancy_pct(entry: dict[str, Any]) -> float | None:
+def resolve_platform(cli_platform: str, entry: dict[str, Any], manifest: dict[str, Any], mode: str) -> str:
+    if cli_platform != "auto":
+        return cli_platform
+    declared = str(entry.get("platform") or manifest.get("platform") or "").strip().lower()
+    if declared in PLATFORM_CHOICES and declared != "auto":
+        return declared
+    if mode in ("poki_run", "poki_result", "poki"):
+        return "poki-web"
+    return "steam"
+
+
+def compute_safe_insets(w: int, h: int, safe_margin: float, platform: str) -> tuple[int, int, int, int]:
+    """Return (left_px, top_px, right_px, bottom_px) with asymmetric hardware cutout enforcement."""
+    sx = int(round(w * safe_margin))
+    sy = int(round(h * safe_margin))
+    left_px, right_px, top_px, bottom_px = sx, sx, sy, sy
+    if platform == "ios-portrait":
+        top_px = max(sy, int(round(h * 0.045)))     # Dynamic Island >= 4.5%
+        bottom_px = max(sy, int(round(h * 0.031)))  # Home Indicator >= 3.1%
+    elif platform == "ios-landscape":
+        left_px = max(sx, int(round(w * 0.045)))    # Side Dynamic Island >= 4.5%
+        right_px = max(sx, int(round(w * 0.045)))
+        bottom_px = max(sy, int(round(h * 0.031)))  # Bottom Home Indicator >= 3.1%
+    return left_px, top_px, right_px, bottom_px
+
+
+def _parse_max_occupancy_pct(entry: dict[str, Any], platform: str) -> float | None:
     if "maxOccupancy" in entry and entry["maxOccupancy"] is not None:
         val = float(entry["maxOccupancy"])
         return val * 100.0 if val <= 1.0 else val
     mode = str(entry.get("mode", "")).lower()
+    if mode == "poki_run":
+        return 10.0
     if mode in ("overworld", "exploration", "explore"):
         return 12.0
     return None
@@ -204,7 +234,7 @@ def _build_u1_u10_summary(layout_stats: dict[str, Any] | None, motion_stats: dic
 
     rows: list[dict[str, str]] = []
 
-    # U1: Layout & HUD Occupancy
+    # U1: Layout & HUD Occupancy (Overworld <=12% / Poki Run <10%)
     if layout_stats:
         if l["total_overlaps"] > 0 or l["occ_p0"] > 0:
             u1_st = "FAIL (P0)"
@@ -212,20 +242,27 @@ def _build_u1_u10_summary(layout_stats: dict[str, Any] | None, motion_stats: dic
             u1_st = "WARN (P1)"
         else:
             u1_st = "PASS"
-        occ_note = f"最大探索占比={l['max_overworld_occ_pct']:.1f}%" if l["overworld_screens"] > 0 else "无 overworld 模式样本"
-        rows.append(_entry("U1", "布局结构与探索 HUD 占比", u1_st, f"重叠对={l['total_overlaps']} · {occ_note}"))
+        occ_note = f"最大受控 HUD 占比={l['max_budgeted_occ_pct']:.1f}%" if l["budgeted_occ_screens"] > 0 else "无 overworld/poki_run 样本"
+        rows.append(_entry("U1", "布局结构与 HUD 占比", u1_st, f"重叠对={l['total_overlaps']} · {occ_note}"))
     else:
-        rows.append(_entry("U1", "布局结构与探索 HUD 占比", "未测", "未运行 --screens 审计"))
+        rows.append(_entry("U1", "布局结构与 HUD 占比", "未测", "未运行 --screens 审计"))
 
-    # U2: Hierarchy & Contrast
+    # U2: Hierarchy, Contrast & Steam Deck Legibility
     if layout_stats:
-        u2_st = "FAIL (P0)" if l["contrast_p0"] > 0 else ("WARN (P1)" if l["contrast_p1"] > 0 else "PASS")
-        rows.append(_entry("U2", "信息层级、字号与对比度", u2_st, f"最低对比度={l['min_contrast']:.2f}:1"))
+        if l["contrast_p0"] > 0:
+            u2_st = "FAIL (P0)"
+        elif l["contrast_p1"] > 0 or l["deck_tiny_warnings"] > 0:
+            u2_st = "WARN (P1)"
+        else:
+            u2_st = "PASS"
+        rows.append(_entry("U2", "信息层级、字号与对比度", u2_st, f"最低对比度={l['min_contrast']:.2f}:1 · Deck小控件告警={l['deck_tiny_warnings']}"))
     else:
         rows.append(_entry("U2", "信息层级、字号与对比度", "未测", "未运行 --screens 审计"))
 
-    # U3: Pixel Craft & 9-Slice (visual inspection required)
-    rows.append(_entry("U3", "像素材质、九宫格与六态", "待人工/多模态复核", "需放大 audit_*.png 核查锁角平铺与六态"))
+    # U3: Multi-Style Coherence, Craft & 6 States
+    styles = sorted(l.get("styles_seen", [])) if layout_stats else []
+    style_note = f"风格家族={','.join(styles)} · " if styles else ""
+    rows.append(_entry("U3", "风格自洽、表面工艺与六态", "待人工/多模态复核", f"{style_note}需放大 audit_*.png 核查几何/边框/六态"))
 
     # U4: Paperdoll & Stat-Delta Clarity
     if layout_stats and l["paperdoll_screens"] > 0:
@@ -261,14 +298,22 @@ def _build_u1_u10_summary(layout_stats: dict[str, Any] | None, motion_stats: dic
     else:
         rows.append(_entry("U7", "打击感联动与顿帧解耦", "未测", "未提供 60fps 录屏/GIF"))
 
-    # U8: Paced Settlement & Skip
-    if layout_stats and l["settlement_screens"] > 0:
-        u8_st = "FAIL (P0)" if l["settlement_skip_fail"] > 0 else ("WARN (P1)" if l["settlement_twostage_warn"] > 0 else "PASS (跳过标志合规)")
-        rows.append(_entry("U8", "分拍结算与二段跳过", u8_st, f"结算样本={l['settlement_screens']} · 缺跳过={l['settlement_skip_fail']}"))
+    # U8: Paced Settlement, Two-Stage Skip & Poki Ethical UX
+    if layout_stats and (l["settlement_screens"] > 0 or l["poki_result_screens"] > 0):
+        if l["settlement_skip_fail"] > 0 or l["poki_ethical_p0"] > 0:
+            u8_st = "FAIL (P0)"
+        elif l["settlement_twostage_warn"] > 0 or l["poki_ethical_p1"] > 0:
+            u8_st = "WARN (P1)"
+        else:
+            u8_st = "PASS (跳过/伦理合规)"
+        rows.append(_entry(
+            "U8", "分拍结算、二段跳过与伦理循环", u8_st,
+            f"结算={l['settlement_screens']}(缺跳={l['settlement_skip_fail']}) · Poki结算={l['poki_result_screens']}(伦理异常={l['poki_ethical_p0']+l['poki_ethical_p1']})"
+        ))
     else:
-        rows.append(_entry("U8", "分拍结算与二段跳过", "未测", "未提供 mode='settlement' 样本"))
+        rows.append(_entry("U8", "分拍结算、二段跳过与伦理循环", "未测", "未提供 mode='settlement' 或 'poki_result' 样本"))
 
-    # U9: Responsive 16:9 / 21:9 / 9:16 Safe Area
+    # U9: Multi-Platform Viewport & Asymmetric Safe Area
     if layout_stats:
         if l["total_clipped"] > 0 or l["total_overlaps"] > 0:
             u9_st = "FAIL (P0)"
@@ -278,19 +323,31 @@ def _build_u1_u10_summary(layout_stats: dict[str, Any] | None, motion_stats: dic
             u9_st = "PASS (单比例 · U9 封顶 3.0)"
         else:
             u9_st = "PASS"
-        rows.append(_entry("U9", "多分辨率与安全区适配", u9_st, f"纵横比档数={l['aspect_buckets']} · 越界={l['total_clipped']} · 安全区入侵={l['total_safe_violations']}"))
+        plats = ",".join(sorted(l.get("platforms_seen", []))) or "steam"
+        rows.append(_entry(
+            "U9", "多平台视口与非对称安全区", u9_st,
+            f"平台={plats} · 纵横比档数={l['aspect_buckets']} · 越界={l['total_clipped']} · 安全区入侵={l['total_safe_violations']}"
+        ))
     else:
-        rows.append(_entry("U9", "多分辨率与安全区适配", "未测", "未运行 --screens 审计"))
+        rows.append(_entry("U9", "多平台视口与非对称安全区", "未测", "未运行 --screens 审计"))
 
-    # U10: Accessibility & WCAG 2.3.1
+    # U10: Touch Targets, Accessibility & WCAG 2.3.1
+    touch_warn = l.get("touch_target_warnings", 0) if layout_stats else 0
     if motion_stats:
-        u10_st = "FAIL (P0)" if m["max_flashes_1s"] > 3 else "PASS (闪光合规 · 待核开关)"
-        rows.append(_entry("U10", "克制护栏与无障碍", u10_st, f"1s 最大闪光={m['max_flashes_1s']} (红线 ≤3)"))
+        if m["max_flashes_1s"] > 3:
+            u10_st = "FAIL (P0)"
+        elif touch_warn > 0:
+            u10_st = "WARN (P1 触控热区偏小)"
+        else:
+            u10_st = "PASS (闪光合规 · 待核开关)"
+        rows.append(_entry("U10", "触控热区、克制护栏与无障碍", u10_st, f"1s 最大闪光={m['max_flashes_1s']} (红线 ≤3) · 小热区告警={touch_warn}"))
+    elif layout_stats and touch_warn > 0:
+        rows.append(_entry("U10", "触控热区、克制护栏与无障碍", "WARN (P1 触控热区偏小)", f"iOS 触控热区 <40px 告警={touch_warn} · 闪光需录屏核验"))
     else:
-        rows.append(_entry("U10", "克制护栏与无障碍", "待录屏/人工复核", "需 60fps 录屏核验 1s 闪光 ≤3 与减少动态开关"))
+        rows.append(_entry("U10", "触控热区、克制护栏与无障碍", "待录屏/人工复核", "需 60fps 录屏核验 1s 闪光 ≤3 与减少动态开关"))
 
     return {
-        "rubricVersion": "v2.0 (U1-U10)",
+        "rubricVersion": "v3.0 (U1-U10 Multi-Platform)",
         "aiScoreCap": 4.5,
         "dimensions": rows,
     }
@@ -315,6 +372,8 @@ def _aspect_bucket(w: int, h: int) -> str:
         return "9:16_portrait"
     if ratio > 2.05:
         return "21:9_ultrawide"
+    if 1.52 <= ratio <= 1.66:
+        return "16:10_deck"
     return "16:9_landscape"
 
 
@@ -323,6 +382,7 @@ def audit_screens(
     manifest_path: Path | None,
     safe_margin: float,
     out_dir: Path,
+    cli_platform: str = "auto",
 ) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest: dict[str, Any] = {}
@@ -331,17 +391,17 @@ def audit_screens(
 
     font = _load_font(13)
     report_lines = [
-        "# 多分辨率 UI 布局、占比与可读性审计报告（v2.0）",
+        "# 多平台 UI 布局、占比、热区与可读性审计报告（v3.0）",
         "",
-        f"- 安全区比例：`{safe_margin * 100:.1f}%`",
-        f"- 样本数量：`{len(screen_paths)}` 张",
+        f"- 基准安全区比例：`{safe_margin * 100:.1f}%`（iOS 自动叠加非对称顶 ≥ `4.5%` / 底 ≥ `3.1%` 硬件挖孔保护）",
+        f"- 平台模式：`{cli_platform}` · 样本数量：`{len(screen_paths)}` 张",
         "",
-        "| 画面 | 分辨率 | 模式 | HUD占比 | 越界 | 重叠 | 安全区 | 最低对比度 | 焦点异常 | 结算跳过 | 状态 |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "| 画面 | 分辨率 | 平台 | 模式 | HUD占比 | 越界 | 重叠 | 安全区 | 最低对比度 | 焦点异常 | 专项告警 | 状态 |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     detail_sections: list[str] = []
 
-    stats = {
+    stats: dict[str, Any] = {
         "total_clipped": 0,
         "total_overlaps": 0,
         "total_safe_violations": 0,
@@ -350,15 +410,22 @@ def audit_screens(
         "min_contrast": 21.0,
         "focus_nodes_checked": 0,
         "focus_issues": 0,
-        "overworld_screens": 0,
-        "max_overworld_occ_pct": 0.0,
+        "budgeted_occ_screens": 0,
+        "max_budgeted_occ_pct": 0.0,
         "occ_p0": 0,
         "occ_p1": 0,
         "settlement_screens": 0,
         "settlement_skip_fail": 0,
         "settlement_twostage_warn": 0,
+        "poki_result_screens": 0,
+        "poki_ethical_p0": 0,
+        "poki_ethical_p1": 0,
+        "touch_target_warnings": 0,
+        "deck_tiny_warnings": 0,
         "paperdoll_screens": 0,
         "aspect_set": set(),
+        "platforms_seen": set(),
+        "styles_seen": set(),
     }
 
     for sp in screen_paths:
@@ -367,10 +434,6 @@ def audit_screens(
         stats["aspect_set"].add(_aspect_bucket(w, h))
         arr = np.asarray(im)
         draw = ImageDraw.Draw(im)
-
-        sx = int(round(w * safe_margin))
-        sy = int(round(h * safe_margin))
-        draw.rectangle([sx, sy, w - sx - 1, h - sy - 1], outline=(92, 225, 230), width=2)
 
         entry: dict[str, Any] | None = None
         if isinstance(manifest, dict):
@@ -381,7 +444,14 @@ def audit_screens(
                     entry = manifest
         entry = entry or {}
         mode = str(entry.get("mode", "default")).lower()
+        platform = resolve_platform(cli_platform, entry, manifest, mode)
+        stats["platforms_seen"].add(platform)
+        if entry.get("styleFamily"):
+            stats["styles_seen"].add(str(entry["styleFamily"]))
         widgets: list[dict[str, Any]] = entry.get("widgets", [])
+
+        left_px, top_px, right_px, bottom_px = compute_safe_insets(w, h, safe_margin, platform)
+        draw.rectangle([left_px, top_px, w - right_px - 1, h - bottom_px - 1], outline=(92, 225, 230), width=2)
 
         if mode in ("paperdoll", "inventory"):
             stats["paperdoll_screens"] += 1
@@ -391,42 +461,44 @@ def audit_screens(
         overlaps: list[str] = []
         contrast_results: list[tuple[str, float, float]] = []
         issues: list[str] = []
+        special_notes: list[str] = []
         focus_bad_count = 0
         occ_pct: float | None = None
         occ_fail_p0 = False
         occ_fail_p1 = False
-        skip_cell = "—"
-        skip_fail_p0 = False
-        skip_warn_p1 = False
+        special_p0 = False
+        special_p1 = False
 
         if widgets:
             occ_pct = compute_hud_occupancy_pct(widgets, w, h)
-            max_occ_pct = _parse_max_occupancy_pct(entry)
+            max_occ_pct = _parse_max_occupancy_pct(entry, platform)
             if max_occ_pct is not None:
-                stats["overworld_screens"] += 1
-                stats["max_overworld_occ_pct"] = max(stats["max_overworld_occ_pct"], occ_pct)
-                if occ_pct > max(20.0, max_occ_pct * 1.65):
+                stats["budgeted_occ_screens"] += 1
+                stats["max_budgeted_occ_pct"] = max(stats["max_budgeted_occ_pct"], occ_pct)
+                p0_limit = 18.0 if mode == "poki_run" else max(20.0, max_occ_pct * 1.65)
+                violated = (occ_pct >= max_occ_pct) if mode == "poki_run" else (occ_pct > max_occ_pct)
+                if occ_pct > p0_limit:
                     occ_fail_p0 = True
                     stats["occ_p0"] += 1
-                    issues.append(f"- [P0 探索占比严重超标] 常驻 HUD 占用 `{occ_pct:.1f}%`（硬线 ≤ `{max_occ_pct:.1f}%`）")
-                elif occ_pct > max_occ_pct:
+                    issues.append(f"- [P0 HUD占比严重超标] `{mode}` 常驻 HUD 占用 `{occ_pct:.1f}%`（硬线 ≤ `{max_occ_pct:.1f}%`）")
+                elif violated:
                     occ_fail_p1 = True
                     stats["occ_p1"] += 1
-                    issues.append(f"- [P1 探索占比超标] 常驻 HUD 占用 `{occ_pct:.1f}%` > 阈值 `{max_occ_pct:.1f}%`")
+                    issues.append(f"- [P1 HUD占比超标] `{mode}` 常驻 HUD 占用 `{occ_pct:.1f}%` 超出预算 `{max_occ_pct:.1f}%`")
 
             for wg in widgets:
                 wid = str(wg.get("id", "unknown"))
                 rx, ry, rw, rh = extract_rect(wg)
-                role = str(wg.get("role", "widget"))
-                min_cr = float(wg.get("minContrast", 4.5 if role in ("text", "button", "hud_value") else 3.0))
+                role = str(wg.get("role", "widget")).lower()
+                min_cr = float(wg.get("minContrast", 4.5 if role in ("text", "button", "cta", "hud_value") else 3.0))
 
                 is_clipped = rx < 0 or ry < 0 or (rx + rw) > w or (ry + rh) > h
                 is_safe_bad = (
                     wg.get("critical", True)
-                    and (rx < sx or ry < sy or (rx + rw) > (w - sx) or (ry + rh) > (h - sy))
+                    and (rx < left_px or ry < top_px or (rx + rw) > (w - right_px) or (ry + rh) > (h - bottom_px))
                 )
                 cr = None
-                if role in ("text", "button", "hud_value", "badge"):
+                if role in ("text", "button", "cta", "hud_value", "badge"):
                     if "fgHex" in wg and "bgHex" in wg:
                         fg = np.array([int(wg["fgHex"].lstrip("#")[i:i+2], 16) for i in (0, 2, 4)], dtype=np.uint8)
                         bg = np.array([int(wg["bgHex"].lstrip("#")[i:i+2], 16) for i in (0, 2, 4)], dtype=np.uint8)
@@ -446,13 +518,36 @@ def audit_screens(
                     safe_violations.append(wid)
                     color = (255, 205, 117)
                     tag_parts.append("SAFE")
-                    issues.append(f"- [P1 安全区] `{wid}` rect=`[{rx},{ry},{rw},{rh}]` 入侵外安全区 `{sx}px/{sy}px`")
+                    issues.append(
+                        f"- [P1 安全区] `{wid}` rect=`[{rx},{ry},{rw},{rh}]` 入侵平台 `{platform}` "
+                        f"安全区(L={left_px},T={top_px},R={right_px},B={bottom_px})"
+                    )
 
                 if cr is not None and cr < min_cr:
                     color = (255, 85, 102) if cr < 3.0 else (255, 160, 80)
                     tag_parts.append(f"CR={cr:.2f}")
                     sev = "P0 对比度" if cr < 3.0 else "P1 对比度"
                     issues.append(f"- [{sev}] `{wid}` 对比度 `{cr:.2f}:1` < 要求 `{min_cr:.1f}:1`")
+
+                # iOS Touch Target minimum (<40px interactive box)
+                is_interactive_touch = role in ("button", "tab", "cta", "action", "joystick") or bool(wg.get("touchTarget"))
+                if platform in ("ios-portrait", "ios-landscape") and is_interactive_touch and min(rw, rh) < 40:
+                    stats["touch_target_warnings"] += 1
+                    special_p1 = True
+                    color = (255, 160, 80)
+                    tag_parts.append(f"TOUCH<{min(rw, rh)}")
+                    special_notes.append(f"touch<{min(rw, rh)}")
+                    issues.append(f"- [P1 iOS 触控热区偏小] `{wid}` 尺寸 `{rw}×{rh}px`（最小边 `< 40px`，建议 ≥ 44pt）")
+
+                # Steam Deck tiny critical widget legibility warning (h < 18px)
+                is_critical_deck = wg.get("critical", True) and (role in ("text", "button", "cta", "hud_value", "badge") or bool(wg.get("focusable")))
+                if platform == "steam-deck" and is_critical_deck and rh < 18:
+                    stats["deck_tiny_warnings"] += 1
+                    special_p1 = True
+                    color = (255, 160, 80)
+                    tag_parts.append(f"DECK_H={rh}")
+                    special_notes.append(f"deck_h={rh}")
+                    issues.append(f"- [P1 Steam Deck 小控件告警] `{wid}` 高度 `{rh}px` < `18px`，7\" 掌机可读性风险")
 
                 dx0 = max(0, min(w - 2, rx))
                 dy0 = max(0, min(h - 2, ry))
@@ -492,29 +587,55 @@ def audit_screens(
             gy = np.abs(np.diff(gray, axis=0, prepend=gray[:1, :]))
             edge = (gx + gy) > 0.14
             border_mask = np.ones((h, w), dtype=bool)
-            border_mask[sy:h - sy, sx:w - sx] = False
+            border_mask[top_px:h - bottom_px, left_px:w - right_px] = False
             intrusion = float(edge[border_mask].mean())
             if intrusion > 0.045:
                 safe_violations.append(f"edge_energy={intrusion:.3f}")
                 issues.append(f"- [P1 疑似安全区贴边] 边缘高梯度像素占比 `{intrusion*100:.1f}%`（阈值 4.5%）")
-            min_cr_est = estimate_box_contrast(arr, (sx, sy, w - 2 * sx, h - 2 * sy))
+            min_cr_est = estimate_box_contrast(arr, (left_px, top_px, max(4, w - left_px - right_px), max(4, h - top_px - bottom_px)))
             contrast_results.append(("global_sample", min_cr_est, 4.5))
 
         # Settlement skip guardrail check
         if mode == "settlement":
             stats["settlement_screens"] += 1
             if entry.get("settlementSkip") is True:
-                skip_cell = "OK"
-                if entry.get("settlementTwoStageExit") is False:
-                    skip_cell = "WARN(无二段)"
-                    skip_warn_p1 = True
+                two_stage = entry.get("settlementTwoStageExit")
+                if two_stage is None:
+                    two_stage = entry.get("settlementTwoStageSkip")
+                if two_stage is False:
+                    special_p1 = True
                     stats["settlement_twostage_warn"] += 1
-                    issues.append("- [P1 结算防误退] `settlementTwoStageExit=false`：建议一按快进终态、二按再退出")
+                    special_notes.append("无二段跳过")
+                    issues.append("- [P1 结算防误退] 未启用二段防误退跳过（建议一按快进终态、冷却锁后二按退出）")
+                else:
+                    special_notes.append("skip=OK")
             else:
-                skip_cell = "FAIL"
-                skip_fail_p0 = True
+                special_p0 = True
                 stats["settlement_skip_fail"] += 1
+                special_notes.append("skip=FAIL")
                 issues.append("- [P0 结算缺少跳过] `mode='settlement'` 未声明 `settlementSkip: true`（缺少一键快进至终态护栏）")
+
+        # Poki ethical result check
+        if mode == "poki_result":
+            stats["poki_result_screens"] += 1
+            cta_widgets = [wg for wg in widgets if str(wg.get("role", "")).lower() in ("button", "cta", "action")]
+            cta_overlap = False
+            for i in range(len(cta_widgets)):
+                for j in range(i + 1, len(cta_widgets)):
+                    if rect_intersection_area(extract_rect(cta_widgets[i]), extract_rect(cta_widgets[j])) > 0:
+                        cta_overlap = True
+            if entry.get("darkPatternFakeClose") is True or entry.get("ethicalClaim") is False or cta_overlap:
+                special_p0 = True
+                stats["poki_ethical_p0"] += 1
+                special_notes.append("ethical=FAIL")
+                issues.append("- [P0 Poki 伦理红线] `mode='poki_result'` 存在暗黑假关闭、按钮重叠或缺少诚实直接领取选项")
+            elif entry.get("ethicalClaim") is not True and len(cta_widgets) < 2:
+                special_p1 = True
+                stats["poki_ethical_p1"] += 1
+                special_notes.append("缺等权直接领取")
+                issues.append("- [P1 Poki 伦理提示] `mode='poki_result'` 仅检测到不足 2 枚独立操作按钮且未声明 `ethicalClaim: true`")
+            else:
+                special_notes.append("ethical=OK")
 
         worst_cr = min((c[1] for c in contrast_results), default=21.0)
         worst_id = min(contrast_results, key=lambda c: c[1])[0] if contrast_results else "—"
@@ -528,11 +649,11 @@ def audit_screens(
             stats["contrast_p1"] += 1
 
         has_p0 = bool(
-            clipped or overlaps or focus_bad_count > 0 or occ_fail_p0 or skip_fail_p0
+            clipped or overlaps or focus_bad_count > 0 or occ_fail_p0 or special_p0
             or any(c[1] < 3.0 for c in contrast_results)
         )
         has_p1 = bool(
-            safe_violations or occ_fail_p1 or skip_warn_p1
+            safe_violations or occ_fail_p1 or special_p1
             or any(3.0 <= c[1] < c[2] for c in contrast_results)
         )
         status = "FAIL (P0)" if has_p0 else ("WARN (P1)" if has_p1 else "PASS")
@@ -541,19 +662,25 @@ def audit_screens(
         im.save(audit_png)
 
         occ_cell = f"`{occ_pct:.1f}%`" if occ_pct is not None else "—"
+        spec_cell = ", ".join(special_notes[:2]) if special_notes else "—"
         report_lines.append(
-            f"| `{sp.name}` | {w}×{h} | `{mode}` | {occ_cell} | {len(clipped)} | {len(overlaps)} | "
-            f"{len(safe_violations)} | `{worst_cr:.2f}:1` ({worst_id}) | {focus_bad_count} | {skip_cell} | **{status}** |"
+            f"| `{sp.name}` | {w}×{h} | `{platform}` | `{mode}` | {occ_cell} | {len(clipped)} | {len(overlaps)} | "
+            f"{len(safe_violations)} | `{worst_cr:.2f}:1` ({worst_id}) | {focus_bad_count} | {spec_cell} | **{status}** |"
         )
-        detail_sections.append(f"## {sp.name}（{w}×{h} · `{mode}` · {status}）\n")
-        detail_sections.append(f"- 标注图：`{audit_png.name}`" + (f" · HUD 并集占比：`{occ_pct:.1f}%`" if occ_pct is not None else ""))
+        detail_sections.append(f"## {sp.name}（{w}×{h} · `{platform}` · `{mode}` · {status}）\n")
+        detail_sections.append(
+            f"- 标注图：`{audit_png.name}` · 安全区(L={left_px}, T={top_px}, R={right_px}, B={bottom_px})"
+            + (f" · HUD 并集占比：`{occ_pct:.1f}%`" if occ_pct is not None else "")
+        )
         if issues:
             detail_sections.extend(issues)
         else:
-            detail_sections.append("- 零越界、零重叠、安全区、占比、焦点与对比度全绿通过。")
+            detail_sections.append("- 零越界、零重叠、平台安全区、占比、热区、焦点与对比度全绿通过。")
         detail_sections.append("")
 
     stats["aspect_buckets"] = len(stats.pop("aspect_set"))
+    stats["platforms_seen"] = sorted(stats["platforms_seen"])
+    stats["styles_seen"] = sorted(stats["styles_seen"])
     u_summary = _build_u1_u10_summary(stats, None)
 
     report_lines.append("")
@@ -768,10 +895,11 @@ def probe_motion(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Game UI multi-resolution, HUD occupancy, focus topology & 60fps motion probe (U1-U10)")
+    parser = argparse.ArgumentParser(description="Game UI multi-platform, HUD occupancy, focus topology & 60fps motion probe (v3.0 U1-U10)")
     parser.add_argument("video", nargs="?", help="Optional 60fps recording (gif/mp4/webm/mov)")
     parser.add_argument("--screens", nargs="+", help="PNG screenshot file(s) or directory of screenshots")
-    parser.add_argument("--manifest", help="Optional widgets.json manifest for exact overlap/occupancy/contrast/focus/settlement checks")
+    parser.add_argument("--manifest", help="Optional widgets.json manifest for exact overlap/occupancy/contrast/focus/settlement/platform checks")
+    parser.add_argument("--platform", choices=PLATFORM_CHOICES, default="auto", help="Target platform profile (default: auto)")
     parser.add_argument("--safe-margin", type=float, default=0.04, help="Safe-area outer margin ratio (default 0.04)")
     parser.add_argument("--fps", type=float, default=None, help="Override FPS for GIF/video")
     parser.add_argument("--roi", type=str, default=None, help="Optional ROI x,y,w,h for motion analysis")
@@ -794,7 +922,13 @@ def main() -> None:
                 paths.append(p)
         if not paths:
             raise SystemExit("No PNG files found in --screens")
-        layout_stats = audit_screens(paths, Path(args.manifest) if args.manifest else None, args.safe_margin, out_dir)
+        layout_stats = audit_screens(
+            paths,
+            Path(args.manifest) if args.manifest else None,
+            args.safe_margin,
+            out_dir,
+            cli_platform=args.platform,
+        )
         ran = True
 
     if args.video:

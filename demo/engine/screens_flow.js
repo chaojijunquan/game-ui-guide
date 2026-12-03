@@ -95,6 +95,7 @@
   function getCanvasSize(scene) {
     if (scene && typeof scene.getCanvasSize === 'function') return scene.getCanvasSize();
     const aspect = (scene && scene.aspect) || '16:9';
+    if (aspect === '16:10') return { w: 672, h: 420 };
     if (aspect === '21:9') return { w: 756, h: 324 };
     if (aspect === '9:16') return { w: 324, h: 576 };
     return { w: 672, h: 378 };
@@ -104,10 +105,22 @@
     if (scene && typeof scene.getSafeRect === 'function') return scene.getSafeRect();
     const sz = getCanvasSize(scene);
     const pct = (scene && scene.config && typeof scene.config.safeMarginPct === 'number') ? scene.config.safeMarginPct : 4.0;
-    const sx = (scene && scene.deadMode) ? 0 : Math.round(sz.w * (pct / 100));
-    const sy = (scene && scene.deadMode) ? 0 : Math.round(sz.h * (pct / 100));
-    return { x: sx, y: sy, w: sz.w - sx * 2, h: sz.h - sy * 2, sm: Math.min(sx, sy), sx, sy };
+    const dead = Boolean(scene && scene.deadMode);
+    const sx = dead ? 0 : Math.round(sz.w * (pct / 100));
+    const sy = dead ? 0 : Math.round(sz.h * (pct / 100));
+    const isPortrait = Boolean(scene && scene.aspect === '9:16');
+    const top = dead ? 0 : (isPortrait ? Math.max(sy, 26) : sy);
+    const bottom = dead ? 0 : (isPortrait ? Math.max(sy, 18) : sy);
+    return { x: sx, y: top, w: sz.w - sx * 2, h: sz.h - top - bottom, sm: Math.min(sx, sy), sx, sy, top, bottom };
   }
+
+  // Contrast-safe semantic text colors across dark (astral/minimal/pop/juicy/scifi/obsidian) & light (cozy/atelier) skins
+  function accentText(th) { return th.isLight ? th.borderLo : th.gold; }
+  function headingText(th) { return th.isLight ? th.borderLo : th.borderMid; }
+  function infoText(th) { return th.isLight ? '#1b5f8a' : th.jewel; }
+  function positiveText(th) { return th.isLight ? '#1f6e3a' : th.heal; }
+  function dangerText(th) { return th.isLight ? '#b52437' : '#ff6b7a'; }
+  function warnText(th) { return th.isLight ? '#9a4d08' : '#ffd166'; }
 
   function ensureProfile(scene) {
     if (!scene.profile) {
@@ -747,7 +760,7 @@
       ctx.font = `900 ${titleSize}px ${FONT_FAMILY}`;
       ctx.textAlign = 'center';
       ctx.lineWidth = 3;
-      ctx.strokeStyle = th.outline;
+      ctx.strokeStyle = th.isLight ? '#fffaf0' : th.outline;
       const mainY = tb.y + Math.round(tb.h * 0.48);
       ctx.strokeText('星陨编年史', bcx, mainY);
       ctx.fillStyle = th.isLight ? th.outline : th.borderHi;
@@ -773,7 +786,7 @@
         ctx.save();
         ctx.globalAlpha = pulse;
         ctx.font = `900 13px ${FONT_FAMILY}`;
-        ctx.fillStyle = th.gold;
+        ctx.fillStyle = accentText(th);
         drawTextFit(ctx, '按 [Space / Enter] 启程', pp.x + pp.w / 2, pp.y + Math.round(pp.h / 2) + 5, pp.w - 20, 'center');
         ctx.restore();
       } else {
@@ -1185,7 +1198,7 @@
       const cp = L.controlsPanel;
       drawPanel(scene, ctx, cp.x, cp.y, cp.w, cp.h, 'panel');
       ctx.font = `900 11.5px ${FONT_FAMILY}`;
-      ctx.fillStyle = th.borderMid;
+      ctx.fillStyle = headingText(th);
       drawTextFit(ctx, `${OPTION_TABS[st.tabIdx]} · 参数配置`, cp.x + 10, cp.y + 20, cp.w - 20, 'left');
 
       const rows = getOptionRows(st);
@@ -1197,14 +1210,14 @@
 
         ctx.save();
         ctx.translate(shakeX, 0);
-        ctx.fillStyle = row.conflict ? 'rgba(255,78,106,0.22)' : (sel ? th.slotHi : th.slotBg);
+        ctx.fillStyle = row.conflict ? (th.isLight ? 'rgba(181,36,55,0.14)' : 'rgba(255,78,106,0.22)') : (sel ? th.slotHi : th.slotBg);
         ctx.fillRect(r.x, r.y, r.w, r.h);
-        ctx.fillStyle = row.conflict ? '#ff6b7a' : (sel ? th.borderMid : th.borderLo);
+        ctx.fillStyle = row.conflict ? dangerText(th) : (sel ? th.borderMid : th.borderLo);
         ctx.fillRect(r.x, r.y + r.h - 1, r.w, 1);
 
         const labelMaxW = Math.round(r.w * 0.44);
         ctx.font = `800 ${L.portrait ? 10.5 : 11}px ${FONT_FAMILY}`;
-        ctx.fillStyle = row.conflict ? '#ff8fa0' : (sel ? th.text : th.muted);
+        ctx.fillStyle = row.conflict ? dangerText(th) : (sel ? th.text : th.muted);
         drawTextFit(ctx, row.label, r.x + 8, r.y + Math.round(r.h / 2) + 4, labelMaxW, 'left');
 
         if (row.kind === 'db') {
@@ -1221,17 +1234,18 @@
           ctx.fillRect(kx, barY - 2, 6, 12);
 
           ctx.font = `800 10.5px ${FONT_FAMILY}`;
-          ctx.fillStyle = th.gold;
+          ctx.fillStyle = accentText(th);
           drawTextFit(ctx, row.display, r.x + r.w - 6, r.y + Math.round(r.h / 2) + 4, valW, 'right');
         } else if (row.kind === 'toggle') {
           const pillW = 66;
           const pillH = Math.min(18, r.h - 6);
           const px = r.x + r.w - pillW - 6;
           const py = r.y + Math.round((r.h - pillH) / 2);
-          ctx.fillStyle = row.value ? (row.id === 'conflictToggle' ? '#ff5d78' : th.heal) : th.outline;
+          const isAlertOn = row.value && row.id === 'conflictToggle';
+          ctx.fillStyle = row.value ? (isAlertOn ? th.hp : th.heal) : (th.isLight ? th.borderLo : th.outline);
           ctx.fillRect(px, py, pillW, pillH);
           ctx.font = `800 10px ${FONT_FAMILY}`;
-          ctx.fillStyle = row.value ? '#090b14' : th.muted;
+          ctx.fillStyle = row.value ? (isAlertOn ? '#ffffff' : '#090b14') : (th.isLight ? '#fffaf0' : th.muted);
           drawTextFit(ctx, row.display, px + pillW / 2, py + Math.round(pillH / 2) + 3.5, pillW - 6, 'center');
         } else {
           // Key or enum pill
@@ -1239,13 +1253,13 @@
           const pillH = Math.min(20, r.h - 6);
           const px = r.x + r.w - pillW - 6;
           const py = r.y + Math.round((r.h - pillH) / 2);
-          ctx.fillStyle = row.conflict ? '#ff5d78' : th.panelBg;
+          ctx.fillStyle = row.conflict ? th.hp : th.panelBg;
           ctx.fillRect(px, py, pillW, pillH);
-          ctx.strokeStyle = row.conflict ? '#ffd166' : th.borderMid;
+          ctx.strokeStyle = row.conflict ? th.gold : th.borderMid;
           ctx.lineWidth = 1;
           ctx.strokeRect(px + 0.5, py + 0.5, pillW - 1, pillH - 1);
           ctx.font = `800 10.5px ${FONT_FAMILY}`;
-          ctx.fillStyle = row.conflict ? '#ffffff' : th.gold;
+          ctx.fillStyle = row.conflict ? '#ffffff' : accentText(th);
           drawTextFit(ctx, row.display, px + pillW / 2, py + Math.round(pillH / 2) + 3.5, pillW - 6, 'center');
         }
         ctx.restore();
@@ -1254,12 +1268,12 @@
       // Live Conflict Warning Badge at bottom of controlsPanel
       const warnY = cp.y + cp.h - 22;
       if (st.conflictActive) {
-        ctx.fillStyle = 'rgba(255,93,120,0.22)';
+        ctx.fillStyle = th.isLight ? 'rgba(181,36,55,0.14)' : 'rgba(255,93,120,0.22)';
         ctx.fillRect(cp.x + 8, warnY, cp.w - 16, 17);
-        ctx.fillStyle = '#ff6b7a';
+        ctx.fillStyle = dangerText(th);
         ctx.fillRect(cp.x + 8, warnY, 3, 17);
         ctx.font = `800 10px ${FONT_FAMILY}`;
-        ctx.fillStyle = '#ffd166';
+        ctx.fillStyle = th.isLight ? dangerText(th) : warnText(th);
         drawTextFit(ctx, '⚠ 冲突：[J] 同时绑定轻击与交互', cp.x + 15, warnY + 12, cp.w - 26, 'left');
       } else {
         ctx.font = `700 9.5px ${FONT_FAMILY}`;
@@ -1271,7 +1285,7 @@
       const pp = L.previewPanel;
       drawPanel(scene, ctx, pp.x, pp.y, pp.w, pp.h, 'panel');
       ctx.font = `900 11.5px ${FONT_FAMILY}`;
-      ctx.fillStyle = th.jewel;
+      ctx.fillStyle = infoText(th);
       drawTextFit(ctx, '实时效果预览', pp.x + 10, pp.y + 20, pp.w - 20, 'left');
 
       const boxX = pp.x + 10;
@@ -1320,9 +1334,9 @@
       ctx.fillStyle = th.text;
       drawTextFit(ctx, `缩放: ${scaleLbl}`, infoX, boxY + 18, infoW, 'left');
       ctx.font = `700 10px ${FONT_FAMILY}`;
-      ctx.fillStyle = st.values.reduceFlash ? th.heal : th.gold;
+      ctx.fillStyle = st.values.reduceFlash ? positiveText(th) : accentText(th);
       drawTextFit(ctx, st.values.reduceFlash ? '闪屏: ≤1/s 安全' : '闪屏: ≤3/s 标准', infoX, boxY + 34, infoW, 'left');
-      ctx.fillStyle = st.conflictActive ? '#ff6b7a' : th.muted;
+      ctx.fillStyle = st.conflictActive ? dangerText(th) : th.muted;
       drawTextFit(ctx, st.conflictActive ? '键位: 冲突阻断!' : `主音: ${st.values.masterDb.toFixed(1)}dB`, infoX, boxY + 50, infoW, 'left');
 
       // Bottom summary caption inside previewPanel
@@ -1341,13 +1355,13 @@
       drawPanel(scene, ctx, db.x, db.y, db.w, db.h, 'panel');
       ctx.font = `800 ${L.portrait ? 10 : 11}px ${FONT_FAMILY}`;
       if (st.conflictActive) {
-        ctx.fillStyle = '#ff6b7a';
+        ctx.fillStyle = dangerText(th);
         drawTextFit(ctx, '⚠ 存在键位冲突 · 请先按 [K] 解除后再应用', db.x + db.w / 2, db.y + Math.round(db.h / 2) + 4, db.w - 16, 'center');
       } else if (st.dirty) {
-        ctx.fillStyle = th.gold;
+        ctx.fillStyle = accentText(th);
         drawTextFit(ctx, '* 有未保存更改 · [Enter 应用]  [K 冲突测试]', db.x + db.w / 2, db.y + Math.round(db.h / 2) + 4, db.w - 16, 'center');
       } else {
-        ctx.fillStyle = th.heal;
+        ctx.fillStyle = positiveText(th);
         drawTextFit(ctx, '✓ 设置已应用并持久化 · 无键位冲突', db.x + db.w / 2, db.y + Math.round(db.h / 2) + 4, db.w - 16, 'center');
       }
 
@@ -1641,7 +1655,7 @@
       const cp = L.classPanel;
       drawPanel(scene, ctx, cp.x, cp.y, cp.w, cp.h, 'panel');
       ctx.font = `900 11.5px ${FONT_FAMILY}`;
-      ctx.fillStyle = th.borderMid;
+      ctx.fillStyle = headingText(th);
       drawTextFit(ctx, '起源职业', cp.x + 10, cp.y + 20, cp.w - 20, 'left');
 
       if (L.portrait) {
@@ -1693,7 +1707,7 @@
       drawPanel(scene, ctx, sp.x, sp.y, sp.w, sp.h, 'panel');
       const scx = sp.x + Math.round(sp.w / 2);
       ctx.font = `900 11.5px ${FONT_FAMILY}`;
-      ctx.fillStyle = th.jewel;
+      ctx.fillStyle = infoText(th);
       drawTextFit(ctx, `${prof.name} · 实时转台`, scx, sp.y + 20, sp.w - 16, 'center');
 
       // Turntable glowing pedestal ellipse
@@ -1740,11 +1754,11 @@
       const stp = L.statsPanel;
       drawPanel(scene, ctx, stp.x, stp.y, stp.w, stp.h, 'panel');
       ctx.font = `900 11.5px ${FONT_FAMILY}`;
-      ctx.fillStyle = th.borderMid;
+      ctx.fillStyle = headingText(th);
       drawTextFit(ctx, '六维加点', stp.x + 10, stp.y + 20, stp.w * 0.5, 'left');
 
       ctx.font = `800 10.5px ${FONT_FAMILY}`;
-      ctx.fillStyle = prof.stats.points > 0 ? th.heal : th.muted;
+      ctx.fillStyle = prof.stats.points > 0 ? positiveText(th) : th.muted;
       drawTextFit(ctx, `剩余点数: ${prof.stats.points}`, stp.x + stp.w - 10, stp.y + 20, stp.w * 0.5, 'right');
 
       const relicH = 26;
@@ -1761,12 +1775,12 @@
         const isFlash = i === st.statFlashIdx && st.statFlashTimer > 0;
 
         if (isFocus || isFlash) {
-          ctx.fillStyle = isFlash ? 'rgba(126,242,157,0.22)' : th.slotHi;
+          ctx.fillStyle = isFlash ? (th.isLight ? 'rgba(31,110,58,0.16)' : 'rgba(126,242,157,0.22)') : th.slotHi;
           ctx.fillRect(stp.x + 8, ry, stp.w - 16, statRowH - 2);
         }
 
         ctx.font = `800 10.5px ${FONT_FAMILY}`;
-        ctx.fillStyle = isFocus ? th.gold : th.text;
+        ctx.fillStyle = isFocus ? accentText(th) : th.text;
         drawTextFit(ctx, sm.label, stp.x + 12, ry + Math.round(statRowH * 0.68), 34, 'left');
 
         const barX = stp.x + 48;
@@ -1778,7 +1792,7 @@
         drawBar(scene, ctx, barX, barY, barW, barH, norm, 0, 0, isFlash ? th.heal : th.mp, th.mpHi);
 
         ctx.font = `900 10.5px ${FONT_FAMILY}`;
-        ctx.fillStyle = isFlash ? th.heal : th.gold;
+        ctx.fillStyle = isFlash ? positiveText(th) : accentText(th);
         drawTextFit(ctx, `${val}`, stp.x + stp.w - 12, ry + Math.round(statRowH * 0.68), valSpace, 'right');
       }
 
@@ -1808,7 +1822,7 @@
       ctx.lineWidth = 1;
       ctx.strokeRect(stp.x + 8.5, diceY + 0.5, stp.w - 17, diceH - 1);
       ctx.font = `800 10px ${FONT_FAMILY}`;
-      ctx.fillStyle = th.gold;
+      ctx.fillStyle = th.isLight ? '#fff7e0' : th.gold;
       drawTextFit(ctx, '🎲 [X] 随机生成构筑 · 同步纸娃娃与战斗', dcx, diceY + 13.5, stp.w - 24, 'center');
       ctx.restore();
 
@@ -2141,7 +2155,7 @@
       const mInfoX = mapX + mapW + 6;
       const mInfoW = mm.w - mapW - 16;
       ctx.font = `900 9.5px ${FONT_FAMILY}`;
-      ctx.fillStyle = th.gold;
+      ctx.fillStyle = accentText(th);
       drawTextFit(ctx, 'N · 星陨镇', mInfoX, mm.y + 17, mInfoW, 'left');
       ctx.font = `700 9px ${FONT_FAMILY}`;
       ctx.fillStyle = th.muted;
@@ -2151,7 +2165,7 @@
       const qt = L.questTracker;
       drawPanel(scene, ctx, qt.x, qt.y, qt.w, qt.h, 'panel');
       ctx.font = `800 9.5px ${FONT_FAMILY}`;
-      ctx.fillStyle = th.borderMid;
+      ctx.fillStyle = headingText(th);
       const qTitle = st.questMode === 2 ? '▸ 任务 [Q展开]' : `▾ 追踪 (${st.questMode === 1 ? 3 : 2}/3)`;
       drawTextFit(ctx, qTitle, qt.x + 8, qt.y + 16, qt.w - 14, 'left');
       if (st.questMode !== 2) {
@@ -2165,7 +2179,7 @@
         const lineY0 = qt.y + (L.portrait ? 28 : 30);
         ctx.font = `700 9px ${FONT_FAMILY}`;
         for (let i = 0; i < count; i++) {
-          ctx.fillStyle = i === 0 ? th.gold : th.text;
+          ctx.fillStyle = i === 0 ? accentText(th) : th.text;
           drawTextFit(ctx, quests[i], qt.x + 8, lineY0 + i * lineStep, qt.w - 14, 'left');
         }
       }
@@ -2220,24 +2234,24 @@
         drawPanel(scene, ctx, nd.x, nd.y, nd.w, nd.h, 'panel');
         drawIcon(scene, ctx, 'npc', nd.x + 8, nd.y + 8, 22);
         ctx.font = `900 11px ${FONT_FAMILY}`;
-        ctx.fillStyle = th.gold;
+        ctx.fillStyle = accentText(th);
         drawTextFit(ctx, '矮人铁匠 · 巴尔', nd.x + 34, nd.y + 20, nd.w - 42, 'left');
         ctx.font = `700 10px ${FONT_FAMILY}`;
         ctx.fillStyle = th.text;
         drawTextFit(ctx, '“带星陨矿来，我能为剑附魔', nd.x + 10, nd.y + 40, nd.w - 20, 'left');
         // Highlighted keyword link
-        ctx.fillStyle = th.jewel;
+        ctx.fillStyle = infoText(th);
         drawTextFit(ctx, '【星陨淬火】提升暴击！”', nd.x + 10, nd.y + 55, nd.w - 20, 'left');
 
         const gc = L.glossaryCard;
         drawPanel(scene, ctx, gc.x, gc.y, gc.w, gc.h, 'panel');
-        ctx.fillStyle = th.jewel;
+        ctx.fillStyle = infoText(th);
         ctx.fillRect(gc.x + 4, gc.y + 6, 3, gc.h - 12);
         ctx.font = `900 10.5px ${FONT_FAMILY}`;
-        ctx.fillStyle = th.jewel;
+        ctx.fillStyle = infoText(th);
         drawTextFit(ctx, '【星陨淬火】· 嵌套词条', gc.x + 12, gc.y + 19, gc.w - 20, 'left');
         ctx.font = `800 10.5px ${FONT_FAMILY}`;
-        ctx.fillStyle = th.heal;
+        ctx.fillStyle = positiveText(th);
         drawTextFit(ctx, '暴击率 +14% · 重击附带星火', gc.x + 12, gc.y + 37, gc.w - 20, 'left');
         ctx.font = `700 9.5px ${FONT_FAMILY}`;
         ctx.fillStyle = th.muted;

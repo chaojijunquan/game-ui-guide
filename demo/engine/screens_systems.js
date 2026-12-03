@@ -80,7 +80,10 @@
     const pct = scene.deadMode ? 0 : ((scene.config && scene.config.safeMarginPct) || 0);
     const sx = Math.round(sz.w * (pct / 100));
     const sy = Math.round(sz.h * (pct / 100));
-    return { x: sx, y: sy, w: sz.w - sx * 2, h: sz.h - sy * 2, sm: Math.min(sx, sy), sx, sy };
+    const isPortrait916 = scene.aspect === '9:16';
+    const top = (!scene.deadMode && isPortrait916) ? Math.max(sy, 26) : sy;
+    const bottom = (!scene.deadMode && isPortrait916) ? Math.max(sy, 18) : sy;
+    return { x: sx, y: top, w: sz.w - sx * 2, h: sz.h - top - bottom, sm: Math.min(sx, sy), sx, sy, top, bottom };
   }
 
   function snapPx(scene, v) {
@@ -228,13 +231,25 @@
 
   function themeAccents(th) {
     return {
-      up: th.isLight ? '#18793b' : '#7ef29d',
-      down: th.isLight ? '#c2293b' : '#ff6b7a',
-      gold: th.isLight ? '#9c5a08' : '#ffd670',
-      cyan: th.isLight ? '#136b8a' : '#66f0ff',
-      chipBg: th.isLight ? 'rgba(84,53,32,0.12)' : 'rgba(12,16,32,0.72)',
-      divider: th.isLight ? 'rgba(84,53,32,0.28)' : 'rgba(243,201,105,0.26)',
+      up: th.isLight ? '#146631' : '#7ef29d',
+      down: th.isLight ? '#b32033' : '#ff7a8a',
+      gold: th.isLight ? '#8a4b04' : (th.gold || '#ffd670'),
+      cyan: th.isLight ? '#0f5c78' : (th.jewel || '#66f0ff'),
+      chipBg: th.isLight ? 'rgba(62,40,24,0.10)' : 'rgba(8,12,24,0.68)',
+      divider: th.isLight ? 'rgba(62,40,24,0.28)' : 'rgba(255,255,255,0.18)',
+      ctaBg: th.isLight ? (th.borderLo || '#4f321c') : (th.ribbonBg || '#251c42'),
+      ctaText: th.isLight ? '#fffaf0' : '#fff6d6',
+      activeTabBg: th.isLight ? (th.borderLo || '#4f321c') : (th.slotHi || '#273154'),
+      activeTabText: th.isLight ? '#fffaf0' : (th.gold || '#ffd670'),
     };
+  }
+
+  function rarityTextColor(rarity, rColor, th) {
+    if (!th.isLight) return rColor || th.gold || '#ffd166';
+    if (rarity === '传说') return '#8a4b04';
+    if (rarity === '史诗') return '#5e2ca5';
+    if (rarity === '稀有') return '#0f5c78';
+    return '#24558f';
   }
 
   // ==================== 装备词库（8 初始装备 + 12 行囊装备，覆盖全 8 槽） ====================
@@ -948,10 +963,12 @@
           scale: 1,
         });
 
-        // Pulsing gold target highlight border when bag item matches this slot
+        // Pulsing gold/amber target highlight border when bag item matches this slot
         if (isMatch) {
           ctx.save();
-          ctx.strokeStyle = `rgba(255,214,112,${(0.55 + pulse * 0.45).toFixed(3)})`;
+          ctx.strokeStyle = th.isLight
+            ? `rgba(168,88,10,${(0.65 + pulse * 0.35).toFixed(3)})`
+            : `rgba(255,214,112,${(0.55 + pulse * 0.45).toFixed(3)})`;
           ctx.lineWidth = 2;
           ctx.strokeRect(rect.x - 1, rect.y - 1, rect.w + 2, rect.h + 2);
           ctx.restore();
@@ -1009,7 +1026,7 @@
       for (let i = 0; i < layout.filterRects.length; i++) {
         const fr = layout.filterRects[i];
         const active = i === st.filterIdx;
-        ctx.fillStyle = active ? (th.isLight ? th.borderMid : th.slotHi) : acc.chipBg;
+        ctx.fillStyle = active ? acc.activeTabBg : acc.chipBg;
         ctx.fillRect(fr.x, fr.y, fr.w, fr.h);
         ctx.strokeStyle = active ? th.borderHi : acc.divider;
         ctx.lineWidth = active ? 1.5 : 1;
@@ -1017,7 +1034,7 @@
 
         ctx.font = `800 ${portrait ? 9.5 : 10.5}px ${FONT_STACK}`;
         ctx.textAlign = 'center';
-        ctx.fillStyle = active ? (th.isLight ? '#fff9eb' : acc.gold) : th.muted;
+        ctx.fillStyle = active ? acc.activeTabText : th.muted;
         ctx.fillText(fr.label, fr.x + fr.w / 2, fr.y + (portrait ? 12 : 14));
       }
 
@@ -1076,14 +1093,14 @@
             }
           }
 
-          // Stack badge (bottom-right)
+          // Stack badge (bottom-right) with crisp dark pill for light/dark legibility
           if (item.stack > 1) {
-            ctx.font = `900 9px ${FONT_STACK}`;
+            ctx.fillStyle = 'rgba(10,14,24,0.82)';
+            ctx.fillRect(sl.x + sl.w - 18, sl.y + sl.h - 14, 15, 10);
+            ctx.font = `900 8.5px ${FONT_STACK}`;
             ctx.textAlign = 'right';
-            ctx.fillStyle = th.outline;
-            ctx.fillText(`x${item.stack}`, sl.x + sl.w - 4, sl.y + sl.h - 5);
             ctx.fillStyle = '#ffffff';
-            ctx.fillText(`x${item.stack}`, sl.x + sl.w - 5, sl.y + sl.h - 6);
+            ctx.fillText(`x${item.stack}`, sl.x + sl.w - 4, sl.y + sl.h - 6);
           }
 
           // Spatial grid size pill (top-left) when toggled via 'r'
@@ -1147,7 +1164,7 @@
         ctx.fillText(clipText(ctx, selectedItem.name, titleMaxW), titleX, dp.y + (portrait ? 22 : 24));
 
         ctx.font = `800 ${portrait ? 9.5 : 10.5}px ${FONT_STACK}`;
-        ctx.fillStyle = th.isLight ? th.borderLo : selectedItem.rColor;
+        ctx.fillStyle = rarityTextColor(selectedItem.rarity, selectedItem.rColor, th);
         const subBadge = `${selectedItem.shape}${selectedItem.rarity} · ${SLOT_LABELS[selectedItem.slot]}${st.spatialMode ? ` · ${selectedItem.gridW}×${selectedItem.gridH}` : ''}`;
         ctx.fillText(clipText(ctx, subBadge, titleMaxW), titleX, dp.y + (portrait ? 36 : 39));
 
@@ -1271,7 +1288,7 @@
         }
 
         // Bottom CTA Prompt: [Enter] 穿戴替换
-        ctx.fillStyle = th.isLight ? th.borderMid : th.ribbonBg;
+        ctx.fillStyle = acc.ctaBg;
         ctx.fillRect(dp.x + padX, ctaY, dp.w - padX * 2, ctaH);
         ctx.strokeStyle = th.borderHi;
         ctx.lineWidth = 1.5;
@@ -1279,7 +1296,7 @@
 
         ctx.font = `900 ${portrait ? 10.5 : 11}px ${FONT_STACK}`;
         ctx.textAlign = 'center';
-        ctx.fillStyle = th.isLight ? '#fff8e8' : '#fff3c4';
+        ctx.fillStyle = acc.ctaText;
         ctx.fillText('[Enter] 穿戴替换', dp.x + dp.w / 2, ctaY + Math.round(ctaH * 0.68));
       }
 
@@ -1719,8 +1736,8 @@
 
       drawPanelSafe(scene, ctx, bn.x, bn.y, bn.w, bn.h, 'normal');
 
-      // Decorative gold inner accent band
-      ctx.fillStyle = th.isLight ? 'rgba(196,143,96,0.18)' : 'rgba(243,201,105,0.10)';
+      // Decorative inner accent band (neutral across all 6 art styles)
+      ctx.fillStyle = th.isLight ? 'rgba(84,53,32,0.10)' : 'rgba(255,255,255,0.05)';
       ctx.fillRect(bn.x + 8, bn.y + 7, bn.w - 16, bn.h - 14);
 
       // Left trophy icon
@@ -1753,14 +1770,14 @@
         for (let i = beats.length - 1; i >= 0; i--) {
           const bw = 44;
           px -= bw;
-          ctx.fillStyle = beats[i].on ? (th.isLight ? th.borderMid : 'rgba(243,201,105,0.22)') : acc.chipBg;
+          ctx.fillStyle = beats[i].on ? acc.activeTabBg : acc.chipBg;
           ctx.fillRect(px, bn.y + Math.floor((bn.h - 18) / 2), bw, 18);
           ctx.strokeStyle = beats[i].on ? th.borderMid : acc.divider;
           ctx.lineWidth = 1;
           ctx.strokeRect(px + 0.5, bn.y + Math.floor((bn.h - 18) / 2) + 0.5, bw - 1, 17);
           ctx.font = `800 9.5px ${FONT_STACK}`;
           ctx.textAlign = 'center';
-          ctx.fillStyle = beats[i].on ? (th.isLight ? '#fff8e8' : acc.gold) : th.muted;
+          ctx.fillStyle = beats[i].on ? acc.activeTabText : th.muted;
           ctx.fillText(beats[i].tag, px + bw / 2, bn.y + Math.floor(bn.h / 2) + 3.5);
           px -= 4;
         }
@@ -2007,7 +2024,7 @@
           ctx.fillText(clipText(ctx, `${card.name} ${card.symbol}`, maxTw), tx, rect.y + Math.round(rect.h * 0.34));
 
           ctx.font = `800 10px ${FONT_STACK}`;
-          ctx.fillStyle = th.isLight ? th.borderLo : card.rColor;
+          ctx.fillStyle = rarityTextColor(card.rarity, card.rColor, th);
           ctx.fillText(`${card.rarity}战利品`, tx, rect.y + Math.round(rect.h * 0.58));
 
           ctx.font = `700 10px ${FONT_STACK}`;

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Render the 18 static SVG figures (source-notes/diagrams.html) in light and dark themes.
+Render the 24 static SVG figures (source-notes/diagrams.html) in light and dark themes.
 
-    python source-notes/render_diagrams.py             # all 18 figures, both themes (cleans stale fig*.png)
-    python source-notes/render_diagrams.py fig01 fig06 # selected figure(s)
+    python source-notes/render_diagrams.py             # all 24 figures, both themes (cleans stale fig*.png)
+    python source-notes/render_diagrams.py fig19 fig24 # selected figure(s)
 
 Output: images/diagrams/{light,dark}/figNN-*.png (2x device pixel ratio)
 """
@@ -40,6 +40,12 @@ FIGS = {
     "fig16": "fig16-input-topology-focus-memory",
     "fig17": "fig17-responsive-safe-area-reflow",
     "fig18": "fig18-eval-u1-u10-rubric",
+    "fig19": "fig19-eight-art-style-tokens",
+    "fig20": "fig20-steam-deck-ios-poki-ecosystems",
+    "fig21": "fig21-poki-instant-play-loop",
+    "fig22": "fig22-ios-mobile-lobby-and-thumb-wheel",
+    "fig23": "fig23-builder-dock-and-radial-wheel",
+    "fig24": "fig24-sixteen-genre-coverage-map",
 }
 
 

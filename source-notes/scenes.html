@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<title>Pixel UI Guide v2.0 · GIF 场景录制舞台</title>
+<title>Pixel UI Guide v3.0 · 全品类与跨平台 GIF 场景录制舞台</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #0c0e1a; color: #f4f6ff; font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; }
@@ -27,6 +27,7 @@
 <script src="../demo/engine/pixelui.js"></script>
 <script src="../demo/engine/screens_flow.js"></script>
 <script src="../demo/engine/screens_systems.js"></script>
+<script src="../demo/engine/screens_platforms.js"></script>
 <script>
 (() => {
   const { PixelUIScene } = window.PixelUILib;
@@ -57,27 +58,31 @@
   let tickFn = () => {};
 
   if (name === 'hero') {
-    // Full-flow showcase: Title -> CharCreate -> Paperdoll equip -> ARPG hitstop clash -> Settlement S-rank
-    totalFrames = 228;
-    const lane = makeLane(672, 378, '① 开始标题 · 星夜景深 + 存档主推卡', 'gold');
+    // Full v3.0 multi-platform & multi-style lifecycle tour:
+    // Title (astral) -> CharCreate (cozy) -> Paperdoll (minimal) -> ARPG Clash (pop) -> Poki 0-Click/Run (juicy) -> Builder/Radial (scifi) -> Settlement (astral)
+    totalFrames = 264;
+    const lane = makeLane(672, 378, '① 开始标题 · 像素奇幻风格 + 主推存档卡', 'gold');
     stage.appendChild(lane.box);
     const s = new PixelUIScene({ deadMode: false, aspect: '16:9', theme: 'astral', screen: 'title', bagOpen: false });
     const events = {
-      0: () => { s.setScreen('title'); lane.tagEl.textContent = '① 开始标题 · 星夜像素景深 + 主推存档卡 + 流金游标'; },
-      12: () => s.triggerScreenAction('navDown'),
-      24: () => s.triggerScreenAction('navUp'),
-      36: () => { s.setScreen('charcreate'); lane.tagEl.textContent = '③ 角色创建 · 三栏工作台 + 实时分层纸娃娃转台'; },
-      46: () => s.triggerScreenAction('nextJob'),
-      56: () => s.triggerScreenAction('cycleStyle'),
-      64: () => s.triggerScreenAction('slashPreview'),
-      76: () => { s.setScreen('paperdoll'); lane.tagEl.textContent = '⑤ 背包与纸娃娃 · 错峰级联 + 换装外显联动 + 绿升红降差值'; },
-      90: () => s.triggerScreenAction('nextItem'),
-      102: () => s.triggerScreenAction('equip'),
-      118: () => { s.setScreen('combat'); s.setCombatGenre('arpg'); lane.tagEl.textContent = '⑥ 多品类战斗 · 七通道像素打击感 × 顿帧解耦残影血条'; },
-      124: () => s.triggerAttack('light'),
-      134: () => s.triggerAttack('heavy'),
-      150: () => s.triggerAttack('finisher'),
-      176: () => { s.setScreen('settlement'); lane.tagEl.textContent = '⑦ 分拍结算 · 四拍节奏（横幅→滚数→S级升级→错峰翻牌）'; },
+      0: () => { s.setTheme('astral'); s.setScreen('title'); lane.tagEl.textContent = '① 开始标题 · 像素奇幻 (Pixel) + 存档主推卡与流金游标'; },
+      14: () => s.triggerScreenAction('navDown'),
+      30: () => { s.setTheme('cozy'); s.setScreen('charcreate'); lane.tagEl.textContent = '③ 角色创建 · 手绘暖纸 (Cozy) + 实时分层纸娃娃转台'; },
+      42: () => s.triggerScreenAction('nextJob'),
+      52: () => s.triggerScreenAction('slashPreview'),
+      64: () => { s.setTheme('minimal'); s.setScreen('paperdoll'); lane.tagEl.textContent = '⑤ 背包纸娃娃 · 极简战术 (Minimal) + 换装外显与属性差值'; },
+      78: () => s.triggerScreenAction('nextItem'),
+      90: () => s.triggerScreenAction('equip'),
+      104: () => { s.setTheme('pop'); s.setScreen('combat'); s.setCombatGenre('arpg'); lane.tagEl.textContent = '⑥ 动作战斗 · 波普斜切 (Pop) × 七通道打击感与顿帧解耦'; },
+      110: () => s.triggerAttack('light'),
+      120: () => s.triggerAttack('heavy'),
+      134: () => s.triggerAttack('finisher'),
+      154: () => { s.setTheme('juicy'); s.setScreen('poki'); lane.tagEl.textContent = '⑧ Poki 网页即玩 · 糖果圆角 (Juicy) 0-Click 首屏 → <7% 极简局内'; },
+      172: () => s.triggerScreenAction('playOrRetry'),
+      188: () => { s.setTheme('scifi'); s.setScreen('builder'); lane.tagEl.textContent = '⑩ 建造与轮盘 · 科幻全息 (Sci-Fi) 蓝图坞 ↔ 八向快捷轮盘'; },
+      202: () => s.triggerScreenAction('toggleGenre'),
+      210: () => s.triggerScreenAction('nextSlot'),
+      218: () => { s.setTheme('astral'); s.setScreen('settlement'); lane.tagEl.textContent = '⑦ 分拍结算 · 四拍节奏（横幅→滚数→S级升级→错峰翻牌）'; },
     };
     tickFn = () => {
       if (events[frame]) events[frame]();
@@ -280,19 +285,19 @@
       sA.render(lA.ctx); sB.render(lB.ctx);
     };
   } else if (name === 'responsive') {
-    // Simultaneous 16:9 + 21:9 + 9:16 responsive reflow with safe-area guides across Paperdoll & Combat
+    // Simultaneous 16:9 + 21:9 + 9:16 iOS Dynamic Island responsive reflow with asymmetric safe-area guides
     totalFrames = 132;
     const cap = document.createElement('div');
     cap.className = 'cap';
-    cap.textContent = '同一套全生命周期锚点引擎：16:9 横屏 / 21:9 超宽带鱼屏 / 9:16 手机竖屏（青色虚线=安全区 4%）';
+    cap.textContent = '同一套全平台非对称锚点引擎：Steam 16:9 / 超宽 21:9 / iOS 灵动岛 9:16（青色虚线=安全区）';
     stage.appendChild(cap);
     const row = document.createElement('div');
     row.className = 'row';
     const leftCol = document.createElement('div');
     leftCol.className = 'stack';
-    const l16 = makeLane(448, 252, '16:9 标准横屏 · 星辉秘典', 'on');
-    const l21 = makeLane(504, 216, '21:9 超宽带鱼屏 · 晴空暖木', 'info');
-    const l9 = makeLane(216, 384, '9:16 手机竖屏 · 暗金石刻', 'on');
+    const l16 = makeLane(448, 252, 'Steam 16:9 · 像素奇幻', 'on');
+    const l21 = makeLane(504, 216, '超宽 21:9 · 手绘暖纸 Cozy', 'info');
+    const l9 = makeLane(216, 384, 'iOS 灵动岛 9:16 · 科幻全息', 'on');
     leftCol.appendChild(l16.box);
     leftCol.appendChild(l21.box);
     row.appendChild(leftCol);
@@ -300,8 +305,8 @@
     stage.appendChild(row);
 
     const s16 = new PixelUIScene({ aspect: '16:9', theme: 'astral', screen: 'paperdoll', bagOpen: false, config: { showGuides: true } });
-    const s21 = new PixelUIScene({ aspect: '21:9', theme: 'atelier', screen: 'paperdoll', bagOpen: false, config: { showGuides: true } });
-    const s9 = new PixelUIScene({ aspect: '9:16', theme: 'obsidian', screen: 'paperdoll', bagOpen: false, config: { showGuides: true } });
+    const s21 = new PixelUIScene({ aspect: '21:9', theme: 'cozy', screen: 'paperdoll', bagOpen: false, config: { showGuides: true } });
+    const s9 = new PixelUIScene({ aspect: '9:16', theme: 'scifi', screen: 'paperdoll', bagOpen: false, config: { showGuides: true } });
     const off16 = document.createElement('canvas'); off16.width = 672; off16.height = 378;
     const off21 = document.createElement('canvas'); off21.width = 756; off21.height = 324;
     const off9 = document.createElement('canvas'); off9.width = 324; off9.height = 576;
@@ -323,6 +328,98 @@
       l16.ctx.imageSmoothingEnabled = false; l16.ctx.drawImage(off16, 0, 0, 448, 252);
       l21.ctx.imageSmoothingEnabled = false; l21.ctx.drawImage(off21, 0, 0, 504, 216);
       l9.ctx.imageSmoothingEnabled = false; l9.ctx.drawImage(off9, 0, 0, 216, 384);
+    };
+  } else if (name === 'styles') {
+    // v3.0 NEW: Live morph across ALL 6 procedural Art-Style Skins (Pixel / Minimal / Pop / Juicy / Sci-Fi / Cozy)
+    totalFrames = 198;
+    const lane = makeLane(672, 378, '风格 1/6 · 像素奇幻 (Pixel 9-Slice · 锁角镶宝石)', 'gold');
+    stage.appendChild(lane.box);
+    const s = new PixelUIScene({ deadMode: false, aspect: '16:9', theme: 'astral', screen: 'paperdoll' });
+    const events = {
+      0: () => { s.setTheme('astral'); s.setScreen('paperdoll'); lane.tagEl.textContent = '风格 1/6 · 像素奇幻 (Pixel 9-Slice · 锁角镶宝石边框)'; },
+      18: () => s.triggerScreenAction('nextItem'),
+      32: () => { s.setTheme('minimal'); lane.tagEl.textContent = '风格 2/6 · 极简战术 (Minimal · 45° 切角 + 1px 细线准星)'; },
+      48: () => s.triggerScreenAction('equip'),
+      64: () => { s.setTheme('pop'); s.setScreen('combat'); s.setCombatGenre('turncards'); lane.tagEl.textContent = '风格 3/6 · 波普斜切 (Pop · 倾斜平行四边形 + 硬边漫画偏移阴影)'; },
+      78: () => s.triggerScreenAction('nextCard'),
+      88: () => s.triggerScreenAction('playCard'),
+      100: () => { s.setTheme('juicy'); lane.tagEl.textContent = '风格 4/6 · 糖果圆角 (Juicy · 10px 胶囊 + 3D 底部厚边 + 顶部高光)'; },
+      116: () => s.triggerScreenAction('nextCard'),
+      132: () => { s.setTheme('scifi'); s.setScreen('paperdoll'); lane.tagEl.textContent = '风格 5/6 · 科幻全息 (Sci-Fi · 霓虹青橙拐角括号 + 扫描线网格)'; },
+      148: () => s.triggerScreenAction('nextItem'),
+      164: () => { s.setTheme('cozy'); s.setScreen('settlement'); lane.tagEl.textContent = '风格 6/6 · 手绘暖纸 (Cozy · 浅色羊皮纸 + 缝线双框 + 火漆角点)'; },
+      180: () => s.triggerScreenAction('skipOrNext'),
+    };
+    tickFn = () => {
+      if (events[frame]) events[frame]();
+      for (let k = 0; k < stepPerFrame; k++) s.step(1 / 60);
+      s.render(lane.ctx);
+    };
+  } else if (name === 'platforms') {
+    // v3.0 NEW: Simultaneous Poki Web 3-Phase Loop (left 2x int) & iOS 9:16 Dynamic Island Lobby/Gacha/Wheel (right 2x int)
+    totalFrames = 196;
+    const cap = document.createElement('div');
+    cap.className = 'cap';
+    cap.textContent = '跨平台原生流：左 Poki 网页 0-Click→<7%局内→合规 2× 重开 ｜ 右 iOS 灵动岛五栏主城→五连抽卡→摇杆技能轮盘';
+    stage.appendChild(cap);
+    const row = document.createElement('div');
+    row.className = 'row';
+    const lPoki = makeLane(448, 252, 'Poki 网页即玩 · 0-Click 首屏', 'gold');
+    const lIos = makeLane(216, 384, 'iOS 灵动岛 9:16 · 五栏主城', 'info');
+    row.appendChild(lPoki.box);
+    row.appendChild(lIos.box);
+    stage.appendChild(row);
+
+    const sPoki = new PixelUIScene({ aspect: '16:9', theme: 'juicy', screen: 'poki', config: { showGuides: false } });
+    const sIos = new PixelUIScene({ aspect: '9:16', theme: 'juicy', screen: 'ioslobby', config: { showGuides: false } });
+    const offPoki = document.createElement('canvas'); offPoki.width = 672; offPoki.height = 378;
+    const offIos = document.createElement('canvas'); offIos.width = 324; offIos.height = 576;
+
+    const events = {
+      // Poki timeline
+      26: () => { sPoki.triggerScreenAction('playOrRetry'); lPoki.tagEl.textContent = 'Poki 网页即玩 · <7% 极简局内 HUD'; },
+      72: () => { sPoki.triggerScreenAction('nextPhase'); lPoki.tagEl.textContent = 'Poki 网页即玩 · 秒重开 + 合规 2× 激励'; },
+      106: () => sPoki.triggerScreenAction('claim2x'),
+      148: () => { sPoki.triggerScreenAction('playOrRetry'); lPoki.tagEl.textContent = 'Poki 网页即玩 · 0ms 秒开新一局'; },
+      // iOS timeline
+      22: () => sIos.triggerScreenAction('nextTab'),
+      44: () => sIos.triggerScreenAction('claimPass'),
+      72: () => { sIos.setTheme('astral'); sIos.triggerScreenAction('gachaPull'); lIos.tagEl.textContent = 'iOS 灵动岛 · 五连稀有光柱抽卡'; },
+      128: () => { sIos.triggerScreenAction('gachaPull'); sIos.setTheme('scifi'); sIos.triggerScreenAction('toggleWheel'); lIos.tagEl.textContent = 'iOS 灵动岛 · 摇杆+扇形技能轮盘'; },
+    };
+    tickFn = () => {
+      if (events[frame]) events[frame]();
+      for (const s of [sPoki, sIos]) { s.step(1 / 60); s.step(1 / 60); }
+      sPoki.render(offPoki.getContext('2d'));
+      sIos.render(offIos.getContext('2d'));
+      lPoki.ctx.imageSmoothingEnabled = false; lPoki.ctx.drawImage(offPoki, 0, 0, 448, 252);
+      lIos.ctx.imageSmoothingEnabled = false; lIos.ctx.drawImage(offIos, 0, 0, 216, 384);
+    };
+  } else if (name === 'builder') {
+    // v3.0 NEW: Steam Deck 16:10 (672x420) Builder/TD Blueprint Dock + Inspector -> FPS/Survival 8-Sector Radial Wheel
+    totalFrames = 176;
+    const lane = makeLane(672, 420, 'Steam Deck 16:10 · 策略建造 / 塔防蓝图坞（3×3 虚影 + 射程圈 + 索敌检查器）', 'info');
+    stage.appendChild(lane.box);
+    const s = new PixelUIScene({ deadMode: false, aspect: '16:10', theme: 'scifi', screen: 'builder', config: { showGuides: true } });
+    const events = {
+      18: () => s.triggerScreenAction('nextSlot'),
+      36: () => s.triggerScreenAction('cyclePriority'),
+      54: () => s.triggerScreenAction('placeOrUse'),
+      72: () => s.triggerScreenAction('nextSlot'),
+      90: () => {
+        s.setTheme('minimal');
+        s.triggerScreenAction('toggleGenre');
+        lane.tagEl.textContent = 'Steam Deck 16:10 · FPS / 生存八向快捷轮盘（弹簧展开 + 中心死区防误触）';
+      },
+      110: () => s.triggerScreenAction('nextSlot'),
+      126: () => s.triggerScreenAction('nextSlot'),
+      142: () => s.triggerScreenAction('placeOrUse'),
+      158: () => s.triggerScreenAction('nextSlot'),
+    };
+    tickFn = () => {
+      if (events[frame]) events[frame]();
+      for (let k = 0; k < stepPerFrame; k++) s.step(1 / 60);
+      s.render(lane.ctx);
     };
   }
 

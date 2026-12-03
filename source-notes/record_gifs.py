@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Record deterministic pixel-UI scenes (source-notes/scenes.html) into sharp pixel GIFs,
+Record deterministic v3.0 UI scenes (source-notes/scenes.html) into sharp zero-dither GIFs,
 and capture images/lab-screenshot.png from demo/pixel-ui-lab.html.
 
 Usage:
-    python source-notes/record_gifs.py              # all 9 GIFs + lab screenshot
-    python source-notes/record_gifs.py hero ghost   # selected scene(s)
+    python source-notes/record_gifs.py                 # all 12 GIFs + lab screenshot
+    python source-notes/record_gifs.py styles builder  # selected scene(s)
 """
 from __future__ import annotations
 
@@ -34,6 +34,9 @@ TARGETS = {
     "settlement": "gif06-settlement-paced-reveal.gif",
     "motion": "gif07-spring-cascade-cursor.gif",
     "responsive": "gif08-responsive-safe-area.gif",
+    "styles": "gif09-six-art-styles-morph.gif",
+    "platforms": "gif10-poki-and-ios-flows.gif",
+    "builder": "gif11-steamdeck-builder-radial.gif",
 }
 
 
@@ -89,7 +92,7 @@ def encode_gif(ffmpeg: str, frames_dir: Path, fps: int, out: Path) -> None:
 
 
 def capture_lab_screenshot(browser) -> None:
-    page = browser.new_page(viewport={"width": 1320, "height": 1060}, device_scale_factor=1)
+    page = browser.new_page(viewport={"width": 1340, "height": 1100}, device_scale_factor=1)
     page.add_init_script("window.requestAnimationFrame = function() { return 1; };")
     page.goto(LAB_HTML.as_uri())
     page.wait_for_function("window.PIXEL_UI_LAB && window.PIXEL_UI_LAB.sceneOn")

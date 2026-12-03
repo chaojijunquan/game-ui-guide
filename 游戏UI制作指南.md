@@ -1,10 +1,10 @@
-# 游戏 UI 制作指南（v2.0 全生命周期实战手册）
+# 游戏 UI 制作指南（v3.0 通用全平台多美术风格实战手册）
 
-> 2026-12 v2.0 升级版。面向独立游戏开发者与 AI 编程助手的**全游戏 UI 工程教科书**——覆盖从**开始标题、选项设置、角色创建、大世界探索、四大品类战斗、三大背包与分层纸娃娃、技能树与立绘对话、四拍结算**到**精致像素双层工艺、二阶飘逸弹簧、打击感顿帧解耦、跨输入焦点记忆、三屏安全区与 `U1–U10` 客观取证验收**的完整闭环。
+> 2026-12 v3.0 升级版。面向独立游戏开发者与 AI 编程助手的**全市场通用游戏 UI 工程教科书**——覆盖 **10 大全生命周期界面 × 8 大现代美术风格 Token × Steam PC / Steam Deck (`16:10`) / iOS 灵动岛 / Poki 网页全生态 × 16 大游戏品类（90%+ 市面游戏）**，并贯通精致像素双层工艺、二阶飘逸弹簧、打击感顿帧解耦、跨输入焦点记忆与 `U1–U10` 客观取证验收。
 >
-> 在线动手试玩 7 屏全生命周期交互实验室：[**▶ 在线试玩 Pixel UI Lab v2.0**](https://chaojijunquan.github.io/game-ui-guide/)（[本地源码](demo/pixel-ui-lab.html)）
+> 在线动手试玩 **10 屏 × 6 美术风格 × 5 平台视口**交互实验室：[**▶ 在线试玩 Game UI Lab v3.0**](https://chaojijunquan.github.io/game-ui-guide/)（[本地源码](demo/pixel-ui-lab.html)）
 
-<img src="images/gif00-hero-showcase.gif" alt="游戏 UI 全生命周期动态演示：标题菜单、角色创建与纸娃娃换装、探索与多品类战斗、顿帧解耦残影血条及四拍结算" width="100%">
+<img src="images/gif00-hero-showcase.gif" alt="游戏 UI v3.0 全生命周期演示：标题菜单、创角与纸娃娃换装、探索与多品类战斗、顿帧解耦残影血条、四拍结算与多平台风格切换" width="100%">
 
 ---
 
@@ -20,6 +20,9 @@
 8. [第 8 章 · 精致像素双层工艺、二阶飘逸弹簧与打击感深度联动](#第-8-章--精致像素双层工艺二阶飘逸弹簧与打击感深度联动)
 9. [第 9 章 · 跨输入焦点记忆、三屏响应式重排、无障碍护栏与 U1–U10 客观验收](#第-9-章--跨输入焦点记忆三屏响应式重排无障碍护栏与-u1u10-客观验收)
 10. [第 10 章 · 多引擎参考代码索引、验证边界与四联 Agent Skills 工作流](#第-10-章--多引擎参考代码索引验证边界与四联-agent-skills-工作流)
+11. [第 11 章 · 八大现代游戏 UI 美术风格与视觉 Token 落地指南](#第-11-章--八大现代游戏-ui-美术风格与视觉-token-落地指南)
+12. [第 12 章 · 三大终端生态全流程契约：Steam PC / Steam Deck · iOS 灵动岛 · Poki 网页](#第-12-章--三大终端生态全流程契约steam-pc--steam-deck--ios-灵动岛--poki-网页)
+13. [第 13 章 · 现代 90%+ 市面 16 大品类 UI 布局总图谱](#第-13-章--现代-90-市面-16-大品类-ui-布局总图谱)
 
 ---
 
@@ -460,9 +463,9 @@ python skills/game-ui-eval/scripts/ui_probe.py rec.gif --fps 60 --out probe_out
 
 | 引擎 | 核心文件清单 | 验证边界（诚实披露） |
 |---|---|---|
-| **Phaser 3 / HTML5 Canvas** | [`ui-director.js`](code/phaser/ui-director.js)、[`ui-screen-router.js`](code/phaser/ui-screen-router.js)、[`paperdoll-stat-delta.js`](code/phaser/paperdoll-stat-delta.js)、[`settlement-director.js`](code/phaser/settlement-director.js)、[`spring-ui.js`](code/phaser/spring-ui.js) 及完整 7 屏实验室 [`demo/engine/pixelui.js`](demo/engine/pixelui.js) | **已在无头 Chromium 60Hz 确定性环境实跑验证**（含三屏零重叠几何与动态录屏验收） |
-| **Godot 4.x (GDScript)** | [`ui_director.gd`](code/godot/ui_director.gd)、[`ui_screen_router.gd`](code/godot/ui_screen_router.gd)、[`paperdoll_stat_delta.gd`](code/godot/paperdoll_stat_delta.gd)、[`settlement_director.gd`](code/godot/settlement_director.gd)、[`spring_animator.gd`](code/godot/spring_animator.gd)、[`ghost_bar.gd`](code/godot/ghost_bar.gd)、[`pixel_panel_style.gd`](code/godot/pixel_panel_style.gd) | 严格按 Godot 4.x 官方 API 编写并核对逻辑，**未在本地 Godot 编辑器实机打开运行**；接入工程前请先在空场景验证节点与脚本挂载 |
-| **Unity C# (UGUI)** | [`UIDirector.cs`](code/unity/UIDirector.cs)、[`UIScreenRouter.cs`](code/unity/UIScreenRouter.cs)、[`PaperdollStatDelta.cs`](code/unity/PaperdollStatDelta.cs)、[`SettlementDirector.cs`](code/unity/SettlementDirector.cs)、[`SpringUIAnimator.cs`](code/unity/SpringUIAnimator.cs) | 严格按 Unity UGUI / Input System 官方 API 编写并核对逻辑，**未在本地 Unity 编辑器实机打开运行**；接入前请先验证挂载与引用 |
+| **Phaser 3 / HTML5 Canvas** | [`ui-director.js`](code/phaser/ui-director.js)、[`ui-screen-router.js`](code/phaser/ui-screen-router.js)、[`paperdoll-stat-delta.js`](code/phaser/paperdoll-stat-delta.js)、[`settlement-director.js`](code/phaser/settlement-director.js)、[`spring-ui.js`](code/phaser/spring-ui.js)、[`ui-style-tokens.js`](code/phaser/ui-style-tokens.js)、[`platform-safe-area.js`](code/phaser/platform-safe-area.js) 及 10 屏 6 风格实验室 [`demo/engine/pixelui.js`](demo/engine/pixelui.js) | **已在无头 Chromium 60Hz 确定性环境实跑验证**（含四纵横比零重叠、非对称 iOS 净空与动态录屏验收） |
+| **Godot 4.x (GDScript)** | [`ui_director.gd`](code/godot/ui_director.gd)、[`ui_screen_router.gd`](code/godot/ui_screen_router.gd)、[`paperdoll_stat_delta.gd`](code/godot/paperdoll_stat_delta.gd)、[`settlement_director.gd`](code/godot/settlement_director.gd)、[`spring_animator.gd`](code/godot/spring_animator.gd)、[`ghost_bar.gd`](code/godot/ghost_bar.gd)、[`pixel_panel_style.gd`](code/godot/pixel_panel_style.gd)、[`ui_style_tokens.gd`](code/godot/ui_style_tokens.gd)、[`platform_safe_area.gd`](code/godot/platform_safe_area.gd) | 严格按 Godot 4.x 官方 API 编写并核对逻辑，**未在本地 Godot 编辑器实机打开运行**；接入工程前请先在空场景验证节点与脚本挂载 |
+| **Unity C# (UGUI)** | [`UIDirector.cs`](code/unity/UIDirector.cs)、[`UIScreenRouter.cs`](code/unity/UIScreenRouter.cs)、[`PaperdollStatDelta.cs`](code/unity/PaperdollStatDelta.cs)、[`SettlementDirector.cs`](code/unity/SettlementDirector.cs)、[`SpringUIAnimator.cs`](code/unity/SpringUIAnimator.cs)（完整目录见 [`code/unity/`](code/unity/)） | 严格按 Unity UGUI / Input System 官方 API 编写并核对逻辑，**未在本地 Unity 编辑器实机打开运行**；接入前请先验证挂载与引用 |
 
 ### 10.2 四联 Agent Skills 端到端实战工作流
 
@@ -477,14 +480,150 @@ python skills/game-ui-eval/scripts/ui_probe.py rec.gif --fps 60 --out probe_out
 
 ### 10.3 深度研究底稿与量化参考库
 
-本手册全部阈值、品类范式与 12 款标杆拆解均沉淀自三篇源码级研究底稿，方便按需下钻查阅：
+本手册全部阈值、多美术风格 Token、全平台规范与 16 大品类拆解均沉淀自六篇源码级研究底稿，方便按需下钻查阅：
 
-- [权威参考库、GDC 核心方法论与人因工程法则](source-notes/research/01-ui-databases-and-core-laws.md)（Game UI Database / Interface In Game、5 组 GDC 演讲、12 款游戏总索引、眼动视锥与 10 大反模式）
-- [十大全生命周期界面量化拆解](source-notes/research/02-ten-lifecycle-screens-deconstruction.md)（10 大界面区划比例、三端输入映射、`15s` 回滚、`650–850ms` 长按确认、`250–350ms` 嵌套词条安全三角与 `280–350ms` 结算跳过保护锁）
-- [四大战斗原型、三大背包范式与纸娃娃 / 属性差值蓝图](source-notes/research/03-genre-combat-and-inventory-blueprints.md)（扇形手牌几何公式、8 扇区径向轮盘、12 层纸娃娃 Z-Order 与极性反转差值算法）
+- [① 权威参考库、GDC 核心方法论与人因工程法则](source-notes/research/01-ui-databases-and-core-laws.md)（Game UI Database / Interface In Game、5 组 GDC 演讲、12 款游戏总索引、眼动视锥与 10 大反模式）
+- [② 十大全生命周期界面量化拆解](source-notes/research/02-ten-lifecycle-screens-deconstruction.md)（10 大界面区划比例、三端输入映射、`15s` 回滚、`650–850ms` 长按确认、`250–350ms` 嵌套词条安全三角与 `280–350ms` 结算跳过保护锁）
+- [③ 四大战斗原型、三大背包范式与纸娃娃 / 属性差值蓝图](source-notes/research/03-genre-combat-and-inventory-blueprints.md)（扇形手牌几何公式、8 扇区径向轮盘、12 层纸娃娃 Z-Order 与极性反转差值算法）
+- [④ 八大现代游戏 UI 美术风格与皮肤 Token 体系](source-notes/research/04-eight-visual-art-styles-and-skin-tokens.md)（角几何、描边、投影、字体、弹簧参数与跨引擎落地配方）
+- [⑤ Steam PC / Steam Deck · iOS 灵动岛 · Poki 网页全平台流程契约](source-notes/research/05-steam-ios-poki-platform-flows.md)（Deck Verified、`59pt/34pt` 非对称硬件安全区、`44pt` 触控与 Poki SDK 生命周期）
+- [⑥ 覆盖 90%+ 市面游戏的 16 大品类 UI 布局总矩阵](source-notes/research/06-universal-90pct-genre-layout-matrix.md)（16 类屏幕流图、HUD 占比预算、输入拓扑与风格推荐）
 
-### 10.4 在线 7 屏全生命周期交互实验室
+### 10.4 在线 10 屏 × 6 风格 × 5 平台交互实验室
 
-想要直观体验「布局热区与视线流透视」「创角染色跨屏同步战斗」「换装脉冲与绿升红降差值」「动作 ARPG 与回合卡牌切换」「6f 顿帧残影」与「四拍结算两段式跳过」，直接点击下方截图进入在线实验室：
+想要一键实测「6 套程序化美术皮肤实时变脸」「Steam Deck `16:10` 与 iOS 灵动岛 `9:16` 非对称净空」「Poki 0-Click 即玩与 2× 合规激励」「iOS 五栏主城/抽卡/通行证/扇形轮盘」「策略建造蓝图坞与 FPS 八向轮盘」，直接点击下方截图进入在线实验室：
 
-<a href="https://chaojijunquan.github.io/game-ui-guide/demo/pixel-ui-lab.html"><img src="images/lab-screenshot.png" alt="Pixel UI Lab v2.0 七屏全生命周期交互实验室截图" width="100%"></a>
+<a href="https://chaojijunquan.github.io/game-ui-guide/demo/pixel-ui-lab.html"><img src="images/lab-screenshot.png" alt="Game UI Lab v3.0 十屏六风格五平台交互实验室截图" width="100%"></a>
+
+---
+
+## 第 11 章 · 八大现代游戏 UI 美术风格与视觉 Token 落地指南
+
+前面十章打好了**跨风格通用的骨架**（界面栈、视觉动线、焦点记忆、零重叠几何、弹簧物理），而真正决定一款游戏「一眼识别度」的，是挂在这套骨架上的**视觉风格 Token（Art-Style Skin Tokens）**。
+
+本仓库总结了覆盖 **90%+ 市面主流游戏**的八大 UI 美术语言，并在在线实验室中内置了前 6 套可一键切换的程序化渲染皮肤：
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/dark/fig19-eight-art-style-tokens.png">
+  <img alt="图 19：八大现代游戏 UI 美术风格与几何/材质/动效 Token 图谱" src="images/diagrams/light/fig19-eight-art-style-tokens.png" width="100%">
+</picture>
+
+<img src="images/gif09-six-art-styles-morph.gif" alt="同一套架构在六大现代游戏 UI 美术风格间一键无缝切换演示" width="100%">
+
+### 11.1 八大风格几何、材质、动效与反模式总表
+
+| 风格家族 | 代表作品 | 角几何与描边 Token | 投影 / 底纹与字体 | 推荐弹簧 `(ω, ζ)` | 音频瞬态特征 | 高频致命反模式 |
+|---|---|---|---|---:|---|---|
+| **1. 像素奇幻** (`pixel`) | *Sea of Stars*, *Stoneshard* | 9-Slice 四角 `7px` 锁死 + `1px` 受光斜切 | `NEAREST` 离屏缓存平铺底纹 + 高清双层字 | `26, 0.58` | 清脆 8/16-bit 短促拨片与铜铃 | 中心线性 Stretch 拉花；把 `8px` 中文塞进低分画布糊成泥 |
+| **2. 极简战术** (`minimal`) | *Into the Breach*, *明日方舟* | **`45°` 切角多边形** + `1.5px` 锐利单线 + 十字刻度 | 深岩灰磨砂底板 `#121822` + 无衬线等宽数字 | `40, 0.88` | 干脆机械继电器咔哒声 | 过度堆叠噪点/发光装饰破坏战术一眼速读 |
+| **3. 波普斜切** (`pop`) | *Persona 5*, *Hi-Fi Rush*, *Balatro* | **`-4°` 平行四边形斜切** + `2.5px` 粗墨框 | **`3px 3px 0` 硬偏移实黑投影** + 高撞色红/黄/黑 | `36, 0.55` | 漫画纸页啪嗒声 + 贝斯重拍 | 所有非活跃文字都狂斜导致晕眩；斜切超出容器边界裁切文字 |
+| **4. 糖果圆角** (`juicy`) | *Poki*, *Clash Royale*, *Supercell* | **`16–22px` 大胶囊圆角** + 深色 `4px` **3D 底部厚度唇** | 顶部白色果冻高光条 + 饱满高明度纯色 | `30, 0.52` | Q 弹气泡啵声 + 欢快木琴和弦 | 缺少底部暗唇变扁平；文字过长破坏休闲游戏的纯图标直观性 |
+| **5. 科幻全息** (`scifi`) | *Dead Space*, *Cyberpunk*, *Apex* | 霓虹青/琥珀**四角技术括号** + 截断细边 | 极淡水平扫描线 (`14%` 透明) + 分段能量格 | `38, 0.82` | 合成器高频扫频与电子脉冲 | 扫描线与发光色过亮拉低文字对比度至 `< 4.5:1` |
+| **6. 手绘暖纸** (`cozy`) | *动物森友会*, *灵魂摆渡人*, *Dorfromantik* | 暖羊皮纸 `#f6efe0` + 棕墨双框 + **内虚线缝边** + 火漆角点 | 柔和暖棕阴影 + 圆润手写感标题字 | `24, 0.65` | 纸张翻页沙沙声 + 温暖木笛 | 亮色纸底上误用浅金/浅绿字导致对比度跌破 `3:1` |
+| **7. 暗黑哥特** (`gothic`) | *艾尔登法环*, *暗黑破坏神 IV*, *博德之门 3* | 锻铁暗框 + `1px` 细金蚀纹 + 顶部菱形冠饰 | 极深炭黑底 + 衬线体 + 边缘羽化暗罩 | `32, 0.85` | 厚重铁石摩擦 + 低沉铜钟 | 装饰花边过宽挤占词条空间；暗金配暗灰字在电视上看不清 |
+| **8. 二次元玻璃** (`flagship-glass`) | *原神*, *崩坏：星穹铁道*, *鸣潮* | `8px` 轻圆角 + **`0.5px` 顶部高亮折光线** + 极细菱形标 | 高斯磨砂半透明底板（不透明度 `≥ 82%`） | `32, 0.72` | 晶莹玻璃风铃 + 轻柔竖琴 | 磨砂底板透明度过低，人物高光背景透过来把白字吞没 |
+
+> [!IMPORTANT]
+> **换肤不换骨的硬红线**：无论切换到哪套美术风格（特别是亮色系的 `手绘暖纸 cozy` 与高对比的 `波普斜切 pop`），所有正文与关键数值在底板上的 **WCAG 对比度必须严格 `≥ 5.5:1`**（最低底线 `4.5:1`），且斜切/阴影几何必须严格裁切在 `[x, y, w, h]` 包围盒内，确保多风格一键切换时 **零重叠、零越界**。
+
+完整跨引擎 Token 字典与 Canvas / Godot `StyleBoxFlat` / Unity UI Toolkit 落地配方见 [`source-notes/research/04-eight-visual-art-styles-and-skin-tokens.md`](source-notes/research/04-eight-visual-art-styles-and-skin-tokens.md)。
+
+---
+
+## 第 12 章 · 三大终端生态全流程契约：Steam PC / Steam Deck · iOS 灵动岛 · Poki 网页
+
+同样一套游戏，搬上 **Steam PC / Steam Deck**、**iOS App Store** 或 **Poki 网页端**，决不能只是「把 16:9 画布等比缩小」。三大发行生态各自有极其刚性的硬件净空、审核标准与用户心理预期。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/dark/fig20-steam-deck-ios-poki-ecosystems.png">
+  <img alt="图 20：Steam PC / Steam Deck、iOS 灵动岛与 Poki 网页全平台契约对比" src="images/diagrams/light/fig20-steam-deck-ios-poki-ecosystems.png" width="100%">
+</picture>
+
+### 12.1 Steam PC & Steam Deck Verified（`16:10` 掌机护栏）
+
+- **Steam PC（`16:9` / `21:9` / `32:9`）**：外缘 `4%–5%` 对称安全区；超宽带鱼屏下探索 HUD 贴安全区外角不拉胖，背包/弹窗做**最大阅读宽度居中收敛**防大幅转头疲劳；监听最近输入设备实现键鼠/手柄图标 `1f` 无感热切换。
+- **Steam Deck Verified（`1280×800` `16:10` 黄金护栏）**：
+  1. **可读性底线**：7 英寸掌机屏上任何关键信息字号不得低于 `12–14px`（换算 1080p 基准约 `18–21px`），关键交互控件高 `≥ 18px`；
+  2. **100% 原生手柄图标**：界面绝不残留 `按 [E] 交互` 等硬编码键盘字样，且彻底消除「必须用鼠标悬停才能看懂」的小字孤岛；
+  3. **`16:10` 纵向富余空间利用**：`672×420` / `1280×800` 比 `16:9` 多出 `11%` 纵向高度，应让主视口与网格列表自然舒展而非上下黑边或纵向拉伸。
+
+### 12.2 Poki / CrazyGames 网页即点即玩微循环（界面 11）
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/dark/fig21-poki-instant-play-loop.png">
+  <img alt="图 21：Poki 网页即点即玩 0-Click 首屏、极简局内与合规 2x 激励微循环" src="images/diagrams/light/fig21-poki-instant-play-loop.png" width="100%">
+</picture>
+
+<img src="images/gif10-poki-and-ios-flows.gif" alt="Poki 网页 0-Click 即玩循环与 iOS 竖屏主城/抽卡/双轨通行证/横屏轮盘实机演示" width="100%">
+
+- **阶段 1 · `0-Click` 实时可玩首屏**：网页加载完毕（`gameLoadingFinished()`）后直接呈现鲜活运转的游戏世界（角色已在自动奔跑/待机），中央仅悬浮大号果冻 `▶ PLAY` 胶囊按钮，右上角仅放纯图标的静音/皮肤/全屏按钮——**零注册登录墙、零长篇文字教程**，玩家首触或按任意键 `3 秒` 内开玩。
+- **阶段 2 · 极简局内 HUD（`< 8%–10%`）**：顶部仅保留分数、生命图标与暂停/静音纯图标按钮，做到**免多语言翻译的全球零门槛理解**；浏览器失焦或切标签页立即自动暂停并静音。
+- **阶段 3 · 秒重开与合规双轨激励**：结算页展示新纪录与下一皮肤解锁进度条拉动复玩欲，底部并列**同级清晰、零重叠**的 `[▶ 2× 激励双倍]` 与 `[↻ 普通领取 / 直接重开]`，严禁暗黑模式伪造关闭键或无提示强弹插屏。
+- **SDK 生命周期铁律**：`loadingFinished()` → 首触 `gameplayStart()` → 暂停/结算 `gameplayStop()` → 静音并锁输入后再调 `commercialBreak()` / 玩家主动点击后调 `rewardedBreak()`。
+
+### 12.3 iOS App Store 灵动岛非对称净空、主城商业化与横屏搓招（界面 12 & 13）
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/dark/fig22-ios-mobile-lobby-and-thumb-wheel.png">
+  <img alt="图 22：iOS 9:16 竖屏五栏拇指主城、双轨通行证/抽卡与横屏浮动摇杆扇形技能轮盘" src="images/diagrams/light/fig22-ios-mobile-lobby-and-thumb-wheel.png" width="100%">
+</picture>
+
+- **非对称硬件安全区（Apple HIG 硬线）**：
+  - 竖屏 `9:16`：**顶部必须内缩 `≥ 59pt`（约 `4.5%+`）彻底避让灵动岛/刘海**，**底部必须内缩 `≥ 34pt`（约 `3.1%+`）彻底避让 Home 指示条**；绝不能用对称的 `min(w,h)` 边距偷懒！
+  - 所有可交互控件最小点击热区严格 `≥ 44×44pt`，并采用 `safe.y + safe.h` 统一计算底边锚点。
+- **竖屏五栏拇指主城与商业化克制**：顶部净空下沿放紧凑体力 (`118/120`) 与双货币条；中部承载实时纸娃娃立绘、双轨通行证（免费轨 vs 进阶轨 + 一键领奖）或抽卡五/十连错峰金光翻牌（**强制配一键跳过**）；底部固定**五栏拇指导航坞**并抬高居中 `出战` 主 CTA；杜绝把屏幕贴成令人焦虑的「红点墙」。
+- **横屏（`19.5:9`）动作摇杆与扇形技能轮盘**：左侧采用**随左拇指首次落点生成的浮动虚拟摇杆**（死区 `15%`，防搓偏滑出圆圈断移动）；右侧按拇指自然圆弧排布「大普攻键 + 3 技能扇弧 + 大招充能环」；指向性技能按住拖入右上红色「✕ 取消施法区」即可零消耗撤回。
+
+完整平台验收清单见 [`source-notes/research/05-steam-ios-poki-platform-flows.md`](source-notes/research/05-steam-ios-poki-platform-flows.md)。
+
+---
+
+## 第 13 章 · 现代 90%+ 市面 16 大品类 UI 布局总图谱
+
+在第 2 章 6 大核心品类之上，补齐策略建造/塔防、FPS/生存轮盘以及格斗、赛车、MOBA、二次元长线、网页即玩、视觉小说与放置增量等 **16 大主流品类**，构成覆盖市面 90%+ 游戏的完整选型总图谱。
+
+### 13.1 策略建造 / 塔防蓝图坞 × FPS / 生存八向快捷轮盘（界面 14 & 15）
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/dark/fig23-builder-dock-and-radial-wheel.png">
+  <img alt="图 23：Steam 策略建造/塔防蓝图坞与 FPS/生存八向快捷轮盘架构" src="images/diagrams/light/fig23-builder-dock-and-radial-wheel.png" width="100%">
+</picture>
+
+<img src="images/gif11-steamdeck-builder-radial.gif" alt="Steam Deck 16:10 下的策略建造蓝图坞、炮塔射程预影与 FPS 八向快捷轮盘演示" width="100%">
+
+- **策略建造 / 塔防蓝图坞（Builder / TD）**：
+  - **顶栏净产速条**：不只显示库存总量，更要并列实时净产速（如 `矿石 240 (+18/s) · 电力 82% · 波次 7/15`），消灭玩家心算经济账；
+  - **网格放置预影与射程圈**：拖放建筑时实时显示 `3×3` 绿/红合法占位格与虚线攻击/覆盖半径；
+  - **右侧紧凑实体检视卡 + 底部蓝图坞**：选中已建炮塔即亮升级属性差值与目标策略切换（`首领优先 / 最近 / 群伤`）；底部分类蓝图坞支持 `[1–4]` 热键与 `9:16` 竖屏纵向四段零重叠重排。
+- **FPS / 英雄射击 / 生存八向快捷轮盘（8-Sector Radial Wheel）**：
+  - 顶部紧凑指南针方位条（`NW 315°` + 敌情标记）+ 左下极简弹药微条，中心保持准星微弧状态；
+  - 长按快捷键唤出 **8 扇区径向轮盘**（正好契合手柄右摇杆八向肌肉记忆），激活扇区以二阶弹簧外扩 `+7px`；**中心 `35%` 直径设为取消死区**，并提供「松开触发 / 按 R3 确认」双模式防误饮稀有回复品。
+
+### 13.2 现代 90%+ 市面 16 大品类速查选型矩阵
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/dark/fig24-sixteen-genre-coverage-map.png">
+  <img alt="图 24：现代 90%+ 市面游戏 16 大品类 UI 布局速查选型矩阵" src="images/diagrams/light/fig24-sixteen-genre-coverage-map.png" width="100%">
+</picture>
+
+| # | 游戏品类 | 推荐 HUD 占比 | 核心不可替代 UI 骨架 | 首选美术风格 | 主力平台适配重点 |
+|---:|---|---:|---|---|---|
+| 1 | **实时动作 ARPG** | `≤ 10%` | 四角外推 + 顿帧解耦残影条 + 闪避冷却 | 像素 / 暗黑哥特 | Steam / Deck · 中心 `65%` 零遮挡 |
+| 2 | **FPS / 英雄射击** | `≤ 12%` | 准星微弧状态 + 顶指南针 + 8 扇区轮盘 | 科幻全息 / 极简战术 | PC / 主机 · 低延迟外周受击方向弧 |
+| 3 | **格斗 Fighting** | `≤ 11%` | 顶对称双镜血槽与倒计时 + 底部气槽/连击 | 波普斜切 / 街机 | `60fps` 逐帧响应 · 严禁遮挡双角色脚部 |
+| 4 | **赛车 / 体育** | `≤ 10%` | 右下极速/档位仪表 + 左上圈数名次 + 轻小图 | 极简战术 / 科幻 | 高速外周余光速读 · 换挡红线呼吸提醒 |
+| 5 | **回合制 JRPG** | `13%–16%` | 顶 CTB 双回合时间轴 + 敌弱点破盾 + 指令轮 | 像素奇幻 / 波普斜切 | 全平台 · 手柄四键直映降操作步数 |
+| 6 | **战棋策略 SRPG** | `14%–19%` | 确认前战前预测卡 + 地形海拔 `ΔH` + 红格预警 | 极简战术 / 像素 | PC / Deck · 未攻击前无损撤回移动 |
+| 7 | **策略建造 / 塔防** | `15%–20%` | 顶净产速波次条 + 绿/红占位射程预影 + 蓝图坞 | 极简战术 / 手绘暖纸 | Steam / 竖屏重排 · 右侧紧凑实体检视 |
+| 8 | **卡牌肉鸽** | `16%–20%` | 敌头顶算后精确意图 + 底扇形弹簧手牌 + 能量堆 | 波普斜切 / 像素 | PC / iOS · 悬停抬升与邻牌避让 |
+| 9 | **生存建造** | `12%–16%` | 多维生理环（饱/温/理智）+ 左侧折叠配方树 | 手绘暖纸 / 科幻 | PC / 主机 · 快捷合成与径向轮盘 |
+| 10 | **模拟经营 Cozy** | `≤ 10%` | 右上时钟季节资金 + 底部 12 格工具栏直映背包 | 手绘暖纸 / 像素 | 全平台 · 极简低压留白与直读库存 |
+| 11 | **银河城 / 平台** | `≤ 8%` | 极简左上血格/魔力珠 + 一键半透房间网格小图 | 像素奇幻 / 暗黑哥特 | PC / Deck · 严格整数缩放护眼 |
+| 12 | **视觉小说 / 推理** | `22%–26%` | 中下高清对话框 + 发言立绘提亮 + 证据手帐/回看 | 手绘暖纸 / 玻璃态 | 全平台 · 两段式打字机 + 自动播放/快进 |
+| 13 | **MOBA / 手游动作** | `14%–18%` | 左下浮动虚拟摇杆 + 右下扇形技能轮盘 + 取消区 | 二次元玻璃 / 科幻 | iOS 横屏 `19.5:9` · 避让左侧灵动岛 |
+| 14 | **二次元抽卡长线** | 局外全屏 | 五栏拇指主城 + 双轨通行证 + 抽卡错峰翻牌跳过 | 二次元玻璃 / 极简 | iOS `9:16` / 横屏 · 非对称 `59pt/34pt` |
+| 15 | **Poki 网页即玩** | `< 8%` | `0-Click` 实时首屏 + 纯图标顶栏 + 合规 2× 激励 | 糖果圆角 (`juicy`) | Web 双端 · SDK `gameplayStart/Stop` |
+| 16 | **放置 / 数值增量** | `18%–24%` | 顶大数倍增产速 (`1.24M/s`) + 折叠升级列表 | 糖果圆角 / 极简 | 单手竖屏 · 批量买 `×1 / ×10 / MAX` |
+
+全部 16 大品类的完整屏幕流转图与细节参数见 [`source-notes/research/06-universal-90pct-genre-layout-matrix.md`](source-notes/research/06-universal-90pct-genre-layout-matrix.md)。
+

@@ -26,7 +26,7 @@
   // ==================== 1. 像素 UI 主题色板与物品数据 ====================
   const THEMES = {
     astral: {
-      id: 'astral', name: '星辉秘典',
+      id: 'astral', name: '像素奇幻', styleFamily: 'pixel',
       outline: '#090b14', borderHi: '#fff0b8', borderMid: '#f3c969', borderLo: '#8c6229', jewel: '#66f0ff',
       panelBg: '#161b30', panelTile: '#1b223b', slotBg: '#101425', slotHi: '#273154',
       text: '#f5f7ff', muted: '#9fb4d6',
@@ -35,8 +35,58 @@
       gold: '#ffd670', cursor: '#ffe27a', ribbonBg: '#251c42', ribbonEdge: '#f3c969',
       isLight: false, bgMode: 'astral',
     },
+    minimal: {
+      id: 'minimal', name: '极简战术', styleFamily: 'minimal',
+      outline: '#070a0f', borderHi: '#8be9fd', borderMid: '#45b7d1', borderLo: '#26364a', jewel: '#38e8ff',
+      panelBg: '#121822', panelTile: '#18212e', slotBg: '#0c1118', slotHi: '#1f2b3b',
+      text: '#f0f6fc', muted: '#9db4cc',
+      hp: '#ff5c72', hpHi: '#ff9aa8', bossHp: '#e8485e', bossHpHi: '#ff8a99',
+      ghost: '#ffd166', heal: '#4be38e', mp: '#38d2f0', mpHi: '#a6f0ff',
+      gold: '#f5cc67', cursor: '#38e8ff', ribbonBg: '#152233', ribbonEdge: '#45b7d1',
+      isLight: false, bgMode: 'astral',
+    },
+    pop: {
+      id: 'pop', name: '波普斜切', styleFamily: 'pop',
+      outline: '#05060a', borderHi: '#ffe600', borderMid: '#ff3355', borderLo: '#8c142a', jewel: '#ffe600',
+      panelBg: '#141724', panelTile: '#1d2133', slotBg: '#0d0f18', slotHi: '#282d44',
+      text: '#ffffff', muted: '#c8d0e4',
+      hp: '#ff3355', hpHi: '#ff8599', bossHp: '#ff2448', bossHpHi: '#ff7a90',
+      ghost: '#ffe600', heal: '#39f28c', mp: '#26d9ff', mpHi: '#9ef0ff',
+      gold: '#ffe600', cursor: '#ffe600', ribbonBg: '#260d17', ribbonEdge: '#ffe600',
+      isLight: false, bgMode: 'obsidian',
+    },
+    juicy: {
+      id: 'juicy', name: '糖果圆角', styleFamily: 'juicy',
+      outline: '#0c1833', borderHi: '#9cf2ff', borderMid: '#3ec7ff', borderLo: '#102042', jewel: '#ffba24',
+      panelBg: '#1b315e', panelTile: '#234078', slotBg: '#132447', slotHi: '#2d4f91',
+      text: '#ffffff', muted: '#b5d6ff',
+      hp: '#ff5978', hpHi: '#ff9fb2', bossHp: '#ff4769', bossHpHi: '#ff8fa3',
+      ghost: '#ffd93d', heal: '#4ae879', mp: '#33d6ff', mpHi: '#a8f0ff',
+      gold: '#ffd43b', cursor: '#ffd93d', ribbonBg: '#273c78', ribbonEdge: '#ffba24',
+      isLight: false, bgMode: 'atelier',
+    },
+    scifi: {
+      id: 'scifi', name: '科幻全息', styleFamily: 'scifi',
+      outline: '#03080d', borderHi: '#85f8ff', borderMid: '#3cf2ff', borderLo: '#135c73', jewel: '#ffaa2b',
+      panelBg: '#0b1622', panelTile: '#102233', slotBg: '#071019', slotHi: '#152e45',
+      text: '#e8fbff', muted: '#8ccad9',
+      hp: '#ff526b', hpHi: '#ff94a4', bossHp: '#ff3b5c', bossHpHi: '#ff8298',
+      ghost: '#ffaa2b', heal: '#3cf29c', mp: '#3cf2ff', mpHi: '#b3fcff',
+      gold: '#ffbe42', cursor: '#3cf2ff', ribbonBg: '#0d2236', ribbonEdge: '#3cf2ff',
+      isLight: false, bgMode: 'astral',
+    },
+    cozy: {
+      id: 'cozy', name: '手绘暖纸', styleFamily: 'cozy',
+      outline: '#3a2618', borderHi: '#d4a373', borderMid: '#9c6644', borderLo: '#5c3a21', jewel: '#c4553d',
+      panelBg: '#f6efe0', panelTile: '#ede3cc', slotBg: '#e4d6ba', slotHi: '#fdf8ec',
+      text: '#2e1d12', muted: '#634632',
+      hp: '#c9434e', hpHi: '#eb838c', bossHp: '#b53641', bossHpHi: '#e0727c',
+      ghost: '#e09f2d', heal: '#368a4c', mp: '#2a78ab', mpHi: '#7cc2eb',
+      gold: '#a66208', cursor: '#c4553d', ribbonBg: '#5e3924', ribbonEdge: '#e6b85c',
+      isLight: true, bgMode: 'atelier',
+    },
     obsidian: {
-      id: 'obsidian', name: '暗金石刻',
+      id: 'obsidian', name: '暗金石刻', styleFamily: 'pixel',
       outline: '#09080c', borderHi: '#edd093', borderMid: '#b58947', borderLo: '#573e20', jewel: '#d95d67',
       panelBg: '#1d1b24', panelTile: '#23202c', slotBg: '#131118', slotHi: '#342f40',
       text: '#f2e8d2', muted: '#b2a6b5',
@@ -46,7 +96,7 @@
       isLight: false, bgMode: 'obsidian',
     },
     atelier: {
-      id: 'atelier', name: '晴空暖木',
+      id: 'atelier', name: '晴空暖木', styleFamily: 'pixel',
       outline: '#2b1b12', borderHi: '#c48f60', borderMid: '#8a5c3a', borderLo: '#543520', jewel: '#5bd178',
       panelBg: '#f4ead5', panelTile: '#ebe0c7', slotBg: '#dfd0b2', slotHi: '#fff7e6',
       text: '#2b1e16', muted: '#664d3b',
@@ -92,6 +142,16 @@
     npc: ['....oooooooo....', '...oPPPPPPPPo...', '..oPPWWWWWWPPo..', '..oPWLLLLLLWPo..', '..oPLoLLLLoLPo..', '..oPLLLLLLLLPo..', '...oPPLLLLPPo...', '..ooGGGGGGGGoo..', '.oGGDDDDDDDDGGo.', '.oGDDWWWWWWDDGo.', '.oGDDDDDDDDDDGo.', '.oGDDDDDDDDDDGo.', '..oooooooooooo..', '................', '................', '................'],
     map: ['................', '..oooooooooooo..', '.oWWLLLLLLLLWWo.', '.oWLLTTTTTTLLWo.', '.oWLTTWWWWTTLWo.', '.oWLTTWWRWTTLWo.', '.oWLTTWRRRTTLWo.', '.oWLTWWWRWWTLWo.', '.oWLLTTCCCTLLWo.', '.oWLLLCCCCLLLWo.', '.oWWLLLLLLLLWWo.', '..oooooooooooo..', '................', '................', '................', '................'],
     trophy: ['...oooooooooo...', '..oYYYYYYYYYYo..', '.oGYWWWWWWWWYGo.', '.oGYWWYYYYWWYGo.', '.oGGYYYYYYYYGGo.', '..ooGYYYYYYGoo..', '....oGGYYGGo....', '.....oGYYGo.....', '.....oGYYGo.....', '....oGGYYGGo....', '...oGYYYYYYGo...', '..oGGGGGGGGGGoo.', '..oooooooooooo..', '................', '................', '................'],
+    play: ['................', '...ooo..........', '...oEEoo........', '...oEWWEEo......', '...oEWWWWEEo....', '...oEWWWWWWEEo..', '...oEWWWWWWWEEo.', '...oEWWWWWWWWEEo', '...oEWWWWWWWEEo.', '...oEWWWWWWEEo..', '...oEWWWWEEo....', '...oEWWEEo......', '...oEEoo........', '...ooo..........', '................', '................'],
+    ad: ['................', '.oooooooooooooo.', 'oGGGGGGGGGGGGGGo', 'oGYYoGGYYoGGYYGo', 'oGooooooooooooGo', 'oGDDDDDDDDDDDDGo', 'oGDDDDWWDDDDDDGo', 'oGDDDDWWWWDDDDGo', 'oGDDDDWWWWWDDDGo', 'oGDDDDWWWWDDDDGo', 'oGDDDDWWDDDDDDGo', 'oGDDDDDDDDDDDDGo', 'oGGGGGGGGGGGGGGo', '.oooooooooooooo.', '................', '................'],
+    crown: ['................', '................', '..oo...oo...oo..', '.oYYo.oYYo.oYYo.', '.oYWooYWWYooWYo.', '.oYWWWWWWWWWWYo.', '.oYYRYYCCYYRYYo.', '.oYYYYYYYYYYYYo.', '.oGGGGGGGGGGGGo.', '..oGYYYYYYYYGo..', '..oGGGGGGGGGGoo.', '..oooooooooooo..', '................', '................', '................', '................'],
+    star: ['.......oo.......', '......oYYo......', '.....oYWWYo.....', '.....oYWWYo.....', '.ooooYWWWWYoooo.', 'oYYYYWWWWWWYYYYo', '.oYYWWWWWWWWYYo.', '..oYYWWWWWWYYo..', '...oYYWWWWYYo...', '..oYYWWooWWYYo..', '..oYWWo..oWWYo..', '.oYYoo....ooYYo.', '.ooo........ooo.', '................', '................', '................'],
+    lightning: ['........oooo....', '.......oYYYo....', '......oYWWYo....', '.....oYWWYo.....', '....oYWWYo......', '...oYWWYYYYoo...', '..oYWWWWWWWWYo..', '..ooYYYYWWYYo...', '......oYWWYo....', '.....oYWWYo.....', '....oYWWYo......', '...oYWWYo.......', '...oYYYo........', '...oooo.........', '................', '................'],
+    turret: ['................', '.....oooooo.....', '....oSSSSSSo....', '...oSSCCCCSSo...', '...oSSCCCCSSoooo', '...oSSSSSSSSWWWo', '...oSSDDDDSSoooo', '....oDDDDDDo....', '...ooGGGGGGoo...', '..oGGSSSSSSGGo..', '.oGGSSDDDDSSGGo.', '.oGGSSSSSSSSGGo.', '.oooooooooooooo.', '................', '................', '................'],
+    wrench: ['.........oooo...', '........oSSSSo..', '.......oSSooSSo.', '.......oSS..oSo.', '.......oSSo.oo..', '......oSSSSo....', '.....oSSWWSo....', '....oSSWWSo.....', '...oSSWWSo......', '..oSSWWSo.......', '.oSSWWSo........', '.oSGGSo.........', '..oooo..........', '................', '................', '................'],
+    crosshair: ['......oooo......', '......oCCo......', '....ooCCCCoo....', '...oCCooooCCo...', '..oCCo.oo.oCCo..', '..oCo..oCo.oCo..', 'oooCoo.oCo.oCooo', 'oCCCCo.oWo.oCCCo', 'oooCoo.oCo.oCooo', '..oCo..oCo.oCo..', '..oCCo.oo.oCCo..', '...oCCooooCCo...', '....ooCCCCoo....', '......oCCo......', '......oooo......', '................'],
+    joystick: ['................', '.....oooooo.....', '....oRRRRRRo....', '...oRRWWWWRRo...', '...oRRRRRRRRo...', '....oRRRRRRo....', '.....ooSSoo.....', '......oSSo......', '..ooooSSSSoooo..', '.oDDDDDDDDDDDDo.', 'oDDCCDDDDDDYYDDo', 'oDDDDDDDDDDDDDDo', 'oGGGGGGGGGGGGGGo', '.oooooooooooooo.', '................', '................'],
+    lock: ['.....oooooo.....', '....oSSSSSSo....', '...oSSooooSSo...', '...oSSo..oSSo...', '...oSSo..oSSo...', '..ooSSooooSSoo..', '.oGGGGGGGGGGGGo.', '.oGYYYYYYYYYYGo.', '.oGYYYoYYoYYYGo.', '.oGYYYYooYYYYGo.', '.oGYYYYooYYYYGo.', '.oGYYYYYYYYYYGo.', '.oGGGGGGGGGGGGo.', '..oooooooooooo..', '................', '................'],
   };
 
   const ICON_COLORS = {
@@ -1563,6 +1623,7 @@
     getCanvasSize() {
       // Exact multiples of 6 (divisible by both 3x world pixels & 2x 9-slice) -> zero pixel-column tearing!
       if (this.aspect === '21:9') return { w: 756, h: 324 };
+      if (this.aspect === '16:10') return { w: 672, h: 420 };
       if (this.aspect === '9:16') return { w: 324, h: 576 };
       return { w: 672, h: 378 };
     }
@@ -1597,7 +1658,7 @@
     }
 
     setScreen(id) {
-      const valid = ['title', 'options', 'charcreate', 'overworld', 'paperdoll', 'combat', 'settlement'];
+      const valid = ['title', 'options', 'charcreate', 'overworld', 'paperdoll', 'combat', 'settlement', 'poki', 'ioslobby', 'builder'];
       const target = valid.includes(id) ? id : 'combat';
       this.screen = target;
       this._glideInit = false;
@@ -1645,7 +1706,10 @@
       const { w, h } = this.getCanvasSize();
       const sx = this.deadMode ? 0 : Math.round(w * (this.config.safeMarginPct / 100));
       const sy = this.deadMode ? 0 : Math.round(h * (this.config.safeMarginPct / 100));
-      return { x: sx, y: sy, w: w - sx * 2, h: h - sy * 2, sm: Math.min(sx, sy), sx, sy };
+      const isIos = this.aspect === '9:16';
+      const top = this.deadMode ? 0 : (isIos ? Math.max(sy, 26) : sy);
+      const bottom = this.deadMode ? 0 : (isIos ? Math.max(sy, 18) : sy);
+      return { x: sx, y: top, w: w - sx * 2, h: h - top - bottom, sm: Math.min(sx, sy), sx, sy, top, bottom };
     }
 
     playSfx(kind, tier) {
@@ -1718,29 +1782,106 @@
 
     drawBar(ctx, x, y, w, h, ratio, ghostRatio = 0, healRatio = 0, fillHex, hiHex) {
       const th = this.getTheme();
+      const fam = this.deadMode ? 'dead' : (th.styleFamily || 'pixel');
       const ix = Math.round(x), iy = Math.round(y), iw = Math.max(8, Math.round(w)), ih = Math.max(4, Math.round(h));
       const r = clamp(Number(ratio) || 0, 0, 1);
       const gr = clamp(Number(ghostRatio) || 0, 0, 1);
       const hr = clamp(Number(healRatio) || 0, 0, 1);
-      ctx.save();
-      ctx.fillStyle = this.deadMode ? '#22252e' : th.outline;
-      ctx.fillRect(ix - 2, iy - 2, iw + 4, ih + 4);
-      ctx.fillStyle = this.deadMode ? '#303440' : th.slotBg;
-      ctx.fillRect(ix, iy, iw, ih);
-      if (!this.deadMode && hr > r) {
-        ctx.fillStyle = th.heal;
-        ctx.fillRect(ix, iy, Math.round(iw * hr), ih);
-      }
-      if (!this.deadMode && this.config.ghostBar && gr > r) {
-        ctx.fillStyle = th.ghost;
-        ctx.fillRect(ix, iy, Math.round(iw * gr), ih);
-      }
       const fw = Math.round(iw * r);
-      ctx.fillStyle = fillHex || th.hp;
-      ctx.fillRect(ix, iy, fw, ih);
-      if (!this.deadMode && fw > 2 && ih >= 5) {
-        ctx.fillStyle = hiHex || th.hpHi;
-        ctx.fillRect(ix, iy + 1, fw, Math.min(2, ih - 2));
+      const fillCol = fillHex || th.hp;
+      const hiCol = hiHex || th.hpHi;
+
+      ctx.save();
+      if (fam === 'juicy' || fam === 'cozy') {
+        const rad = Math.min(Math.floor(ih / 2), fam === 'juicy' ? 6 : 3);
+        const rr = (bx, by, bw, bh, br) => {
+          const rr0 = Math.min(br, bw / 2, bh / 2);
+          ctx.beginPath();
+          ctx.moveTo(bx + rr0, by);
+          ctx.lineTo(bx + bw - rr0, by);
+          ctx.quadraticCurveTo(bx + bw, by, bx + bw, by + rr0);
+          ctx.lineTo(bx + bw, by + bh - rr0);
+          ctx.quadraticCurveTo(bx + bw, by + bh, bx + bw - rr0, by + bh);
+          ctx.lineTo(bx + rr0, by + bh);
+          ctx.quadraticCurveTo(bx, by + bh, bx, by + bh - rr0);
+          ctx.lineTo(bx, by + rr0);
+          ctx.quadraticCurveTo(bx, by, bx + rr0, by);
+          ctx.closePath();
+        };
+        rr(ix - 2, iy - 2, iw + 4, ih + 4, rad + 2);
+        ctx.fillStyle = th.outline;
+        ctx.fill();
+        rr(ix, iy, iw, ih, rad);
+        ctx.fillStyle = th.slotBg;
+        ctx.fill();
+        ctx.save();
+        ctx.clip();
+        if (hr > r) { ctx.fillStyle = th.heal; ctx.fillRect(ix, iy, Math.round(iw * hr), ih); }
+        if (this.config.ghostBar && gr > r) { ctx.fillStyle = th.ghost; ctx.fillRect(ix, iy, Math.round(iw * gr), ih); }
+        if (fw > 0) {
+          ctx.fillStyle = fillCol;
+          ctx.fillRect(ix, iy, fw, ih);
+          if (fam === 'juicy' && ih >= 5) {
+            ctx.fillStyle = 'rgba(255,255,255,0.34)';
+            ctx.fillRect(ix + 2, iy + 1, Math.max(2, fw - 4), Math.max(2, Math.floor(ih * 0.32)));
+          } else if (ih >= 5) {
+            ctx.fillStyle = hiCol;
+            ctx.fillRect(ix, iy + 1, fw, 2);
+          }
+        }
+        ctx.restore();
+      } else if (fam === 'pop') {
+        const skew = Math.min(4, Math.floor(ih * 0.35));
+        const poly = (bx, by, bw, bh) => {
+          ctx.beginPath();
+          ctx.moveTo(bx + skew, by);
+          ctx.lineTo(bx + bw, by);
+          ctx.lineTo(bx + bw - skew, by + bh);
+          ctx.lineTo(bx, by + bh);
+          ctx.closePath();
+        };
+        poly(ix - 2, iy - 2, iw + 4, ih + 4);
+        ctx.fillStyle = th.outline;
+        ctx.fill();
+        poly(ix, iy, iw, ih);
+        ctx.fillStyle = th.slotBg;
+        ctx.fill();
+        ctx.save();
+        ctx.clip();
+        if (hr > r) { ctx.fillStyle = th.heal; ctx.fillRect(ix, iy, Math.round(iw * hr), ih); }
+        if (this.config.ghostBar && gr > r) { ctx.fillStyle = th.ghost; ctx.fillRect(ix, iy, Math.round(iw * gr), ih); }
+        ctx.fillStyle = fillCol;
+        ctx.fillRect(ix, iy, fw, ih);
+        if (fw > 3) { ctx.fillStyle = hiCol; ctx.fillRect(ix, iy, fw, 2); }
+        ctx.restore();
+      } else {
+        ctx.fillStyle = this.deadMode ? '#22252e' : (fam === 'minimal' || fam === 'scifi' ? th.borderLo : th.outline);
+        ctx.fillRect(ix - 1, iy - 1, iw + 2, ih + 2);
+        if (fam === 'pixel') {
+          ctx.fillStyle = th.outline;
+          ctx.fillRect(ix - 2, iy - 2, iw + 4, ih + 4);
+        }
+        ctx.fillStyle = this.deadMode ? '#303440' : th.slotBg;
+        ctx.fillRect(ix, iy, iw, ih);
+        if (!this.deadMode && hr > r) {
+          ctx.fillStyle = th.heal;
+          ctx.fillRect(ix, iy, Math.round(iw * hr), ih);
+        }
+        if (!this.deadMode && this.config.ghostBar && gr > r) {
+          ctx.fillStyle = th.ghost;
+          ctx.fillRect(ix, iy, Math.round(iw * gr), ih);
+        }
+        ctx.fillStyle = fillCol;
+        ctx.fillRect(ix, iy, fw, ih);
+        if (!this.deadMode && fw > 2 && ih >= 5 && fam !== 'minimal') {
+          ctx.fillStyle = hiCol;
+          ctx.fillRect(ix, iy + 1, fw, Math.min(2, ih - 2));
+        }
+        if (fam === 'scifi' && iw >= 24) {
+          // Segmented holographic energy cells
+          ctx.fillStyle = th.outline;
+          for (let sx = ix + 8; sx < ix + iw - 2; sx += 8) ctx.fillRect(sx, iy, 1, ih);
+        }
       }
       ctx.restore();
     }
@@ -1748,6 +1889,7 @@
     drawGlideCursor(ctx, rect) {
       if (!rect || rect.w <= 0 || rect.h <= 0) return;
       const th = this.getTheme();
+      const fam = th.styleFamily || 'pixel';
       this._glideTarget = { x: rect.x, y: rect.y, w: rect.w, h: rect.h };
       if (this.deadMode) {
         ctx.save();
@@ -1777,19 +1919,81 @@
       const fh = this._snap(this._glideH.value + pad * 2);
       const leg = Math.min(10, Math.max(6, Math.floor(Math.min(fw, fh) * 0.28)));
       ctx.save();
-      const drawCorner = (x0, y0, dx, dy) => {
-        ctx.fillStyle = th.outline;
-        ctx.fillRect(x0 - 1, y0 - 1, dx * leg + (dx > 0 ? 2 : -2), 5);
-        ctx.fillRect(x0 - 1, y0 - 1, 5, dy * leg + (dy > 0 ? 2 : -2));
-        ctx.fillStyle = th.cursor;
-        ctx.fillRect(x0, y0, dx * leg, 3);
-        ctx.fillRect(x0, y0, 3, dy * leg);
-      };
-      drawCorner(fx, fy, 1, 1);
-      drawCorner(fx + fw - 3, fy, -1, 1);
-      drawCorner(fx, fy + fh - 3, 1, -1);
-      drawCorner(fx + fw - 3, fy + fh - 3, -1, -1);
+      if (fam === 'juicy') {
+        const rad = Math.min(10, Math.floor(Math.min(fw, fh) * 0.3));
+        ctx.strokeStyle = th.outline;
+        ctx.lineWidth = 4;
+        this._strokeRoundedRect(ctx, fx, fy, fw, fh, rad);
+        ctx.strokeStyle = th.cursor;
+        ctx.lineWidth = 2.2;
+        this._strokeRoundedRect(ctx, fx, fy, fw, fh, rad);
+      } else if (fam === 'pop') {
+        ctx.strokeStyle = th.borderMid;
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(fx + 2, fy + 2, fw, fh);
+        ctx.strokeStyle = th.cursor;
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(fx, fy, fw, fh);
+      } else if (fam === 'minimal' || fam === 'scifi') {
+        ctx.strokeStyle = th.cursor;
+        ctx.lineWidth = fam === 'scifi' ? 2 : 1.5;
+        const corners = [
+          [fx, fy, 1, 1], [fx + fw, fy, -1, 1],
+          [fx, fy + fh, 1, -1], [fx + fw, fy + fh, -1, -1],
+        ];
+        for (const [cx0, cy0, dx, dy] of corners) {
+          ctx.beginPath();
+          ctx.moveTo(cx0, cy0 + dy * leg);
+          ctx.lineTo(cx0, cy0);
+          ctx.lineTo(cx0 + dx * leg, cy0);
+          ctx.stroke();
+        }
+        if (fam === 'scifi') {
+          ctx.fillStyle = th.jewel;
+          ctx.fillRect(fx + Math.round(fw / 2) - 4, fy - 1, 8, 2);
+          ctx.fillRect(fx + Math.round(fw / 2) - 4, fy + fh - 1, 8, 2);
+        }
+      } else if (fam === 'cozy') {
+        ctx.setLineDash([5, 3]);
+        ctx.strokeStyle = th.cursor;
+        ctx.lineWidth = 2;
+        this._strokeRoundedRect(ctx, fx, fy, fw, fh, 6);
+        ctx.setLineDash([]);
+      } else {
+        const drawCorner = (x0, y0, dx, dy) => {
+          ctx.fillStyle = th.outline;
+          ctx.fillRect(x0 - 1, y0 - 1, dx * leg + (dx > 0 ? 2 : -2), 5);
+          ctx.fillRect(x0 - 1, y0 - 1, 5, dy * leg + (dy > 0 ? 2 : -2));
+          ctx.fillStyle = th.cursor;
+          ctx.fillRect(x0, y0, dx * leg, 3);
+          ctx.fillRect(x0, y0, 3, dy * leg);
+        };
+        drawCorner(fx, fy, 1, 1);
+        drawCorner(fx + fw - 3, fy, -1, 1);
+        drawCorner(fx, fy + fh - 3, 1, -1);
+        drawCorner(fx + fw - 3, fy + fh - 3, -1, -1);
+      }
       ctx.restore();
+    }
+
+    _traceRoundedRect(ctx, x, y, w, h, r) {
+      const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.lineTo(x + w - rr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+      ctx.lineTo(x + w, y + h - rr);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      ctx.lineTo(x + rr, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+      ctx.lineTo(x, y + rr);
+      ctx.quadraticCurveTo(x, y, x + rr, y);
+      ctx.closePath();
+    }
+
+    _strokeRoundedRect(ctx, x, y, w, h, r) {
+      this._traceRoundedRect(ctx, x, y, w, h, r);
+      ctx.stroke();
     }
 
     drawWorldBackdrop(ctx, mode = 'dungeon') {
@@ -2549,16 +2753,30 @@
 
     exportProbeManifest() {
       const boxes = this.getActiveLayoutBoxes();
-      const mode = this.screen === 'overworld'
+      const th = this.getTheme();
+      let mode = this.screen === 'overworld'
         ? 'overworld'
         : this.screen === 'settlement'
           ? 'settlement'
           : this.screen === 'paperdoll'
             ? 'paperdoll'
             : 'default';
+      let pokiPhase = -1;
+      if (this.screen === 'poki' && !this.deadMode) {
+        pokiPhase = (this._platState && this._platState.poki) ? this._platState.poki.phase : 0;
+        if (pokiPhase === 1) mode = 'poki_run';
+        else if (pokiPhase === 2) mode = 'poki_result';
+      }
+      const platform = this.aspect === '9:16'
+        ? 'ios-portrait'
+        : (this.aspect === '16:10'
+          ? 'steam-deck'
+          : (this.screen === 'poki' ? 'poki-web' : 'steam'));
       const manifest = {
         screen: this.screen,
         mode,
+        platform,
+        styleFamily: th.styleFamily || 'pixel',
         aspect: this.aspect,
         combatGenre: this.combatGenre,
         safeRect: this.getSafeRect(),
@@ -2579,6 +2797,15 @@
         manifest.settlementSkip = true;
         manifest.settlementTwoStageSkip = true;
         manifest.settlementTwoStageExit = true;
+      }
+      if (this.screen === 'poki' && !this.deadMode && pokiPhase === 2) {
+        manifest.ethicalClaim = true;
+      }
+      if (this.screen !== 'combat') {
+        const def = this._ensureScreenInit(this.screen);
+        if (def && typeof def.getProbeMeta === 'function') {
+          Object.assign(manifest, def.getProbeMeta(this) || {});
+        }
       }
       return manifest;
     }
@@ -2753,6 +2980,7 @@
         }
         if (this.config.showZoneOverlay) this._renderZoneOverlay(ctx);
         else if (this.config.showGuides) this._renderSafeGuideOnly(ctx);
+        this._renderPlatformChrome(ctx);
         ctx.restore();
         return;
       }
@@ -2761,6 +2989,7 @@
         this._renderTurnCardsCombat(ctx, th);
         if (this.config.showZoneOverlay) this._renderZoneOverlay(ctx);
         else if (this.config.showGuides) this._renderSafeGuideOnly(ctx);
+        this._renderPlatformChrome(ctx);
         return;
       }
 
@@ -2867,6 +3096,7 @@
       }
 
       ctx.restore();
+      this._renderPlatformChrome(ctx);
       ctx.restore();
     }
 
@@ -2924,7 +3154,7 @@
         this.drawIcon(ctx, actor.icon, ax + 4, tl.y + Math.round((tl.h - 14) / 2), 14);
         ctx.font = `${active ? 900 : 700} ${T.portrait ? 10 : 11}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
         ctx.textAlign = 'left';
-        ctx.fillStyle = this.deadMode ? '#a4aab8' : (active ? th.gold : (actor.isPlayer ? th.text : '#ff8fab'));
+        ctx.fillStyle = this.deadMode ? '#a4aab8' : (active ? th.gold : (actor.isPlayer ? th.text : (th.isLight ? th.hp : '#ff8fab')));
         ctx.fillText(actor.name, ax + 21, tl.y + Math.round(tl.h * 0.66));
         if (i < itemCount - 1) {
           ctx.fillStyle = this.deadMode ? '#707685' : th.muted;
@@ -2942,7 +3172,7 @@
       const pName = (this.profile && this.profile.name) || '星辉骑士';
       ctx.fillText(T.portrait ? pName.slice(0, 4) : pName, pp.x + 12, pp.y + 18);
       ctx.textAlign = 'right';
-      ctx.fillStyle = this.deadMode ? '#8e95a3' : '#6be3ff';
+      ctx.fillStyle = this.deadMode ? '#8e95a3' : (th.isLight ? th.mp : '#6be3ff');
       ctx.fillText(`🛡${ts.shield}`, pp.x + pp.w - 14, pp.y + 18);
       this.drawBar(ctx, pp.x + 12, pp.y + 24, pp.w - 24, 10, this.hp / this.hpMax, this.hpGhost / this.hpMax, this.hpHealPreview / this.hpMax, th.hp, th.hpHi);
       ctx.font = '700 10px "Noto Sans SC", "Microsoft YaHei", sans-serif';
@@ -2961,7 +3191,7 @@
       ctx.textAlign = 'right';
       let pips = '';
       for (let i = 0; i < ts.breakMax; i++) pips += i < ts.breakCur ? '◆' : '◇';
-      ctx.fillStyle = this.deadMode ? '#8e95a3' : (ts.breakCur === 0 ? '#7ef29d' : '#ffd166');
+      ctx.fillStyle = this.deadMode ? '#8e95a3' : (ts.breakCur === 0 ? th.heal : th.gold);
       ctx.fillText(`破盾 ${pips}`, bp.x + bp.w - 14, bp.y + 18);
       this.drawBar(ctx, bp.x + 12, bp.y + 24, bp.w - 24, 10, this.bossHp / this.bossMax, this.bossGhost / this.bossMax, 0, th.bossHp, th.bossHpHi);
       ctx.font = '700 10px "Noto Sans SC", "Microsoft YaHei", sans-serif';
@@ -2977,7 +3207,7 @@
       ctx.globalAlpha = pulse;
       ctx.font = `900 ${T.portrait ? 10.5 : 11.5}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillStyle = this.deadMode ? '#b0b5c2' : (ts.intentStunned ? '#7ef29d' : '#ff6b7a');
+      ctx.fillStyle = this.deadMode ? '#b0b5c2' : (ts.intentStunned ? th.heal : (th.isLight ? '#b91c1c' : '#ff6b85'));
       const intentTxt = ts.intentStunned ? '✦ 破盾眩晕 · 安全输出' : `⚔ ${ts.intentName} ${ts.intentDmg}`;
       ctx.fillText(intentTxt, ib.x + ib.w / 2, ib.y + (T.portrait ? 20 : 19));
       ctx.restore();
@@ -2994,7 +3224,7 @@
       if (T.portrait) {
         ctx.font = '900 11.5px "Noto Sans SC", "Microsoft YaHei", sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillStyle = this.deadMode ? '#a4aab8' : '#66f0ff';
+        ctx.fillStyle = this.deadMode ? '#a4aab8' : (th.isLight ? th.mp : '#66f0ff');
         ctx.fillText(`⚡ 魔力 ${ts.mana}/${ts.maxMana}`, mo.x + 12, mo.y + 20);
         ctx.textAlign = 'right';
         ctx.fillStyle = this.deadMode ? '#8e95a3' : th.gold;
@@ -3005,7 +3235,7 @@
         ctx.fillStyle = this.deadMode ? '#9ea5b3' : th.muted;
         ctx.fillText('魔力结晶', mo.x + mo.w / 2, mo.y + 18);
         ctx.font = '900 19px "Noto Sans SC", "Microsoft YaHei", sans-serif';
-        ctx.fillStyle = this.deadMode ? '#b8becb' : '#66f0ff';
+        ctx.fillStyle = this.deadMode ? '#b8becb' : (th.isLight ? th.mp : '#66f0ff');
         ctx.fillText(`⚡${ts.mana}/${ts.maxMana}`, mo.x + mo.w / 2, mo.y + 44);
         ctx.fillStyle = this.deadMode ? '#4a4f5e' : th.slotBg;
         ctx.fillRect(mo.x + 10, mo.y + mo.h - 26, mo.w - 20, 18);
@@ -3078,14 +3308,22 @@
     }
 
     _renderSafeGuideOnly(ctx) {
+      const { w } = this.getCanvasSize();
       const safe = this.getSafeRect();
+      const isIos = this.aspect === '9:16';
       ctx.save();
       ctx.setLineDash([6, 4]); ctx.strokeStyle = '#5ce1e6'; ctx.lineWidth = 1.5;
       ctx.strokeRect(safe.x + 0.5, safe.y + 0.5, safe.w - 1, safe.h - 1);
       ctx.setLineDash([]);
-      ctx.fillStyle = 'rgba(14,16,29,0.85)'; ctx.fillRect(safe.x + 4, safe.y + safe.h - 22, 126, 16);
-      ctx.fillStyle = '#5ce1e6'; ctx.font = '700 10px "Noto Sans SC", sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText(`SAFE AREA (${this.config.safeMarginPct.toFixed(1)}%)`, safe.x + 8, safe.y + safe.h - 10);
+      const lbl = isIos ? `SAFE ${this.config.safeMarginPct.toFixed(0)}%` : `SAFE AREA (${this.config.safeMarginPct.toFixed(1)}%)`;
+      ctx.font = `700 ${isIos ? 9 : 10}px "Noto Sans SC", sans-serif`;
+      const bw = Math.ceil(ctx.measureText(lbl).width) + 10;
+      const bx = w - bw - 6;
+      const by = isIos ? 5 : 2;
+      const bh = isIos ? 15 : 14;
+      ctx.fillStyle = 'rgba(14,16,29,0.88)'; ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = '#5ce1e6'; ctx.textAlign = 'left';
+      ctx.fillText(lbl, bx + 5, by + bh - 4);
       ctx.restore();
     }
 
@@ -3168,35 +3406,261 @@
         ctx.setLineDash([]);
       }
 
-      // 4) Top-center HUD screen-occupancy % badge (avoids covering top-right minimapCorner label)
+      // 4) Top-center HUD screen-occupancy % badge (on 9:16 shifted left to clear Dynamic Island!)
       const occPct = Math.min(100, (totalArea / Math.max(1, w * h)) * 100);
       const isOverworld = this.screen === 'overworld';
-      const badgeTxt = isOverworld
-        ? `常驻 HUD 占比 ${occPct.toFixed(1)}% (${occPct <= 12.0 ? '≤12% 达标' : '偏高'})`
-        : `UI 占空 ${occPct.toFixed(1)}% · ${boxes.length} 热区`;
-      ctx.font = '800 10.5px "Noto Sans SC", "Microsoft YaHei", sans-serif';
-      const bw = Math.ceil(ctx.measureText(badgeTxt).width) + 16;
-      const bx = Math.round((w - bw) / 2), by = 4;
+      const isIos = this.aspect === '9:16';
+      const badgeTxt = isIos
+        ? (isOverworld ? `HUD ${occPct.toFixed(1)}%` : `${occPct.toFixed(0)}%·${boxes.length}区`)
+        : (isOverworld
+          ? `常驻 HUD 占比 ${occPct.toFixed(1)}% (${occPct <= 12.0 ? '≤12% 达标' : '偏高'})`
+          : `UI 占空 ${occPct.toFixed(1)}% · ${boxes.length} 热区`);
+      ctx.font = `800 ${isIos ? 9.5 : 10.5}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+      const bw = Math.ceil(ctx.measureText(badgeTxt).width) + (isIos ? 10 : 16);
+      const bx = isIos ? 6 : Math.round((w - bw) / 2);
+      const by = 4;
       ctx.fillStyle = 'rgba(10, 14, 28, 0.92)';
-      ctx.fillRect(bx, by, bw, 20);
+      ctx.fillRect(bx, by, bw, isIos ? 17 : 20);
       ctx.strokeStyle = (isOverworld && occPct > 12.0) ? '#ff6b7a' : '#5ce1e6';
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, 19);
+      ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, (isIos ? 16 : 19));
       ctx.fillStyle = (isOverworld && occPct > 12.0) ? '#ff6b7a' : '#7ef29d';
       ctx.textAlign = 'center';
-      ctx.fillText(badgeTxt, bx + bw / 2, by + 14);
+      ctx.fillText(badgeTxt, bx + bw / 2, by + (isIos ? 12 : 14));
       ctx.restore();
     }
 
-    // Bake each 9-slice panel size ONCE onto an integer offscreen canvas -> zero tile seams during spring scale!
+    _renderPlatformChrome(ctx) {
+      const { w, h } = this.getCanvasSize();
+      const th = this.getTheme();
+      ctx.save();
+      if (this.aspect === '9:16') {
+        // Authentic iOS Dynamic Island pill (84x16 at y=5, clears safe.y >= 26)
+        const dw = 84, dh = 16, dx = Math.round((w - dw) / 2), dy = 5;
+        this._traceRoundedRect(ctx, dx, dy, dw, dh, 8);
+        ctx.fillStyle = '#05070c';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        // Subtle front-camera lens dot inside Dynamic Island
+        ctx.fillStyle = '#13263d';
+        ctx.beginPath();
+        ctx.arc(dx + dw - 14, dy + dh / 2, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(92, 225, 230, 0.65)';
+        ctx.fillRect(dx + dw - 15, dy + dh / 2 - 1, 1.5, 1.5);
+
+        // Authentic iOS Home Indicator pill (100x4 at y=h-8, clears safe.y+safe.h <= h-18)
+        const hw = 100, hh = 4, hx = Math.round((w - hw) / 2), hy = h - 8;
+        this._traceRoundedRect(ctx, hx, hy, hw, hh, 2);
+        ctx.fillStyle = th.isLight ? 'rgba(46, 29, 18, 0.42)' : 'rgba(240, 245, 255, 0.62)';
+        ctx.fill();
+      } else if (this.aspect === '16:10' && (this.config.showGuides || this.config.showZoneOverlay)) {
+        const tag = 'STEAM DECK 1280×800 · [LB/RB]';
+        ctx.font = '800 9px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+        const tw = Math.ceil(ctx.measureText(tag).width) + 10;
+        ctx.fillStyle = 'rgba(9, 12, 22, 0.84)';
+        ctx.fillRect(6, 2, tw, 13);
+        ctx.fillStyle = '#5ce1e6';
+        ctx.textAlign = 'left';
+        ctx.fillText(tag, 11, 11);
+      }
+      ctx.restore();
+    }
+
+    // Bake each styled panel size ONCE onto an integer offscreen canvas -> zero seams during spring scale!
+    _paintStyledPanel(g, th, variant, iw, ih) {
+      const fam = th.styleFamily || 'pixel';
+      const isSlot = variant === 'slot';
+      const bg = isSlot ? th.slotBg : th.panelBg;
+      const tile = isSlot ? th.slotHi : th.panelTile;
+
+      if (fam === 'pixel') {
+        if (iw < 28 || ih < 28) {
+          g.fillStyle = th.outline; g.fillRect(0, 0, iw, ih);
+          g.fillStyle = th.borderMid; g.fillRect(1, 1, Math.max(1, iw - 2), Math.max(1, ih - 2));
+          g.fillStyle = bg; g.fillRect(2, 2, Math.max(1, iw - 4), Math.max(1, ih - 4));
+        } else {
+          drawNineSlice(g, this.sprites[th.id][variant], 0, 0, iw, ih, 2, 7);
+        }
+        return;
+      }
+
+      if (fam === 'minimal') {
+        const cut = Math.min(isSlot ? 5 : 8, Math.floor(Math.min(iw, ih) * 0.24));
+        g.beginPath();
+        g.moveTo(cut, 1); g.lineTo(iw - 1, 1);
+        g.lineTo(iw - 1, ih - cut); g.lineTo(iw - cut, ih - 1);
+        g.lineTo(1, ih - 1); g.lineTo(1, cut);
+        g.closePath();
+        g.fillStyle = bg;
+        g.fill();
+        // Subtle frosted top sheen
+        g.fillStyle = 'rgba(139, 233, 253, 0.05)';
+        g.fillRect(cut, 2, Math.max(2, iw - cut - 2), Math.max(2, Math.floor(ih * 0.24)));
+        g.strokeStyle = isSlot ? th.borderLo : th.borderMid;
+        g.lineWidth = 1.5;
+        g.stroke();
+        // Precision corner reticle ticks
+        g.fillStyle = th.jewel;
+        g.fillRect(iw - 7, 1, 6, 2);
+        g.fillRect(iw - 3, 1, 2, 6);
+        g.fillRect(1, ih - 3, 6, 2);
+        g.fillRect(1, ih - 7, 2, 6);
+        return;
+      }
+
+      if (fam === 'pop') {
+        // Hard offset shadow + subtle skewed inner polygon strictly inside [0, 0, iw, ih]
+        const sh = Math.min(3, Math.floor(Math.min(iw, ih) * 0.14));
+        const sk = Math.min(isSlot ? 2 : 4, Math.floor(iw * 0.05));
+        const bx = 1, by = 1, bw = Math.max(4, iw - sh - 2), bh = Math.max(4, ih - sh - 2);
+        const traceSkew = (ox, oy) => {
+          g.beginPath();
+          g.moveTo(bx + ox + sk, by + oy);
+          g.lineTo(bx + ox + bw, by + oy);
+          g.lineTo(bx + ox + bw - sk, by + oy + bh);
+          g.lineTo(bx + ox, by + oy + bh);
+          g.closePath();
+        };
+        traceSkew(sh, sh);
+        g.fillStyle = isSlot ? th.outline : th.borderMid;
+        g.fill();
+        traceSkew(0, 0);
+        g.fillStyle = bg;
+        g.fill();
+        g.strokeStyle = th.outline;
+        g.lineWidth = 2.5;
+        g.stroke();
+        // Pop comic accent slash stripe on top edge
+        if (!isSlot && bw > 20) {
+          g.fillStyle = th.borderHi;
+          g.fillRect(bx + sk + 3, by + 2, Math.min(24, Math.floor(bw * 0.26)), 3);
+        } else if (isSlot) {
+          g.strokeStyle = th.borderMid;
+          g.lineWidth = 1;
+          traceSkew(0, 0);
+          g.stroke();
+        }
+        return;
+      }
+
+      if (fam === 'juicy') {
+        const rad = Math.min(isSlot ? 7 : 10, Math.floor(Math.min(iw, ih) * 0.32));
+        const lip = Math.min(isSlot ? 3 : 4, Math.floor(ih * 0.16));
+        // Outer dark silhouette
+        this._traceRoundedRect(g, 0.5, 0.5, iw - 1, ih - 1, rad);
+        g.fillStyle = th.outline;
+        g.fill();
+        // 3D darker bottom lip
+        this._traceRoundedRect(g, 2, 2, Math.max(2, iw - 4), Math.max(2, ih - 4), Math.max(2, rad - 1));
+        g.fillStyle = th.borderLo;
+        g.fill();
+        // Raised main toy capsule body
+        const bodyH = Math.max(4, ih - 4 - lip);
+        this._traceRoundedRect(g, 2, 2, Math.max(2, iw - 4), bodyH, Math.max(2, rad - 1));
+        g.fillStyle = bg;
+        g.fill();
+        g.strokeStyle = isSlot ? th.borderMid : th.borderHi;
+        g.lineWidth = 1.5;
+        g.stroke();
+        // Glossy white top highlight pill
+        if (iw >= 20 && bodyH >= 10) {
+          const hw = Math.max(8, iw - 16), hh = Math.min(5, Math.max(2, Math.floor(bodyH * 0.18)));
+          this._traceRoundedRect(g, Math.round((iw - hw) / 2), 4, hw, hh, Math.floor(hh / 2));
+          g.fillStyle = 'rgba(255, 255, 255, 0.24)';
+          g.fill();
+        }
+        return;
+      }
+
+      if (fam === 'scifi') {
+        const cut = Math.min(6, Math.floor(Math.min(iw, ih) * 0.2));
+        g.beginPath();
+        g.moveTo(cut, 1); g.lineTo(iw - cut, 1); g.lineTo(iw - 1, cut);
+        g.lineTo(iw - 1, ih - cut); g.lineTo(iw - cut, ih - 1);
+        g.lineTo(cut, ih - 1); g.lineTo(1, ih - cut); g.lineTo(1, cut);
+        g.closePath();
+        g.fillStyle = bg;
+        g.fill();
+        g.save();
+        g.clip();
+        // Subtle horizontal holo scanlines
+        g.fillStyle = 'rgba(60, 242, 255, 0.06)';
+        for (let y = 2; y < ih; y += 3) g.fillRect(0, y, iw, 1);
+        g.restore();
+        g.strokeStyle = 'rgba(60, 242, 255, 0.34)';
+        g.lineWidth = 1;
+        g.stroke();
+        // Glowing angled neon corner tech brackets
+        const arm = Math.min(10, Math.floor(Math.min(iw, ih) * 0.3));
+        g.strokeStyle = th.borderMid;
+        g.lineWidth = 2;
+        const drawBr = (x0, y0, dx, dy) => {
+          g.beginPath();
+          g.moveTo(x0, y0 + dy * arm);
+          g.lineTo(x0, y0 + dy * cut);
+          g.lineTo(x0 + dx * cut, y0);
+          g.lineTo(x0 + dx * arm, y0);
+          g.stroke();
+        };
+        drawBr(1.5, 1.5, 1, 1);
+        drawBr(iw - 1.5, 1.5, -1, 1);
+        drawBr(1.5, ih - 1.5, 1, -1);
+        drawBr(iw - 1.5, ih - 1.5, -1, -1);
+        if (!isSlot && iw > 40) {
+          g.fillStyle = th.jewel;
+          g.fillRect(iw - cut - 10, 3, 5, 2);
+          g.fillRect(cut + 5, ih - 5, 5, 2);
+        }
+        return;
+      }
+
+      if (fam === 'cozy') {
+        const rad = Math.min(6, Math.floor(Math.min(iw, ih) * 0.22));
+        this._traceRoundedRect(g, 1, 1, iw - 2, ih - 2, rad);
+        g.fillStyle = bg;
+        g.fill();
+        // Subtle parchment grain
+        g.fillStyle = tile;
+        for (let y = 6; y < ih - 6; y += 6) {
+          for (let x = (y % 12 === 0 ? 6 : 10); x < iw - 6; x += 12) g.fillRect(x, y, 2, 1);
+        }
+        // Double espresso ink border
+        g.strokeStyle = th.outline;
+        g.lineWidth = 2;
+        g.stroke();
+        if (iw >= 22 && ih >= 22) {
+          // Inner stitched dashed border
+          this._traceRoundedRect(g, 4.5, 4.5, iw - 9, ih - 9, Math.max(2, rad - 2));
+          g.save();
+          g.setLineDash([4, 3]);
+          g.strokeStyle = th.borderMid;
+          g.lineWidth = 1;
+          g.stroke();
+          g.restore();
+          // Tiny terracotta wax-seal corner dots
+          if (!isSlot) {
+            g.fillStyle = th.jewel;
+            for (const [cx0, cy0] of [[6, 6], [iw - 6, 6], [6, ih - 6], [iw - 6, ih - 6]]) {
+              g.beginPath(); g.arc(cx0, cy0, 1.7, 0, Math.PI * 2); g.fill();
+            }
+          }
+        }
+      }
+    }
+
     _getPanelSurface(th, variant, w, h) {
-      const iw = Math.max(28, Math.round(w));
-      const ih = Math.max(28, Math.round(h));
+      const fam = th.styleFamily || 'pixel';
+      const minDim = fam === 'pixel' ? 28 : 8;
+      const iw = Math.max(minDim, Math.round(w));
+      const ih = Math.max(minDim, Math.round(h));
       const key = `${th.id}:${variant}:${iw}x${ih}`;
       let surf = this.panelSurfaceCache.get(key);
       if (!surf) {
         surf = makeOffscreen(iw, ih);
-        drawNineSlice(surf.getContext('2d'), this.sprites[th.id][variant], 0, 0, iw, ih, 2, 7);
+        this._paintStyledPanel(surf.getContext('2d'), th, variant, iw, ih);
         this.panelSurfaceCache.set(key, surf);
       }
       return surf;
@@ -3210,8 +3674,7 @@
         ctx.strokeStyle = '#686e7d';
         ctx.lineWidth = 2;
         ctx.strokeRect(ix + 1, iy + 1, Math.max(1, iw - 2), Math.max(1, ih - 2));
-      } else if (iw < 28 || ih < 28) {
-        // Compact crisp pixel border for slender bars/pills (<28px) without overflowing requested w/h
+      } else if ((th.styleFamily || 'pixel') === 'pixel' && (iw < 28 || ih < 28)) {
         ctx.fillStyle = th.outline;
         ctx.fillRect(ix, iy, iw, ih);
         ctx.fillStyle = th.borderMid;
